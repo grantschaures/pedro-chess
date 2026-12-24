@@ -1,0 +1,52 @@
+# Pedro Chess
+
+A local Node.js app for practicing 33 chess openings from either side. It uses React, TypeScript, Vite and chess.js. The board, pieces, artwork and fonts load locally. There is no account, database or remote chess service.
+
+## Play on Windows
+
+Double-click **Start Trainer.cmd**. The launcher opens [the trainer](http://127.0.0.1:3030) in your browser and reuses an existing trainer on that port. Keep the server window open while you play. Use Ctrl+C in that window to stop it.
+
+1. Choose an opening from the **Openings** library or click the current opening name. Use **Next opening** to work through the list, or the shuffle button for a random drill.
+2. Choose **White** to start or **Black** to let the computer move first. A side change starts the line over. Flip board changes only your view.
+3. Click two squares or drag a piece. To castle, move the king two squares. A red destination square by itself means the move is illegal. A red X marks a legal move outside the line. Either way, try again from the same position.
+4. **Hint** highlights just the piece to move. **Show Move** adds an arrow to the correct destination. The hint button resets on each new move.
+5. Use **Opening info** for the plan behind the variation. Click a recorded move to inspect an earlier position. Choose **Return to latest move** to resume.
+6. Finish the line to log a run. **Progress** stores your best achievement for each color in this browser.
+7. To start an opening over with a clean record, click **…** in the top right of its panel and choose **Reset progress for this opening**. Confirm to clear the runs and achievements for both colors. You keep your pedro, and each color can earn its reward only once.
+
+Press **H** once for the piece and again for the arrow. Press **F** to flip the board. Tab into the board and use arrow keys and Enter to move. Escape cancels a selection or exits review or focus mode.
+
+**Settings → Sounds** turns game audio on or off and remembers your choice in this browser. Sounds start enabled. Both sides use a soft tap for a move and a sharper clack for a capture. A bell marks the final move of an opening. Hints, mistakes and move review stay silent.
+
+## Pedro coins
+
+The balance starts at zero. The first mastery of each opening as each color awards one pedro per move you play. For example, the five-move Sicilian drill pays five pedro as White and five more as Black. Each side pays once.
+
+Click the balance to see your progress. A green checkmark means **Completed**. You finished the line with at least one mistake or hint. Illegal moves, moves outside the line and either hint level all count. A gold star means **Mastered**. You played the entire line without mistakes or hints. Restart to try again. Later runs keep your best achievement and any coins you earned.
+
+Older scores with a recorded mistake-free, hint-free run keep their star. If an older score only recorded a coin award, it counts as Completed until you master the line under the current rule. Existing coins stay in your balance and the same line and color cannot pay twice.
+
+## Run from a terminal
+
+Use Node.js 22.13 or newer. The installed project already includes a production build. Run `npm start` to serve it locally. On Windows, `npm.cmd` also works in PowerShell.
+
+To install and build from source, run the following commands from the project directory.
+
+```sh
+npm ci
+npm test
+npm run build
+npm start
+```
+
+Use `npm run dev` for live updates during development. Rebuild with `npm run build` after changing source files to update the production version. The production server binds to 127.0.0.1 and defaults to port 3030. Set the PORT environment variable if necessary.
+
+## Data and testing
+
+[OPENINGS.md](OPENINGS.md) documents the variations and sources. Edit [src/openings.ts](src/openings.ts) to change the in-memory repertoire. Each line has five to eight moves per side. These are recall drills with one specific continuation per opening. The computer follows the recorded sequence.
+
+The tests play each line from both sides, check standard algebraic notation and board positions, and cover mistakes, hints and scoring. Update the expected repertoire counts in [tests/trainer.test.mjs](tests/trainer.test.mjs) when adding entries.
+
+Settings and completed runs use local storage, separately for each browser and origin. Refreshing starts the first drill again. Clearing site data removes saved results. The trainer can still run without persistent browser storage.
+
+The original piece and landscape artwork is included in the project. Nunito and Nunito Sans are distributed through Fontsource under the SIL Open Font License. Lucide provides the interface icons.

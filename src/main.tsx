@@ -1,0 +1,161 @@
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import type { Color } from 'chess.js'
+import { openings } from './openings'
+import { advance, balance, currentBoard, prepareLine, record, resetOpeningProgress, scoreFor, start, turn, type Progress } from './trainer'
+import { Board, defaults } from './Board'
+import { Player } from './Players'
+import { OpeningTitle, Practice } from './Practice'
+import { useSounds } from './useSounds'
+import { Header, Help, Library, Modal, Options, ResetProgress, Stats, type Panel } from './Dialogs'
+import './style.css'
+
+const emptyProgress: Progress = {}
+const progressKey = 'trainer.progress'
+
+function readStored<T extends object>(key: string, fallback: T): T {
+  try {
+    return { ...fallback, ...JSON.parse(localStorage.getItem(key) || '{}') }
+  } catch {
+    return fallback
+  }
+}
+
+function useStored<T extends object>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(() => readStored(key, initial))
+  const save = useCallback((next: T) => {
+    setValue(next)
+    try { localStorage.setItem(key, JSON.stringify(next)) }
+    catch { /* Drills still work if browser storage is unavailable. */ }
+  }, [key])
+
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key === key || event.key === null) setValue(readStored(key, initial))
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [key, initial])
+  return [value, save] as const
+}
+
+function App() {
+  const [settings, change] = useStored('trainer.preferences', defaults)
+  const [progress, save] = useStored(progressKey, emptyProgress)
+  const [earned, setEarned] = useState(0)
+  const [panel, show] = useState<Panel | null>(null)
+  const [round, setRound] = useState(() => start(prepareLine(openings[0]), 'w'))
+  const [review, go] = useState<number | null>(null)
+  const [flipped, flip] = useState(false)
+  const [focus, expand] = useState(false)
+  const [run, reset] = useState(0)
+  const recorded = useRef(-1)
+  const { side, line, ply, hint, error } = round
+  const index = openings.indexOf(line.opening)
+  const name = line.opening.name
+  const multiline = name.length > 32
+  const phase = turn(round)
+  const viewed = review ?? ply
+  const board = useMemo(() => currentBoard(round, viewed), [round, viewed])
+  const history = line.moves.slice(0, viewed)
+  const last = history.at(-1)
+  const other = side === 'w' ? 'b' : 'w'
+  const bottom = flipped ? other : side
+  const enabled = phase === 'player' && review === null && !panel
+  const suggestion = hint && review === null ? line.moves[ply] : undefined
+
+  useSounds(round, settings.sounds)
+
+  function choose(i: number, color: Color = side) {
+    const newLine = i === index ? line : prepareLine(openings[i])
+    setRound(start(newLine, color))
+    setEarned(0)
+    reset(n => n + 1)
+    go(null)
+    flip(false)
+    show(null)
+    if (window.matchMedia('(max-width: 820px)').matches) window.scrollTo(0, 0)
+  }
+
+  function resetProgress() {
+    save(resetOpeningProgress(readStored(progressKey, progress), line.opening))
+    choose(index)
+  }
+
+  function shuffle() {
+    choose((index + 1 + Math.floor(Math.random() * (openings.length - 1))) % openings.length)
+  }
+
+  function reveal() {
+    if (enabled) setRound(r => advance(r, { type: 'hint' }))
+  }
+
+  useEffect(() => {
+    if (phase !== 'computer' || panel || review !== null) return
+    const timer = window.setTimeout(() => setRound(r => advance(r, { type: 'reply' })), settings.speed)
+    return () => window.clearTimeout(timer)
+  }, [phase, round, settings.speed, panel, review])
+
+  useEffect(() => {
+    if (phase === 'finished' && recorded.current !== run) {
+      recorded.current = run
+      const latest = readStored(progressKey, progress)
+      const updated = record(latest, round)
+      setEarned(balance(updated) - balance(latest))
+      save(updated)
+    }
+  }, [phase, run, round, progress, save])
+
+  useEffect(() => {
+    function key(event: KeyboardEvent) {
+      if (panel || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
+      if (event.key.toLowerCase() === 'h') reveal()
+      if (event.key.toLowerCase() === 'f') flip(f => !f)
+      if (event.key === 'Escape') {
+        if (review !== null) go(null)
+        else expand(false)
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+
+  const players = { round, review: review !== null, history, flip: () => flip(!flipped),
+    expanded: focus, expand: () => expand(!focus) }
+
+  return <div className={'shell' + (focus ? ' focus' : '')} id="practice">
+    {!focus && <Header show={show} coins={balance(progress)}/>}
+    <main>
+      <div className="stage">
+        <OpeningTitle index={index} score={scoreFor(progress, line.opening, side)}
+          browse={() => show('openings')} requestReset={() => show('reset')}/>
+        <section className="game" aria-label="Play the opening">
+          <h2 className={multiline ? 'board-heading multiline' : 'board-heading'} aria-live="polite">
+            {multiline ? name.replace(': ', ':\n') : name}
+          </h2>
+          <Player {...players} color={bottom === 'w' ? 'b' : 'w'} top />
+          <Board key={run + '-' + bottom + '-' + (review ?? 'live')} board={board} bottom={bottom}
+            enabled={enabled} last={last} settings={settings}
+            highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}
+            error={review === null ? error : undefined}
+            correct={review === null && last?.color === side ? last.to : undefined}
+            play={(from, to) => setRound(r => advance(r, { type: 'play', from, to }))}
+            dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
+          <Player {...players} color={bottom} top={false}/>
+        </section>
+        <Practice key={run} round={round} review={review} go={go} hint={reveal} earned={earned}
+          start={color => choose(index, color)} shuffle={shuffle} next={() => choose((index + 1) % openings.length)}
+          help={() => show('help')}/>
+      </div>
+    </main>
+    {panel && <Modal panel={panel} close={() => show(null)}>
+      {panel === 'openings' && <Library choose={choose} index={index} shuffle={shuffle} progress={progress} side={side}/>}
+      {panel === 'progress' && <Stats choose={choose} progress={progress}/>}
+      {panel === 'reset' && <ResetProgress name={name} cancel={() => show(null)} confirm={resetProgress}/>}
+      {panel === 'help' && <Help/>}
+      {panel === 'settings' && <Options value={settings} change={change}/>}
+    </Modal>}
+  </div>
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>)
