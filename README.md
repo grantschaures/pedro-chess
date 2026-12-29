@@ -6,7 +6,7 @@ A local Node.js app for practicing 33 chess openings from either side. It uses R
 
 Double-click **Start Trainer.cmd**. The launcher opens [the trainer](http://127.0.0.1:3030) in your browser and reuses an existing trainer on that port. Keep the server window open while you play. Use Ctrl+C in that window to stop it.
 
-1. Choose an opening from the **Openings** library or click the current opening name. Use **Next opening** to work through the list, or the shuffle button for a random drill.
+1. The **Openings** and **Progress** tabs each open a full page. Select a line there to start it, or use **Back to practice** to resume your current run. Click the current opening name to browse the library in a popup over the board. Use **Next opening** to work through the list, or the shuffle button for a random drill.
 2. Choose **White** to start or **Black** to let the computer move first. A side change starts the line over. Flip board changes only your view.
 3. Click two squares or drag a piece. To castle, move the king two squares. A red destination square by itself means the move is illegal. A red X marks a legal move outside the line. Either way, try again from the same position.
 4. **Hint** highlights just the piece to move. **Show Move** adds an arrow to the correct destination. The hint button resets on each new move.

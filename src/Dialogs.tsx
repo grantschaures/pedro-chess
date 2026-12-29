@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { BookOpen, ChartNoAxesColumn, ChevronRight, CircleHelp, Lightbulb, MousePointer2,
+import { ArrowLeft, BookOpen, ChartNoAxesColumn, ChevronRight, CircleHelp, Lightbulb, MousePointer2,
   RotateCcw, Search, Settings, Shuffle, Target, X } from 'lucide-react'
 import type { Color } from 'chess.js'
 import { openings } from './openings'
@@ -8,22 +8,24 @@ import { Achievement } from './Achievement'
 import { Pedro } from './Pedro'
 import { type Preferences } from './Board'
 
-export type Panel = 'openings' | 'progress' | 'help' | 'settings' | 'reset'
+type Collection = 'openings' | 'progress'
+export type Page = 'practice' | Collection
+export type Panel = Collection | 'help' | 'settings' | 'reset'
 export type Show = (panel: Panel) => void
 const titles = { openings: 'Opening library', progress: 'Your progress', settings: 'Settings', help: 'How to practice', reset: 'Reset progress?' }
 const icons = { openings: BookOpen, progress: ChartNoAxesColumn, settings: Settings, help: CircleHelp, reset: RotateCcw }
 const pedroDescription = 'Earn one pedro per move the first time you master an opening.'
 
-export function Header({ show, coins }: { show: Show; coins: number }) {
+export function Header({ page, show, coins }: { page: Page; show: Show; coins: number }) {
   return <header className="site-head">
     <div className="head-inner">
       <a className="brand" href="#practice" aria-label="Pedro Chess home">
         <img src="/knight.svg" alt="" /><span>Pedro Chess</span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="#practice" aria-current="page"><Target/>Practice</a>
-        <button onClick={() => show('openings')}><BookOpen/>Openings</button>
-        <button onClick={() => show('progress')}><ChartNoAxesColumn/>Progress</button>
+        <a href="#practice" aria-current={page === 'practice' ? 'page' : undefined}><Target/>Practice</a>
+        <a href="#openings" aria-current={page === 'openings' ? 'page' : undefined}><BookOpen/>Openings</a>
+        <a href="#progress" aria-current={page === 'progress' ? 'page' : undefined}><ChartNoAxesColumn/>Progress</a>
       </nav>
       <div className="head-tools">
         <button className="balance" aria-label={coins + ' pedro, view progress'} title={coins + ' pedro · View progress'}
@@ -35,6 +37,23 @@ export function Header({ show, coins }: { show: Show; coins: number }) {
       </div>
     </div>
   </header>
+}
+
+export function CollectionPage({ page, children }: { page: Collection; children: ReactNode }) {
+  const Icon = icons[page]
+  useEffect(() => {
+    const previous = document.title
+    document.title = 'Pedro Chess · ' + titles[page]
+    return () => { document.title = previous }
+  }, [page])
+
+  return <main className={'collection-page ' + page}>
+    <div className="page-heading">
+      <h1><Icon/>{titles[page]}</h1>
+      <a href="#practice"><ArrowLeft/>Back to practice</a>
+    </div>
+    {children}
+  </main>
 }
 
 export function Modal({ panel, close, children }: { panel: Panel; close: () => void; children: ReactNode }) {
@@ -89,7 +108,7 @@ export function Library({ choose, index, shuffle, side, progress }: {
   return <>
     <label className="search">
       <Search />
-      <input type="search" aria-label="Search openings" placeholder="Search by opening, variation or ECO code"
+      <input type="search" aria-label="Search openings" placeholder="Search name, variation or ECO"
         value={query} onChange={e => search(e.target.value)}/>
     </label>
     <div className="filters">

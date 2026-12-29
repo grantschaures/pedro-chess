@@ -74,8 +74,9 @@ button { justify-content: center; gap: 9px }
 }
 .brand img { height: 41px; width: 41px; filter: drop-shadow(0 2px 0 #161914) }
 nav { display: flex; margin-left: clamp(36px, 5vw, 90px); gap: clamp(20px, 2.4vw, 44px) }
-nav button, nav a {
+nav a {
   position: relative;
+  justify-content: center;
   font-size: 16px;
   color: #c4c2be;
   font-weight: 800;
@@ -84,7 +85,7 @@ nav button, nav a {
 }
 nav svg { stroke-width: 2.35 }
 nav a[aria-current] { color: var(--accent) }
-nav button:hover { color: #fff }
+nav a:not([aria-current]):hover { color: #fff }
 nav a[aria-current]::after {
   content: '';
   position: absolute;
@@ -111,7 +112,7 @@ nav a[aria-current]::after {
 .balance:hover { background: #393224 }
 .balance strong { font: 900 17px/1 var(--rounded); font-variant-numeric: tabular-nums }
 .balance svg { width: 25px; height: 25px; margin-right: 3px }
-main { display: grid; container-type: inline-size; place-items: center; min-height: calc(100dvh - var(--head)); padding-block: var(--margin) }
+.practice-page { display: grid; container-type: inline-size; place-items: center; min-height: calc(100dvh - var(--head)); padding-block: var(--margin) }
 .stage {
   --board: max(486px, var(--size));
   display: grid;
@@ -354,7 +355,7 @@ main { display: grid; container-type: inline-size; place-items: center; min-heig
 .tabs button:hover { color: white }
 .tabs button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -3px var(--green) }
 .tabs svg { width: 19px; height: 19px; stroke-width: 2.4 }
-.moves, .about, .collection, .help-content, .options {
+.moves, .about, .modal .collection, .help-content, .options {
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #56554f transparent;
@@ -447,7 +448,7 @@ h3 { font-size: 16px; font-weight: 850; gap: 9px }
 }
 .filters button:hover, .themes button:hover { background: #4b4a47 }
 .filters .icon-btn { margin-left: auto; color: #eee }
-.collection { height: 52dvh; min-height: 0; padding-right: 6px; margin-right: -10px; overscroll-behavior: contain }
+.modal .collection { height: 52dvh; min-height: 0; padding-right: 6px; margin-right: -10px; overscroll-behavior: contain }
 .choice {
   width: 100%; justify-content: flex-start; text-align: left; padding: 12px 10px;
   border-bottom: 1px solid var(--line); border-radius: 6px; gap: 14px;
@@ -517,6 +518,71 @@ h3 { font-size: 16px; font-weight: 850; gap: 9px }
 kbd { border-radius: 5px; background: #1c1b19; padding: 5px 9px; margin-left: 7px }
 kbd:first-child { margin-left: 0 }
 
+/* Full-page library and progress views share the dialog controls. */
+.shell:has(.collection-page) .site-head { position: sticky; top: 0; z-index: 2 }
+.collection-page {
+  width: min(980px, 100% - 2 * var(--inset));
+  margin-inline: auto;
+  padding: clamp(22px, 4vh, 44px) 0 40px;
+}
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.page-heading h1, .page-heading a { display: flex; align-items: center }
+.page-heading h1 { font: 950 34px/1.15 var(--rounded); letter-spacing: -.9px; gap: 13px }
+.page-heading h1 svg { width: 32px; height: 32px; color: var(--accent); stroke-width: 2.4 }
+.page-heading a { color: #d3d1cc; font-size: 15px; font-weight: 800; gap: 7px; padding-block: 8px }
+.page-heading a:hover { color: var(--accent) }
+.page-heading a svg { width: 18px; height: 18px }
+.collection-page.openings { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px }
+.page-heading, .collection-page .collection, .collection-page .no-match { grid-column: 1 / -1 }
+.collection-page .filters { margin: 0; align-items: center }
+.collection-page .filters button { height: 44px }
+.collection-page .filters button:not([aria-pressed=true]):not(:hover) { background-color: var(--panel) }
+.collection-page .filters .icon-btn { width: 44px }
+.collection-page .search { min-height: 44px }
+.collection-page.openings .collection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin-top: 20px;
+}
+.collection-page .choice {
+  background: var(--panel);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 14px 16px;
+  scroll-margin-top: calc(var(--head) + 8px);
+}
+.collection-page .choice[aria-current=true] { background: #343e2b; border-color: #71994b }
+.collection-page .choice:hover { background: #3b3935; border-color: #77736c }
+.collection-page .choice-info b { font-size: 17px }
+.collection-page .totals { background: var(--panel); padding-block: 21px }
+.collection-page .totals strong { font-size: 31px }
+.collection-page .pedro-summary { padding: 14px 18px; background: #423a29 }
+.collection-page .legend { margin: 20px 4px; font-size: 14px }
+.collection-page.progress .collection { background: var(--panel); border-radius: 0 0 10px 10px }
+.collection-page .score-row {
+  grid-template-columns: 1fr repeat(2, clamp(65px, 14vw, 142px));
+  padding: 8px 16px;
+}
+.collection-page .score-row:last-child { border: 0 }
+.collection-page .score-row button { font-size: 17px; color: var(--muted); scroll-margin-top: calc(var(--head) + 52px) }
+.collection-page .score-row button:hover { background: #ffffff14; color: var(--accent) }
+.collection-page .score-head {
+  position: sticky;
+  top: var(--head);
+  z-index: 1;
+  padding-block: 12px;
+  border-radius: 10px 10px 0 0;
+  background: #201f1c;
+}
+
 @media (max-height: 820px), (max-width: 1120px) {
   .shell { --strip: 44px; --head: 64px; --margin: 14px; --inset: 21px }
   .opening-title { height: 115px }
@@ -561,8 +627,8 @@ kbd:first-child { margin-left: 0 }
   .brand { font-size: 20px; gap: 6px }
   .brand img { width: 32px; height: 32px }
   nav { margin-left: auto; gap: 14px }
-  nav a { display: none }
-  nav button { font-size: 14px; gap: 6px }
+  nav a[href="#practice"] { display: none }
+  nav a { font-size: 14px; gap: 6px }
   .head-tools { gap: 0; margin-left: 6px }
   .head-tools .icon-btn { width: 34px }
   .head-tools svg { width: 20px; height: 20px }
@@ -599,6 +665,12 @@ kbd:first-child { margin-left: 0 }
   .help-link { display: flex; grid-row: 6; color: var(--muted); font-size: 14px; height: 30px }
   .help-link svg { width: 16px; height: 16px }
   .captures svg { width: 19px; height: 19px; margin-right: -7px }
+  .collection-page.openings { grid-template-columns: minmax(0, 1fr) }
+  .collection-page .filters { margin-top: 12px }
+  .collection-page.openings .collection { grid-template-columns: minmax(0, 1fr); margin-top: 14px }
+  .collection-page .choice-info b { font-size: 16px }
+  .page-heading h1 { font-size: 28px; gap: 9px }
+  .page-heading h1 svg { width: 26px; height: 26px }
 }
 @media (max-width: 570px) {
   .shell { --margin: 10px; --head: 54px; --inset: 15px; --strip: 37px }
@@ -608,7 +680,7 @@ kbd:first-child { margin-left: 0 }
   .balance { margin-right: 0; padding: 3px 6px; gap: 1px }
   .balance strong { font-size: 14px }
   nav { gap: 12px }
-  nav button { flex-direction: column; gap: 1px; font-size: 10px; padding: 0 }
+  nav a { flex-direction: column; gap: 1px; font-size: 10px; padding: 0 }
   .opening-title { height: 89px }
   .opening-options { top: 4px; right: 6px }
   .opening-options .icon-btn { height: 30px }
@@ -640,6 +712,19 @@ kbd:first-child { margin-left: 0 }
   .pedro-summary strong { font-size: 14px; gap: 4px }
   .pedro-summary svg { width: 21px; height: 21px }
   .search input { font-size: 14px }
+  .page-heading { gap: 6px; margin-bottom: 14px }
+  .page-heading h1 { font-size: 22px; gap: 7px }
+  .page-heading h1 svg { width: 22px; height: 22px }
+  .page-heading a { font-size: 13px; gap: 4px }
+  .collection-page .filters button { height: 39px; padding: 7px 10px }
+  .collection-page .filters .icon-btn { width: 39px }
+  .collection-page .choice { padding: 11px 9px }
+  .collection-page .choice-info b { font-size: 15px }
+  .collection-page .totals { padding-block: 15px }
+  .collection-page .totals strong { font-size: 24px }
+  .collection-page .legend { font-size: 12px; margin: 14px 0 }
+  .collection-page .pedro-summary { padding: 10px; gap: 10px }
+  .collection-page .score-row { grid-template-columns: 1fr 54px 54px; padding: 7px 10px }
 }
 @media (max-width: 415px) {
   .head-inner { padding-inline: 9px }
@@ -650,8 +735,10 @@ kbd:first-child { margin-left: 0 }
 }
 @media (max-width: 389px) {
   .brand span { width: 64px; white-space: normal; line-height: 1.02 }
+  .page-heading h1 { font-size: 20px }
 }
 @media (max-width: 365px) {
+  .page-heading h1 svg { display: none }
   .head-inner { padding-inline: 8px }
   .head-tools { margin-left: 3px }
   nav { gap: 7px }

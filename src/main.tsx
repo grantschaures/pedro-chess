@@ -7,11 +7,16 @@ import { Board, defaults } from './Board'
 import { Player } from './Players'
 import { OpeningTitle, Practice } from './Practice'
 import { useSounds } from './useSounds'
-import { Header, Help, Library, Modal, Options, ResetProgress, Stats, type Panel } from './Dialogs'
+import { CollectionPage, Header, Help, Library, Modal, Options, ResetProgress, Stats, type Page, type Panel } from './Dialogs'
 import './style.css'
 
 const emptyProgress: Progress = {}
 const progressKey = 'trainer.progress'
+
+function currentPage(): Page {
+  const route = window.location.hash.slice(1)
+  return route === 'openings' || route === 'progress' ? route : 'practice'
+}
 
 function readStored<T extends object>(key: string, fallback: T): T {
   try {
@@ -43,6 +48,7 @@ function App() {
   const [settings, change] = useStored('trainer.preferences', defaults)
   const [progress, save] = useStored(progressKey, emptyProgress)
   const [earned, setEarned] = useState(0)
+  const [page, setPage] = useState(currentPage)
   const [panel, show] = useState<Panel | null>(null)
   const [round, setRound] = useState(() => start(prepareLine(openings[0]), 'w'))
   const [review, go] = useState<number | null>(null)
@@ -61,10 +67,22 @@ function App() {
   const last = history.at(-1)
   const other = side === 'w' ? 'b' : 'w'
   const bottom = flipped ? other : side
-  const enabled = phase === 'player' && review === null && !panel
+  const practicing = page === 'practice'
+  const enabled = practicing && phase === 'player' && review === null && !panel
   const suggestion = hint && review === null ? line.moves[ply] : undefined
 
   useSounds(round, settings.sounds)
+
+  useEffect(() => {
+    function navigate() {
+      setPage(currentPage())
+      show(null)
+      expand(false)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
 
   function choose(i: number, color: Color = side) {
     const newLine = i === index ? line : prepareLine(openings[i])
@@ -74,7 +92,8 @@ function App() {
     go(null)
     flip(false)
     show(null)
-    if (window.matchMedia('(max-width: 820px)').matches) window.scrollTo(0, 0)
+    if (!practicing) window.location.hash = 'practice'
+    else if (window.matchMedia('(max-width: 820px)').matches) window.scrollTo(0, 0)
   }
 
   function resetProgress() {
@@ -91,10 +110,10 @@ function App() {
   }
 
   useEffect(() => {
-    if (phase !== 'computer' || panel || review !== null) return
+    if (!practicing || phase !== 'computer' || panel || review !== null) return
     const timer = window.setTimeout(() => setRound(r => advance(r, { type: 'reply' })), settings.speed)
     return () => window.clearTimeout(timer)
-  }, [phase, round, settings.speed, panel, review])
+  }, [practicing, phase, round, settings.speed, panel, review])
 
   useEffect(() => {
     if (phase === 'finished' && recorded.current !== run) {
@@ -107,8 +126,9 @@ function App() {
   }, [phase, run, round, progress, save])
 
   useEffect(() => {
+    if (!practicing || panel) return
     function key(event: KeyboardEvent) {
-      if (panel || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
+      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
       if (event.key.toLowerCase() === 'h') reveal()
       if (event.key.toLowerCase() === 'f') flip(f => !f)
       if (event.key === 'Escape') {
@@ -122,10 +142,15 @@ function App() {
 
   const players = { round, review: review !== null, history, flip: () => flip(!flipped),
     expanded: focus, expand: () => expand(!focus) }
+  const collections = {
+    openings: <Library choose={choose} index={index} shuffle={shuffle} progress={progress} side={side}/>,
+    progress: <Stats choose={choose} progress={progress}/>,
+  }
 
-  return <div className={'shell' + (focus ? ' focus' : '')} id="practice">
-    {!focus && <Header show={show} coins={balance(progress)}/>}
-    <main>
+  return <div className={'shell' + (focus ? ' focus' : '')} id={page}>
+    {!focus && <Header page={page} show={show} coins={balance(progress)}/>}
+    {!practicing ? <CollectionPage page={page}>{collections[page]}</CollectionPage> :
+    <main className="practice-page">
       <div className="stage">
         <OpeningTitle index={index} score={scoreFor(progress, line.opening, side)}
           browse={() => show('openings')} requestReset={() => show('reset')}/>
@@ -147,10 +172,9 @@ function App() {
           start={color => choose(index, color)} shuffle={shuffle} next={() => choose((index + 1) % openings.length)}
           help={() => show('help')}/>
       </div>
-    </main>
+    </main>}
     {panel && <Modal panel={panel} close={() => show(null)}>
-      {panel === 'openings' && <Library choose={choose} index={index} shuffle={shuffle} progress={progress} side={side}/>}
-      {panel === 'progress' && <Stats choose={choose} progress={progress}/>}
+      {(panel === 'openings' || panel === 'progress') && collections[panel]}
       {panel === 'reset' && <ResetProgress name={name} cancel={() => show(null)} confirm={resetProgress}/>}
       {panel === 'help' && <Help/>}
       {panel === 'settings' && <Options value={settings} change={change}/>}
