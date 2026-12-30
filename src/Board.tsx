@@ -11,6 +11,7 @@ export const defaults = {
   showLegal: true,
   animation: true,
   sounds: true,
+  sortOpeningsAlphabetically: false,
   startingColor: 'last' as StartingColor,
   speed: 550,
 }

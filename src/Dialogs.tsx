@@ -104,13 +104,14 @@ function normalize(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')
 }
 
-export function Library({ choose, index, shuffle, side, progress }: {
-  choose: Selection; index: number; shuffle: () => void; side: Color; progress: Progress
+export function Library({ choose, index, shuffle, side, progress, alphabetical }: {
+  choose: Selection; index: number; shuffle: () => void; side: Color; progress: Progress; alphabetical: boolean
 }) {
   const [query, search] = useState('')
   const [group, filter] = useState('all')
   const matches = openings.filter(o => (group === 'all' || o.group === group) &&
     normalize([o.name, o.variation, o.eco].join(' ')).includes(normalize(query)))
+  if (alphabetical) matches.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
 
   return <>
     <label className="search">
@@ -212,7 +213,8 @@ export function Options({ value, change, owned }: {
       </button>)}
     </div>
     {([['coordinates', 'Board coordinates'], ['showLegal', 'Show legal moves'],
-      ['animation', 'Animate moves'], ['sounds', 'Sounds']] as const)
+      ['animation', 'Animate moves'], ['sounds', 'Sounds'],
+      ['sortOpeningsAlphabetically', 'Sort openings alphabetically']] as const)
       .map(([key, name]) => <label className="option" key={key}>
         {name}<input type="checkbox" checked={value[key]} onChange={() => change({ ...value, [key]: !value[key] })}/>
       </label>)}

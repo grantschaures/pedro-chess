@@ -14,6 +14,7 @@ import './style.css'
 import './store.css'
 
 const Store = lazy(() => import('./Store'))
+const MasteryCelebration = lazy(() => import('./MasteryCelebration'))
 const emptyProgress: Progress = {}
 const progressKey = 'trainer.progress'
 const preferencesKey = 'trainer.preferences'
@@ -68,6 +69,8 @@ function App() {
     if (!owned.some(item => item.kind === kind && item.id === settings[kind])) settings[kind] = defaults[kind]
   }
   const [earned, setEarned] = useState(0)
+  const [celebrating, setCelebrating] = useState(false)
+  const dismissCelebration = useCallback(() => setCelebrating(false), [])
   const [page, setPage] = useState(currentPage)
   const [panel, show] = useState<Panel | null>(null)
   const [round, setRound] = useState(() => {
@@ -100,6 +103,7 @@ function App() {
 
   useEffect(() => {
     function navigate() {
+      setCelebrating(false)
       setPage(currentPage())
       show(null)
       expand(false)
@@ -118,6 +122,7 @@ function App() {
   const librarySide = settings.startingColor === 'random' ? side : startingSide(settings.startingColor, side)
 
   function go(to: number | null) {
+    setCelebrating(false)
     setCursor(to === null ? null : { from: viewed, to })
   }
 
@@ -177,7 +182,9 @@ function App() {
       recorded.current = run
       const latest = readStored(progressKey, progress)
       const updated = record(latest, round)
-      setEarned(balance(updated) - balance(latest))
+      const payout = balance(updated) - balance(latest)
+      setEarned(payout)
+      setCelebrating(payout > 0)
       save(updated)
     }
   }, [phase, run, round, progress, save])
@@ -206,7 +213,8 @@ function App() {
   const players = { round, review: review !== null, history, flip: () => flip(!flipped),
     expanded: focus, expand: () => expand(!focus) }
   const collections = {
-    openings: <Library choose={choose} index={index} shuffle={shuffle} progress={progress} side={librarySide}/>,
+    openings: <Library choose={choose} index={index} shuffle={shuffle} progress={progress} side={librarySide}
+      alphabetical={settings.sortOpeningsAlphabetically}/>,
     progress: <Stats choose={choose} progress={progress} coins={coins}/>,
     store: <Suspense fallback={<p role="status">Loading store…</p>}>
       <Store coins={coins} purchases={purchases} settings={settings} equip={equip}/>
@@ -226,13 +234,18 @@ function App() {
               {multiline ? name.replace(': ', ':\n') : name}
             </h2>
             <Player {...players} color={bottom === 'w' ? 'b' : 'w'} top />
-            <Board key={run + '-' + bottom + '-' + (review ?? 'live')} board={board} bottom={bottom}
-              enabled={enabled} last={last} slides={slides} settings={settings}
-              highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}
-              error={review === null ? error : undefined}
-              correct={review === null && last?.color === side ? last.to : undefined}
-              play={(from, to) => setRound(r => advance(r, { type: 'play', from, to }))}
-              dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
+            <div className="board-frame">
+              <Board key={run + '-' + bottom + '-' + (review ?? 'live')} board={board} bottom={bottom}
+                enabled={enabled} last={last} slides={slides} settings={settings}
+                highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}
+                error={review === null ? error : undefined}
+                correct={review === null && last?.color === side ? last.to : undefined}
+                play={(from, to) => setRound(r => advance(r, { type: 'play', from, to }))}
+                dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
+              {celebrating && <Suspense fallback={null}>
+                <MasteryCelebration name={name} earned={earned} dismiss={dismissCelebration}/>
+              </Suspense>}
+            </div>
             <Player {...players} color={bottom} top={false}/>
           </section>
           <Practice key={run} round={round} review={review} go={go} step={step} hint={reveal} earned={earned}

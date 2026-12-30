@@ -1,0 +1,113 @@
+.mastery {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at center, #13150fe0, #121510c9 54%, #0d100cc2);
+  pointer-events: none;
+  user-select: none;
+  animation: mastery-fade 5s ease-in-out both;
+}
+.mastery canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: radial-gradient(ellipse 46% 38% at 50% 48%, #0004, #0007 72%, black);
+}
+.mastery-title {
+  position: relative;
+  z-index: 1;
+  width: 91%;
+  text-align: center;
+  text-wrap: balance;
+  color: #fff;
+  font: 800 4.25cqw/1.2 var(--rounded);
+  text-shadow: 0 .4cqw 1.1cqw #000b;
+  animation: mastery-rise .48s .2s ease-out both;
+}
+.mastery-title strong {
+  display: block;
+  margin-top: .8cqw;
+  font: 1000 7.5cqw/1.06 var(--rounded);
+  letter-spacing: -.035em;
+  color: #fff1b8;
+}
+.mastery-star {
+  position: relative;
+  width: 29cqw;
+  height: 29cqw;
+  margin: 3cqw auto 4cqw;
+  animation: mastery-pop .68s .42s both;
+}
+.mastery-star::before, .mastery-star::after {
+  content: '';
+  position: absolute;
+  inset: -54%;
+  background: radial-gradient(closest-side, #ffb21de6, #ffb21745 47%, transparent);
+}
+.mastery-star::after {
+  background: repeating-conic-gradient(from 5deg, #ffdc7338 0deg 8deg, transparent 8deg 22.5deg);
+  mask-image: radial-gradient(closest-side, black 20%, transparent 96%);
+  animation: mastery-rays 5s linear both;
+}
+.mastery-star img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1.2cqw 1cqw #48250087);
+}
+.mastery-star i {
+  position: absolute;
+  z-index: 1;
+  width: 4cqw;
+  height: 5.6cqw;
+  background: #fff7cf;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: mastery-spark 1.45s .75s ease-in-out infinite both;
+}
+.mastery-star i:nth-of-type(1) { left: -13%; top: 8% }
+.mastery-star i:nth-of-type(2) { right: -20%; top: 34%; animation-delay: 1.12s }
+.mastery-star i:nth-of-type(3) { left: -25%; top: 61%; animation-delay: 1.55s; width: 3cqw }
+.mastery-star i:nth-of-type(4) { right: -5%; top: 75%; animation-delay: .56s; width: 2.6cqw }
+.mastery-payout {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5cqw;
+  padding: 1.35cqw 2.35cqw 1.35cqw 1.35cqw;
+  background: #252019ed;
+  border: calc(max(1px, .28cqw) + 2px) solid #ffd467a8;
+  border-radius: 8cqw;
+  color: var(--gold);
+  font: 950 5.1cqw/1.1 var(--rounded);
+  box-shadow: 0 .7cqw 2cqw #0c090560;
+  animation: mastery-rise .42s .8s ease-out both;
+}
+.mastery-payout svg { width: 6.7cqw; height: 6.7cqw }
+@keyframes mastery-fade {
+  0%, 100% { opacity: 0 }
+  9%, 86% { opacity: 1 }
+}
+@keyframes mastery-rise {
+  from { opacity: 0; transform: translateY(2.5cqw) }
+  to { opacity: 1; transform: translateY(0) }
+}
+@keyframes mastery-pop {
+  0% { opacity: 0; transform: scale(.38) rotate(-15deg) }
+  58% { opacity: 1; transform: scale(1.09) rotate(3deg) }
+  82% { transform: scale(.97) rotate(-1deg) }
+  100% { opacity: 1; transform: scale(1) rotate(0) }
+}
+@keyframes mastery-rays { to { transform: rotate(65deg) } }
+@keyframes mastery-spark {
+  0%, 100% { opacity: 0; transform: scale(.35) rotate(-12deg) }
+  50% { opacity: 1; transform: scale(1) rotate(12deg) }
+}

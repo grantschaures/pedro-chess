@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <defs>
+    <linearGradient id="edge" x2=".12" y2="1">
+      <stop stop-color="#fffce0"/><stop offset=".44" stop-color="#fff38d"/>
+      <stop offset=".7" stop-color="#ffcc35"/><stop offset="1" stop-color="#ffac0c"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".3" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fff698"/><stop offset=".43" stop-color="#ffdf42"/>
+      <stop offset=".74" stop-color="#ffb91b"/><stop offset="1" stop-color="#ff8a0b"/>
+    </linearGradient>
+    <linearGradient id="depth">
+      <stop stop-color="#e17b0a"/><stop offset=".22" stop-color="#ffb112"/>
+      <stop offset=".43" stop-color="#d66a05"/><stop offset=".68" stop-color="#e98400"/>
+      <stop offset=".84" stop-color="#ffb70e"/><stop offset="1" stop-color="#bd5604"/>
+    </linearGradient>
+    <path id="outline" d="M99 14Q110-5 121 14L148 68 207 77Q225 80 212 95L169 137 179 194Q182 214 164 205L110 177 56 205Q38 214 41 194L51 137 8 95Q-5 80 13 77L72 68Z"/>
+    <path id="surface" d="M105 21Q110 11 115 21L142 76 201 85Q211 86 204 93L160 135 170 193Q172 200 165 196L110 167 55 196Q48 200 50 193L60 135 16 93Q9 86 19 85L78 76Z"/>
+    <clipPath id="cut"><use href="#surface"/></clipPath>
+  </defs>
+  <use href="#outline" fill="url(#depth)" transform="translate(0 8)" stroke="#a05205" stroke-width="2"/>
+  <use href="#outline" fill="url(#edge)" stroke="#ffe779" stroke-width="2"/>
+  <use href="#surface" fill="url(#face)"/>
+  <g clip-path="url(#cut)">
+    <path fill="#fffbc1" opacity=".63" d="M110 10V117L78 76Z"/>
+    <path fill="#ffb509" opacity=".72" d="M110 10V117L142 76Z"/>
+    <path fill="#ffef61" d="M110 117L142 76 216 84Z"/>
+    <path fill="#ffa209" opacity=".68" d="M110 117L216 84 160 135Z"/>
+    <path fill="#ff9000" opacity=".84" d="M110 117L176 208 110 167Z"/>
+    <path fill="#ffc426" d="M110 117L110 167 44 206Z"/>
+    <path fill="#ffe55f" opacity=".68" d="M110 117L44 206 60 135Z"/>
+    <path fill="#ffca13" d="M110 117L60 135 6 83Z"/>
+    <path fill="#fff691" d="M110 117L6 83 78 76Z"/>
+  </g>
+  <path d="M86 66L105 24Q110 13 115 24L118 31Q110 25 107 34L92 66Z M21 88L69 81 57 89 30 94Z" fill="#fffde1"/>
+</svg>

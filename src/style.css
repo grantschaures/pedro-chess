@@ -170,6 +170,7 @@ nav a[aria-current]::after {
 .board-tools svg { width: 19px; height: 19px; stroke-width: 2.3 }
 
 /* Board */
+.board-frame { position: relative; isolation: isolate; border-radius: 6px }
 .green { --light: #eeeed2; --dark: #779956 }
 .blue { --light: #dce4e8; --dark: #7191a4 }
 .walnut { --light: #eed7b6; --dark: #ae7953 }
@@ -179,7 +180,7 @@ nav a[aria-current]::after {
   width: var(--board);
   height: var(--board);
   position: relative;
-  border-radius: 6px;
+  border-radius: inherit;
   touch-action: none;
   user-select: none;
   box-shadow: 0 2px 5px #16151026;
