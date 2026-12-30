@@ -248,5 +248,6 @@ export function Help() {
     <h3><Achievement mastered/></h3>
     <p>Play the entire line without mistakes or hints to earn a star. {pedroDescription} White and Black earn separately.</p>
     <div className="shortcuts"><kbd>H</kbd> Hint <kbd>F</kbd> Flip <kbd>← →</kbd> Review moves <kbd>Enter</kbd> Select</div>
+    <footer>Dedicated to Pedro</footer>
   </div>
 }
