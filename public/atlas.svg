@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="paper" cx=".52" cy=".46" r=".71">
+      <stop stop-color="#ffe29b"/><stop offset=".66" stop-color="#db9b50"/><stop offset="1" stop-color="#8a4b1c"/>
+    </radialGradient>
+    <linearGradient id="earth" x1=".1" y1="0" x2=".75" y2="1">
+      <stop stop-color="#74411c"/><stop offset=".65" stop-color="#b37235"/><stop offset="1" stop-color="#e59f53"/>
+    </linearGradient>
+    <pattern id="ripples" width="28" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 7q7-6 14 0t14 0" stroke="#8c502a" fill="none" stroke-width="1.4"/>
+    </pattern>
+    <path id="continent" d="M-125-185H324L294-10l-42 38-52 18-17 29 3 31-21 13-11 29-28 7-8 18 33 30 2 25-14 29-37 13-19 25 17 24-33 12-15 22 8 32 21-2-8 18-33 22-6 66-21 19-5 46 17 50-13 40-159 37Z"/>
+    <g id="peaks" fill="#da9850" stroke="#5d351e" stroke-width="3" stroke-linejoin="round">
+      <path d="m-62 0 35-56L3 0M-27-56l-2 38L-14-5M-9 0l42-49L57-4M-36 4 5-82 44 4"/>
+      <path fill="#734326" stroke="none" d="M5-78 41 2 9-15 1-8 6-38-4-30Z"/>
+      <path fill="#fce1a0" stroke="none" d="M5-79 16-56 5-61-2-48-5-56Z"/>
+    </g>
+    <g id="land">
+      <g stroke="#7d4a27" stroke-linejoin="round" stroke-width="48">
+        <use href="#continent" opacity=".43"/><use href="#continent" stroke="#efb86b" stroke-width="45"/>
+        <use href="#continent" stroke-width="26"/><use href="#continent" stroke="#f5c47c" stroke-width="23"/>
+        <use href="#continent" fill="url(#earth)" stroke-width="6"/>
+      </g>
+      <use href="#peaks" transform="translate(93 102) scale(.9)"/>
+      <use href="#peaks" transform="translate(51 202) rotate(-12) scale(.82)"/>
+      <use href="#peaks" transform="translate(37 263) rotate(-5) scale(.63)"/>
+      <path fill="none" stroke="#62341e" stroke-width="3" d="M-28 32Q15 18 65 82L6 97Q-20 163 16 231L4 329Q67 362 33 424L-11 558"/>
+      <path fill="#ae713b" stroke="#6e391c" stroke-width="4" d="m166 358-12-17 19-30 10 15-10 16Zm30-78 21-26 15 6-4 19Zm-86 154-8-11 15-20 11 7-3 13ZM270 162l4-16 26-5-4 19-9 10-7-8Z"/>
+    </g>
+    <g id="route" fill="#ffe0a0" stroke="#663318" stroke-width="4">
+      <circle r="10"/><circle fill="#663318" r="2"/>
+    </g>
+    <g id="point" stroke="#57351d" stroke-width="3" stroke-linejoin="round">
+      <path fill="#ffedae" d="M0-234 35-51 0 0-35-51Z"/>
+      <path fill="#52301a" d="M0-234 35-51 0 0Z"/>
+    </g>
+    <g id="cross">
+      <use href="#point"/><use href="#point" transform="rotate(90)"/><use href="#point" transform="rotate(180)"/><use href="#point" transform="rotate(270)"/>
+    </g>
+    <g id="rhumb" stroke="#603618" fill="none" stroke-width="1.8">
+      <path d="M-850 0H850M0-850V850M-740-740 740 740M-740 740 740-740"/>
+    </g>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h800v800H0z"/>
+  <path fill="url(#ripples)" opacity=".29" d="M0 0h800v800H0z"/>
+  <use href="#land" transform="translate(35 14) rotate(-4)"/>
+  <use href="#land" transform="translate(0 732) rotate(-70) scale(.66 .93)"/>
+  <use href="#land" transform="translate(746 763) rotate(177) scale(1.17 .96)"/>
+  <use href="#land" transform="translate(823 -17) rotate(107) scale(.79 .72)"/>
+  <g opacity=".49">
+    <use href="#rhumb" transform="translate(400 400) rotate(12)"/>
+    <use href="#rhumb" transform="translate(400 400) rotate(34.5)"/>
+    <use href="#rhumb" transform="translate(318 110) rotate(12)"/>
+    <use href="#rhumb" transform="translate(656 642) rotate(34.5)"/>
+  </g>
+  <path d="M115 732Q179 702 183 605C190 404-23 587 80 460Q158 361 279 276T466 106Q529 3 583 129T696 238Q802 231 677 405T662 635" stroke="#753119" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="5 11"/>
+  <use href="#route" x="183" y="605"/><use href="#route" x="80" y="460"/>
+  <use href="#route" x="466" y="106"/><use href="#route" x="696" y="238"/><use href="#route" x="677" y="405"/>
+  <g transform="translate(400 400) rotate(12)" stroke="#603617" fill="none">
+    <circle r="207" stroke-width="2"/><circle r="188" stroke-width="12" stroke-dasharray="2 10.3"/>
+    <circle r="175" stroke-width="3" fill="#edb865"/><circle r="161" stroke-width="13" stroke-dasharray="10.538 10.538"/>
+    <circle r="150" stroke-width="2"/><circle r="137" fill="#fcd688" stroke-width="3"/>
+    <use href="#cross" transform="rotate(22.5) scale(.56)"/><use href="#cross" transform="rotate(67.5) scale(.56)"/>
+    <use href="#cross" transform="rotate(45) scale(.85)"/><use href="#cross"/>
+    <circle r="34" fill="#d79643" stroke-width="5"/><circle r="21" fill="#ffe595" stroke-width="3"/>
+    <circle r="9" fill="#593617"/>
+    <path fill="#623718" d="M0-234q-14-30-43-31 31-11 43 21 12-32 43-21-29 1-43 31M0-249q-24-37 0-65 24 28 0 65"/>
+  </g>
+</svg>

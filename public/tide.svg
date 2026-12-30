@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <linearGradient id="sea" x2=".25" y2="1">
+      <stop stop-color="#073350"/><stop offset=".48" stop-color="#10868e"/><stop offset="1" stop-color="#73decc"/>
+    </linearGradient>
+    <linearGradient id="slope" x1=".4" y1="0" x2=".65" y2=".85">
+      <stop stop-color="#3dd3c3"/><stop offset=".34" stop-color="#107988"/><stop offset=".68" stop-color="#074b66"/><stop offset="1" stop-color="#052841"/>
+    </linearGradient>
+    <g id="fan" fill="#0d6279" stroke="#9deedd" stroke-width="2">
+      <path d="M-54 0a54 54 0 0 1 108 0"/>
+      <path fill="none" d="M-44 0a44 44 0 0 1 88 0M-34 0a34 34 0 0 1 68 0M-24 0a24 24 0 0 1 48 0M-14 0a14 14 0 0 1 28 0"/>
+    </g>
+    <pattern id="scales" width="108" height="54" patternUnits="userSpaceOnUse">
+      <use href="#fan"/><use href="#fan" x="108"/>
+      <use href="#fan" x="54" y="27"/>
+      <use href="#fan" y="54"/><use href="#fan" x="108" y="54"/>
+      <use href="#fan" x="54" y="81"/>
+    </pattern>
+    <g id="spray" fill="#d6fff1">
+      <circle r="5"/><circle cx="19" cy="16" r="3"/><circle cx="25" cy="-3" r="7"/>
+      <circle cx="39" cy="-20" r="3"/><circle cx="44" cy="9" r="4"/>
+      <path d="M68 32q-15-42-24-31-7 10 8 14 7 4 16 17"/>
+    </g>
+    <g id="swell">
+      <path fill="url(#slope)" d="M-60 328C98 314 104 38 307 42q108-1 135 106-87-69-122 12c-43 141 230 196 366 153q127-39 232 7v413H-60Z"/>
+      <path fill="#084560" d="M253 107C141 239 310 344 572 336c-82 33-195 47-295 23-162-40-109-199-24-252"/>
+      <path fill="#077584" d="M-12 347C105 313 143 112 246 95 102 179 159 375-12 410"/>
+      <g fill="none" stroke="#68dace" stroke-width="4" stroke-linecap="round">
+        <path d="M-37 378C106 354 143 156 191 139M-31 404C122 373 126 246 171 198"/>
+        <path d="M254 131C111 346 604 350 701 312M302 118C216 305 556 328 648 318"/>
+        <path d="M-39 452C92 418 156 365 175 279M236 342C387 438 622 333 757 354"/>
+      </g>
+      <path d="M-40 376Q76 349 132 223M-40 426Q87 405 143 302M201 162Q70 434 413 387M248 168C232 302 476 333 539 333M270 437C479 475 732 302 879 386" fill="none" stroke="#2f9aab" stroke-width="9"/>
+      <path fill="#62e5d0" d="M-24 336C95 306 130 23 310 39q83 1 128 95-91-98-147 7-6-37 15-51-97 16-108 133-19-39 4-88-85 66-129 182l-4-24q-21 32-93 43"/>
+      <path fill="#d6fff1" d="M-30 332Q61 295 112 183q15-47 49-67-10 5-11-5-1-12 28-19 14-35 40-36 9-31 43-22 34-29 63-7 30-14 48 11 28-4 47 26-23-16-36-4 35-6 52 42 22 31 16 63-11-31-29-33 19 18 7 38-3-25-20-32-21-22-36-16 17 3 21 18-17-16-48-6-21 6-33 40-7-55 54-68-23-21-67-6-31 10-46 43-6-37 39-58-45-5-77 40 4-24 30-40-61 23-74 72-6-14-2-22-20 16-21 50-12-14-24 20Q72 326-30 332"/>
+      <path fill="#28afb1" d="M227 68q53-48 112 4-50-23-112-4m91 12q54-18 84 29-45-37-84-29"/>
+      <use href="#spray" x="409" y="47"/><use href="#spray" transform="translate(157 69) scale(-.87 .87)"/>
+      <use href="#spray" transform="translate(346 173) scale(.68 .68)"/>
+      <path fill="#b4fff0" d="M292 196c-21 114 262 129 288 118q-33-17-38-32 50 29 114 7l-21-7q51 3 99-25-21 43-91 63-224 38-324-58-28-26-27-66"/>
+      <use href="#spray" transform="translate(530 267) scale(.73 .73)"/>
+    </g>
+  </defs>
+  <path fill="url(#sea)" d="M0 0h800v800H0z"/>
+  <path fill="url(#scales)" opacity=".3" d="M0 0h800v800H0z"/>
+  <use href="#swell" transform="translate(973 40) scale(-.74 .74)" opacity=".58"/>
+  <use href="#swell" transform="translate(-64 179) scale(1.04)"/>
+  <use href="#swell" transform="translate(927 348) scale(-1.02 .91)"/>
+  <use href="#swell" transform="translate(-124 590) scale(.78)"/>
+  <path fill="#093854" d="M0 780q102-101 227-41c243 118 410-181 573-97v158H0"/>
+  <path stroke="#5ed7ce" stroke-width="4" fill="none" d="M0 774Q109 676 227 739C470 857 637 558 800 642M425 764c143-26 266-165 402-81M516 777q208-119 284-71M0 800q105-91 246-35"/>
+</svg>

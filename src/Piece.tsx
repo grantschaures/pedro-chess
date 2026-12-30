@@ -1,3 +1,10 @@
+import { createContext, useContext } from 'react'
+import { ArcadePiece, PrismPiece } from './ArtPieces'
+import { RoyalPiece } from './RoyalPiece'
+import { WoodPiece } from './WoodPiece'
+
+export const SkinContext = createContext('classic')
+
 type Shape = {
   silhouette: string
   shade: string
@@ -72,7 +79,22 @@ const shapes: Record<string, Shape> = {
   },
 }
 
-export function Piece({ code, className }: { code: string; className?: string }) {
+export function Piece({ code, className, skin }: { code: string; className?: string; skin?: string }) {
+  const equipped = useContext(SkinContext)
+  const theme = skin ?? equipped
+  switch (theme) {
+    case 'arcade': return <ArcadePiece code={code} className={className}/>
+    case 'wildwood': return <WoodPiece code={code} className={className}/>
+    case 'prism': return <PrismPiece code={code} className={className}/>
+    case 'royal': return <RoyalPiece code={code} className={className}/>
+    case 'inferno':
+    case 'thunderbolt':
+    case 'bedrock':
+      return <svg className={className} viewBox="0 0 100 100" aria-hidden="true"
+        stroke="#191524" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
+        <use href={'/' + theme + '.svg#' + code}/>
+      </svg>
+  }
   const shape = shapes[code[1]]
   if (!shape) return null
   const light = code[0] === 'w'

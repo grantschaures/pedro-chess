@@ -2,6 +2,12 @@ import { Chess, DEFAULT_POSITION, type Color, type Move, type Square } from 'che
 import type { Opening } from './openings.ts'
 
 export type Line = { opening: Opening; moves: Move[] }
+export type StartingColor = 'last' | Color | 'random'
+
+export function startingSide(preference: StartingColor, last: Color, random = Math.random): Color {
+  if (preference === 'random') return random() < .5 ? 'w' : 'b'
+  return preference === 'w' || preference === 'b' ? preference : last
+}
 
 export function prepareLine(opening: Opening): Line {
   const chess = new Chess()
@@ -25,6 +31,20 @@ export function start(line: Line, side: Color): Round {
 
 export function currentBoard(round: Round, ply = round.ply) {
   return new Chess(round.line.moves[ply - 1]?.after ?? DEFAULT_POSITION)
+}
+
+export type Slide = { from: Square; to: Square }
+
+// The move between two positions can differ from the last move in the displayed position.
+export function moveSlides(line: Line, previous: number, viewed: number): Slide[] {
+  if (Math.abs(viewed - previous) !== 1) return []
+  const move = line.moves[Math.max(previous, viewed) - 1]
+  if (!move) return []
+  const slides: Slide[] = [{ from: move.from, to: move.to }]
+  const rank = move.color === 'w' ? '1' : '8'
+  if (move.isKingsideCastle()) slides.push({ from: `h${rank}`, to: `f${rank}` })
+  if (move.isQueensideCastle()) slides.push({ from: `a${rank}`, to: `d${rank}` })
+  return viewed < previous ? slides.map(({ from, to }) => ({ from: to, to: from })) : slides
 }
 
 export function turn(round: Round) {

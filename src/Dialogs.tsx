@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, BookOpen, ChartNoAxesColumn, ChevronRight, CircleHelp, Lightbulb, MousePointer2,
-  RotateCcw, Search, Settings, Shuffle, Target, X } from 'lucide-react'
+  Eye, RotateCcw, Search, Settings, Shuffle, Store as StoreIcon, Target, X } from 'lucide-react'
 import type { Color } from 'chess.js'
 import { openings } from './openings'
-import { balance, isMastered, scoreFor, type Progress, type Score } from './trainer'
+import { isMastered, scoreFor, type Progress, type Score } from './trainer'
+import type { Product } from './catalog'
 import { Achievement } from './Achievement'
 import { Pedro } from './Pedro'
+import { Piece } from './Piece'
 import { type Preferences } from './Board'
 
 type Collection = 'openings' | 'progress'
-export type Page = 'practice' | Collection
+export type Page = 'practice' | 'store' | Collection
 export type Panel = Collection | 'help' | 'settings' | 'reset'
 export type Show = (panel: Panel) => void
-const titles = { openings: 'Opening library', progress: 'Your progress', settings: 'Settings', help: 'How to practice', reset: 'Reset progress?' }
-const icons = { openings: BookOpen, progress: ChartNoAxesColumn, settings: Settings, help: CircleHelp, reset: RotateCcw }
-const pedroDescription = 'Earn one pedro per move the first time you master an opening.'
+const titles = { openings: 'Opening library', progress: 'Your progress', store: 'Store', preview: 'Preview',
+  settings: 'Settings', help: 'How to practice', reset: 'Reset progress?' }
+const icons = { openings: BookOpen, progress: ChartNoAxesColumn, store: StoreIcon, preview: Eye,
+  settings: Settings, help: CircleHelp, reset: RotateCcw }
+export const pedroDescription = 'Earn one pedro per move the first time you master an opening.'
 
 export function Header({ page, show, coins }: { page: Page; show: Show; coins: number }) {
   return <header className="site-head">
@@ -26,6 +30,7 @@ export function Header({ page, show, coins }: { page: Page; show: Show; coins: n
         <a href="#practice" aria-current={page === 'practice' ? 'page' : undefined}><Target/>Practice</a>
         <a href="#openings" aria-current={page === 'openings' ? 'page' : undefined}><BookOpen/>Openings</a>
         <a href="#progress" aria-current={page === 'progress' ? 'page' : undefined}><ChartNoAxesColumn/>Progress</a>
+        <a href="#store" aria-current={page === 'store' ? 'page' : undefined}><StoreIcon/>Store</a>
       </nav>
       <div className="head-tools">
         <button className="balance" aria-label={coins + ' pedro, view progress'} title={coins + ' pedro · View progress'}
@@ -39,7 +44,7 @@ export function Header({ page, show, coins }: { page: Page; show: Show; coins: n
   </header>
 }
 
-export function CollectionPage({ page, children }: { page: Collection; children: ReactNode }) {
+export function CollectionPage({ page, children }: { page: Collection | 'store'; children: ReactNode }) {
   const Icon = icons[page]
   useEffect(() => {
     const previous = document.title
@@ -56,7 +61,9 @@ export function CollectionPage({ page, children }: { page: Collection; children:
   </main>
 }
 
-export function Modal({ panel, close, children }: { panel: Panel; close: () => void; children: ReactNode }) {
+export function Modal({ panel, close, children, title }: {
+  panel: Panel | 'preview'; close: () => void; children: ReactNode; title?: string
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   const Icon = icons[panel]
   useEffect(() => {
@@ -70,7 +77,7 @@ export function Modal({ panel, close, children }: { panel: Panel; close: () => v
     onClick={event => { if (event.target === ref.current) close() }}>
     <div className="modal-content">
       <div className="modal-top">
-        <h2 id="modal-title"><Icon/>{titles[panel]}</h2>
+        <h2 id="modal-title"><Icon/>{title ?? titles[panel]}</h2>
         <button className="icon-btn" onClick={close} aria-label="Close"><X/></button>
       </div>
       {children}
@@ -142,7 +149,7 @@ function resultLabel(score: Score | undefined) {
     + (score.pedro ? ' · ' + score.pedro + ' pedro earned' : '')
 }
 
-export function Stats({ progress, choose }: { progress: Progress; choose: Selection }) {
+export function Stats({ progress, choose, coins }: { progress: Progress; choose: Selection; coins: number }) {
   const played = openings.filter(o => scoreFor(progress, o, 'w') || scoreFor(progress, o, 'b')).length
   const scores = Object.values(progress)
   return <>
@@ -152,7 +159,7 @@ export function Stats({ progress, choose }: { progress: Progress; choose: Select
       <div><strong>{scores.filter(isMastered).length}</strong>Mastered lines</div>
     </div>
     <div className="pedro-summary">
-      <strong><Pedro/>{balance(progress)} pedro</strong>
+      <strong><Pedro/>{coins} pedro</strong>
       <p>{pedroDescription}</p>
     </div>
     <div className="legend">
@@ -180,13 +187,28 @@ export function Stats({ progress, choose }: { progress: Progress; choose: Select
   </>
 }
 
-export function Options({ value, change }: { value: Preferences; change: (v: Preferences) => void }) {
+export function Options({ value, change, owned }: {
+  value: Preferences; change: (v: Preferences) => void; owned: Product[]
+}) {
+  const themes = owned.filter(item => item.kind === 'theme')
+  const skins = owned.filter(item => item.kind === 'skin')
   return <div className="options">
-    <h3>Board color</h3>
+    <h3>{themes.length > 3 ? 'Board background' : 'Board color'}</h3>
     <div className="themes">
-      {['green', 'blue', 'walnut'].map(theme => <button className={theme} key={theme}
-        aria-pressed={theme === value.theme} onClick={() => change({ ...value, theme })}>
-        <span className="swatch"/>{theme}
+      {themes.map(item => <button className={item.id} key={item.id}
+        aria-pressed={value.theme === item.id} onClick={() => change({ ...value, theme: item.id })}>
+        <span className="swatch"/>{item.name}
+      </button>)}
+    </div>
+    <h3>Piece skin</h3>
+    <div className="themes" role="group" aria-label="Piece skin">
+      {skins.map(item => <button key={item.id} aria-pressed={value.skin === item.id}
+        onClick={() => change({ ...value, skin: item.id })}>
+        <span className="skin-swatch" aria-hidden="true">
+          <Piece code="bn" skin={item.id}/>
+          <Piece code="wq" skin={item.id}/>
+        </span>
+        {item.name}
       </button>)}
     </div>
     {([['coordinates', 'Board coordinates'], ['showLegal', 'Show legal moves'],
@@ -194,6 +216,14 @@ export function Options({ value, change }: { value: Preferences; change: (v: Pre
       .map(([key, name]) => <label className="option" key={key}>
         {name}<input type="checkbox" checked={value[key]} onChange={() => change({ ...value, [key]: !value[key] })}/>
       </label>)}
+    <label className="option">Starting color
+      <select value={value.startingColor} onChange={e => change({ ...value, startingColor: e.target.value as Preferences['startingColor'] })}>
+        <option value="last">Last played</option>
+        <option value="w">White</option>
+        <option value="b">Black</option>
+        <option value="random">Random</option>
+      </select>
+    </label>
     <label className="option">Computer reply
       <select value={value.speed} onChange={e => change({ ...value, speed: Number(e.target.value) })}>
         <option value="250">Quick</option><option value="550">Normal</option><option value="1100">Slow</option>
@@ -210,11 +240,11 @@ export function Help() {
     <p>Drag a piece or click its starting and ending squares. To castle, move the king two squares. A red square means the move is illegal. A red X means the move is legal but outside this line.</p>
     <h3><Lightbulb/> Learn the moves</h3>
     <p>Hint highlights the piece to move. Show Move adds an arrow to its destination. You can also press H once for the piece and again for the arrow.</p>
-    <p>Opening info explains the position. Click a move in the list to review it, then return to the latest position.</p>
+    <p>Opening info explains the position. Click a recorded move or use the left and right arrows to review played moves. Return to the latest position to continue.</p>
     <h3><Achievement mastered={false}/></h3>
     <p>Finish the line after a mistake or a hint to earn a checkmark. Both illegal moves and moves outside the line count as mistakes.</p>
     <h3><Achievement mastered/></h3>
     <p>Play the entire line without mistakes or hints to earn a star. {pedroDescription} White and Black earn separately.</p>
-    <div className="shortcuts"><kbd>H</kbd> Hint <kbd>F</kbd> Flip <kbd>← ↑ ↓ →</kbd> Navigate <kbd>Enter</kbd> Select</div>
+    <div className="shortcuts"><kbd>H</kbd> Hint <kbd>F</kbd> Flip <kbd>← →</kbd> Review moves <kbd>Enter</kbd> Select</div>
   </div>
 }

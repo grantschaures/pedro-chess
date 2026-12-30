@@ -1,0 +1,172 @@
+/* The same palette and painting are used in the store, preview and practice board. */
+.tide { --art: url('/tide.svg'); --light: #d0f6e9; --dark: #146174 }
+.sakura { --art: url('/sakura.svg'); --light: #ffe3de; --dark: #87516e }
+.atlas { --art: url('/atlas.svg'); --light: #ffe3ac; --dark: #875130 }
+.aurora { --art: url('/aurora.svg'); --light: #d5e4fa; --dark: #24315c }
+.space { --art: url('/space.svg'); --light: #efe5ff; --dark: #493c79 }
+:is(.tide, .sakura, .atlas, .aurora, .space) {
+  --tile-light: color-mix(in srgb, var(--light) 77%, transparent);
+  --tile-dark: color-mix(in srgb, var(--dark) 62%, transparent);
+}
+.board, .preview-board { background: var(--art, none) center / cover no-repeat }
+.space :is(.man, .dragged) svg {
+  filter: drop-shadow(0 0 1.2px #f2edffde) drop-shadow(0 1.6px 0 #160d363d);
+}
+.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.themes button { padding-inline: 3px }
+.skin-swatch { display: flex; justify-content: center }
+.skin-swatch svg { width: 40px; height: 40px }
+.skin-swatch svg + svg { margin-left: -7px }
+:is(.tide, .sakura, .atlas, .aurora, .space) .swatch { background: var(--art) center / cover }
+
+.collection-page.store { width: min(1060px, 100% - 2 * var(--inset)) }
+.store-bar, .store-bar > span, .store-note, .price, .ownership, .purchase-info strong, .equip, .equip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.store-bar { justify-content: space-between; margin-bottom: 18px }
+.store-bar > span, .store-note { color: var(--muted); font-weight: 650; font-size: 14px }
+.store-bar svg { width: 18px; height: 18px }
+.store .filters { margin: 0 }
+.store-section + .store-section { margin-top: 26px }
+.store-section h2 { margin-bottom: 12px; font-size: 20px; gap: 8px }
+.store-section h2 svg { width: 20px; height: 20px }
+.store-section h2::after { content: ''; height: 1px; background: var(--line); flex: 1; margin-left: 6px }
+.store-note { margin: 24px 0 0 }
+.products { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px }
+.product {
+  container-type: inline-size;
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel);
+  text-align: left;
+  box-shadow: 0 3px 4px #15141136;
+  scroll-margin-block: calc(var(--head) + 10px);
+}
+.product.equipped { box-shadow: 0 0 0 2px #88b957 }
+.product-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 13px 14px 14px;
+  column-gap: 4px;
+  row-gap: 2px;
+}
+.product-info b { font: 900 18px/1.24 var(--rounded); letter-spacing: -.35px }
+.product-info small { font-size: 13px; font-weight: 650; color: var(--muted) }
+.price, .ownership { grid-column: 2; grid-row: 1 / 3; gap: 5px }
+.price { border-radius: 18px; background: #191816; color: var(--gold); padding: 5px 10px 5px 6px; font: 900 16px var(--rounded) }
+.price svg { width: 21px; height: 21px }
+.ownership { color: #cdcac5; font-size: 13px; gap: 3px }
+.equipped .ownership, .purchase-info strong { color: var(--accent) }
+.ownership svg { width: 15px; height: 15px; stroke-width: 3.5 }
+@media (hover: hover) {
+  .product:hover { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--accent), 0 5px 10px #17161666 }
+}
+.product:active { transform: translateY(1px) }
+
+.product-art { display: block; position: relative; aspect-ratio: 24 / 13; overflow: hidden }
+.skin-art.arcade { background: linear-gradient(#30166d, #ce4997 63%, #37124a) }
+.skin-art.wildwood { background: linear-gradient(#69712822, #1b320b91), url('/hills.svg') center 68% / cover }
+.skin-art.prism { background: linear-gradient(135deg, #0c427a, #62eaff 48%, #335cb0) }
+.skin-art.royal { background: radial-gradient(ellipse at bottom, #ea9d42, #8e2142 55%, #300826 92%) }
+.skin-art.inferno { background: radial-gradient(ellipse at bottom, #ffe269, #fe6120 47%, #a11b22 72%, #3a101e) }
+.skin-art.thunderbolt { background: radial-gradient(ellipse at bottom, #96f5ff, #3980ee 45%, #3c35a0 72%, #111137) }
+.skin-art.bedrock { background: linear-gradient(#478688, #e8edb1 55%, #78a474 78%, #2a4c40) }
+.skin-art.classic { background: radial-gradient(ellipse at bottom, #847f73, #42403b 92%) }
+.skin-art::after {
+  content: '';
+  position: absolute;
+  inset: 70% 0 0;
+  background: radial-gradient(ellipse at center, #100e17aa, transparent 67%);
+}
+.scenery { position: absolute; inset: 0; width: 100%; height: 100% }
+.figure {
+  width: 37%;
+  height: auto;
+  bottom: 11%;
+  position: absolute;
+  z-index: 1;
+  filter: drop-shadow(0 3px 2px #17122166);
+}
+.figure.left { left: 4% }
+.figure.right { right: 4% }
+.figure.center { width: 47%; bottom: 3%; left: 26.5% }
+.board-art {
+  background: var(--art, none) center / cover;
+  --checks: conic-gradient(var(--dark) 25%, var(--light) 25% 50%, var(--dark) 50% 75%, var(--light) 75%);
+}
+.board-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--checks) 0 50% / 25% calc(100% * 6 / 13);
+}
+.board-art:is(.tide, .sakura, .atlas, .aurora, .space)::after {
+  mask-image: linear-gradient(100deg, transparent 10%, #0001 28%, #000c 94%);
+}
+
+.modal.preview { width: min(464px, 100vw - 28px) }
+.preview .modal-content { max-height: 94dvh; overflow: auto; overscroll-behavior: contain }
+.preview .modal-top { margin-bottom: 6px }
+.product-description, .purchase-info { color: #d0cec9; font-weight: 650; font-size: 15px }
+.preview-board {
+  display: grid;
+  grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  border-radius: 6px;
+  width: min(100%, 94dvh - 266px);
+  min-width: min(100%, 235px);
+  aspect-ratio: 1;
+  flex: none;
+  margin: 16px auto 0;
+  overflow: hidden;
+}
+.preview-board .square { cursor: default }
+.purchase-info { text-align: center; margin: 14px 0; font-variant-numeric: tabular-nums }
+.purchase-info strong { font-weight: 850 }
+.preview .equip { flex: none; font-size: 18px; height: 47px; border-radius: 8px; margin-bottom: 4px; gap: 10px }
+.equip span { background: #0002; font-size: 16px; border-radius: 20px; padding: 4px 9px 4px 5px; gap: 4px }
+.equip:disabled { opacity: 1; color: #d4d2cb; background: #474641; box-shadow: none; text-shadow: none; transform: none }
+.earn { margin: 10px auto 0; color: var(--accent); font-weight: 800 }
+.earn:hover { text-decoration: underline }
+
+@media (max-width: 970px) {
+  .products { gap: 12px }
+  .product-info { padding: 11px 10px }
+  .product-info b { font-size: 16px }
+  .price { font-size: 14px; padding: 4px 7px 4px 5px; gap: 3px }
+  .price svg { width: 18px; height: 18px }
+  .ownership, .product-info small { font-size: 12px }
+}
+@media (max-width: 830px) {
+  .products { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@container (max-width: 236px) {
+  .product-info { grid-template-columns: 1fr; padding: 10px }
+  .product-info small { display: none }
+  .product-info b { font-size: 16px }
+  .price, .ownership { grid-column: 1; grid-row: 2; justify-self: start; height: 23px; margin-top: 2px }
+  .price { background: none; padding: 0; gap: 5px; font-size: 14px }
+}
+@media (max-width: 660px) {
+  .store-bar > span { display: none }
+  .store-bar { margin-bottom: 14px }
+  .store .filters { width: 100% }
+  .store .filters button { flex: auto; padding-inline: 5px; white-space: nowrap }
+}
+@media (max-width: 540px) {
+  .store .filters svg { display: none }
+  .store .filters button { font-size: 13px }
+  .products { gap: 10px }
+  .product-info b { font-size: 15px }
+  .store-note, .product-description, .purchase-info { font-size: 13px }
+  .preview .equip { font-size: 16px; gap: 6px }
+  .preview .equip span { font-size: 14px }
+}
+@media (max-width: 369px) {
+  .preview .equip svg.lucide { display: none }
+  .store .filters button { font-size: 12px }
+}

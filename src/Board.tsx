@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { SQUARES, type Chess, type Color, type Move, type Square } from 'chess.js'
 import { X, Check } from 'lucide-react'
 import { Piece } from './Piece'
-import type { Round } from './trainer'
+import type { Round, Slide, StartingColor } from './trainer'
 
 export const defaults = {
   theme: 'green',
+  skin: 'classic',
   coordinates: true,
   showLegal: true,
   animation: true,
   sounds: true,
+  startingColor: 'last' as StartingColor,
   speed: 550,
 }
 export type Preferences = typeof defaults
@@ -20,6 +22,7 @@ type Props = {
   bottom: Color
   enabled: boolean
   last?: Move
+  slides: Slide[]
   highlighted?: Square
   arrow?: Move
   error?: Round['error']
@@ -50,7 +53,7 @@ function MoveArrow({ move, squares }: { move: Move; squares: Square[] }) {
   </svg>
 }
 
-export function Board({ board, bottom, enabled, last, highlighted, arrow, error, correct, settings, play, dismiss }: Props) {
+export function Board({ board, bottom, enabled, last, slides, highlighted, arrow, error, correct, settings, play, dismiss }: Props) {
   const grid = useRef<HTMLDivElement>(null)
   const pointer = useRef<Pointer | null>(null)
   const [selection, select] = useState<Square | null>(null)
@@ -58,11 +61,10 @@ export function Board({ board, bottom, enabled, last, highlighted, arrow, error,
     if (highlighted) select(null)
   }, [highlighted])
   const [drag, setDrag] = useState<Drag | null>(null)
-  const [dropped, setDropped] = useState<{ from: Square; to: Square } | null>(null)
+  const [dropped, setDropped] = useState<Slide | null>(null)
   const squares = bottom === 'w' ? SQUARES : reverseSquares
-  const [focus, setFocus] = useState(52)
   const selected = enabled && selection && board.get(selection)?.color === board.turn() ? selection : null
-  const destinations = selected && settings.showLegal
+  const destinations = selected
     ? board.moves({ square: selected, verbose: true }).map(m => m.to) : []
   const checked = board.inCheck()
   const own = (sq: Square) => board.get(sq)?.color === board.turn()
@@ -126,17 +128,6 @@ export function Board({ board, bottom, enabled, last, highlighted, arrow, error,
     else if (!square) select(null)
   }
 
-  function navigate(e: KeyboardEvent, i: number) {
-    const step: Record<string, number> = { ArrowUp: -8, ArrowDown: 8, ArrowLeft: -1, ArrowRight: 1 }
-    if (e.key === 'Escape') { select(null); return }
-    if (!Object.hasOwn(step, e.key)) return
-    e.preventDefault()
-    const next = i + step[e.key]
-    if (next < 0 || next >= 64 || (Math.abs(step[e.key]) === 1 && (i >> 3) !== (next >> 3))) return
-    setFocus(next)
-    grid.current?.querySelectorAll('button')[next]?.focus()
-  }
-
   const droppedPiece = drag && board.get(drag.square)
   return <div className={'board ' + settings.theme} ref={grid} aria-label="Chessboard"
     onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
@@ -146,9 +137,9 @@ export function Board({ board, bottom, enabled, last, highlighted, arrow, error,
       const col = i % 8
       const row = i >> 3
       const target = destinations.includes(sq)
-      const moving = last?.to === sq && settings.animation &&
-        !(dropped?.from === last.from && dropped.to === sq)
-      const oldIndex = moving ? squares.indexOf(last.from) : i
+      const moving = settings.animation && slides.find(slide => slide.to === sq &&
+        !(dropped?.from === slide.from && dropped.to === sq))
+      const oldIndex = moving ? squares.indexOf(moving.from) : i
       const movingStyle = moving ? {
         '--dx': (oldIndex % 8 - col)*100 + '%', '--dy': ((oldIndex >> 3) - row)*100 + '%',
       } as CSSProperties : undefined
@@ -161,8 +152,8 @@ export function Board({ board, bottom, enabled, last, highlighted, arrow, error,
         highlighted === sq ? 'hinted' : '',
         error?.to === sq ? 'mistake' : ''].filter(Boolean).join(' ')
       return <button key={sq} className={classes} aria-label={label} aria-pressed={sq === selected}
-        tabIndex={i === focus ? 0 : -1} onFocus={() => setFocus(i)}
-        onKeyDown={e => navigate(e, i)}
+        tabIndex={enabled && (selected ? target || selected === sq : own(sq)) ? 0 : -1}
+        onKeyDown={e => { if (e.key === 'Escape') select(null) }}
         onPointerDown={e => down(e, sq)} onClick={e => { if (e.detail === 0) choose(sq) }}>
         {settings.coordinates && col === 0 && <span className="rank">{sq[1]}</span>}
         {settings.coordinates && row === 7 && <span className="file">{sq[0]}</span>}
@@ -170,7 +161,7 @@ export function Board({ board, bottom, enabled, last, highlighted, arrow, error,
           key={piece.color + piece.type} style={movingStyle}>
           <Piece code={piece.color + piece.type}/>
         </span>}
-        {target && <span className={piece ? 'capture' : 'legal'} />}
+        {settings.showLegal && target && <span className={piece ? 'capture' : 'legal'} />}
         {error?.to === sq && error.legal && <span className="mark bad"><X /></span>}
         {correct === sq && !error && <span className="mark good"><Check /></span>}
       </button>

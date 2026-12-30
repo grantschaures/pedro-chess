@@ -196,8 +196,8 @@ nav a[aria-current]::after {
   touch-action: none;
   transition: none;
 }
-.square.light { color: var(--dark); background: var(--light) }
-.square.dark { color: var(--light); background: var(--dark) }
+.square.light { color: var(--dark); background: var(--tile-light, var(--light)) }
+.square.dark { color: var(--light); background: var(--tile-dark, var(--dark)) }
 .square:nth-child(1) { border-top-left-radius: inherit }
 .square:nth-child(8) { border-top-right-radius: inherit }
 .square:nth-child(57) { border-bottom-left-radius: inherit }
@@ -350,11 +350,16 @@ nav a[aria-current]::after {
 .segments i { flex: 1; background: #44423e; border-radius: 3px; transition: background-color .16s }
 .segments i.filled { background: var(--lime) }
 .history { flex: 1; min-height: 0; display: flex; flex-direction: column }
-.tabs { display: flex; gap: 26px; box-shadow: inset 0 -1px var(--line) }
-.tabs button { font-size: 15px; font-weight: 800; color: var(--muted); height: 45px; padding: 0 4px 11px }
-.tabs button:hover { color: white }
+.tabs { display: flex; gap: 10px; white-space: nowrap; box-shadow: inset 0 -1px var(--line) }
+.tabs > button { font-size: 15px; font-weight: 800; color: var(--muted); height: 45px; padding: 0 4px 11px; gap: 6px }
+.tabs button:enabled:hover { color: white }
 .tabs button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -3px var(--green) }
 .tabs svg { width: 19px; height: 19px; stroke-width: 2.4 }
+.move-nav { display: flex; gap: 4px; margin-left: auto; align-items: center; padding-bottom: 8px }
+.move-nav button { width: 30px; height: 28px; border-radius: 6px; background: #ffffff0e; color: #eee }
+.move-nav button:enabled:hover { background: #ffffff20 }
+.move-nav button:disabled { opacity: .38 }
+.move-nav svg { width: 17px; height: 17px }
 .moves, .about, .modal .collection, .help-content, .options {
   overflow: auto;
   scrollbar-width: thin;
@@ -506,6 +511,7 @@ h3 { font-size: 16px; font-weight: 850; gap: 9px }
 .themes { display: flex; margin: 12px 0 20px; gap: 10px }
 .themes button { flex: 1; flex-direction: column; padding: 10px; text-transform: capitalize }
 .swatch { width: 40px; height: 40px; border-radius: 4px; background: conic-gradient(var(--dark) 25%,var(--light) 25% 50%,var(--dark) 50% 75%,var(--light) 75%) }
+.options { margin-inline: -6px; padding-inline: 6px }
 .option { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 750; padding: 15px 0; border-top: 1px solid var(--line) }
 .option input { appearance: none; background: #585651; width: 44px; height: 26px; border-radius: 14px; padding: 4px }
 .option input::after { content: ''; display: block; background: #fff; width: 18px; height: 18px; border-radius: 50%; transition: transform .15s }
@@ -587,7 +593,7 @@ kbd:first-child { margin-left: 0 }
   .shell { --strip: 44px; --head: 64px; --margin: 14px; --inset: 21px }
   .opening-title { height: 115px }
   .controls { gap: 18px; --button: 44px }
-  .tabs button { height: 38px }
+  .tabs > button { height: 38px }
   .moves, .about { margin-top: 8px }
   .side { height: 36px }
   .move-row { min-height: 30px }
@@ -598,7 +604,7 @@ kbd:first-child { margin-left: 0 }
   .controls { gap: 14px; --button: 41px }
   .opening-title { height: 106px }
   .opening-title h1 { margin: 6px 0 2px }
-  .tabs button { height: 34px; padding-bottom: 9px }
+  .tabs > button { height: 34px; padding-bottom: 9px }
   .head-inner { padding-inline: 22px }
   .brand { font-size: 22px }
   .brand img { width: 35px; height: 35px }
@@ -611,14 +617,18 @@ kbd:first-child { margin-left: 0 }
 @media (min-width: 821px) and (max-width: 880px) {
   .shell { --sidebar: 322px; --gutter: 14px; --width-limit: calc(100vw - 366px) }
   .stage { --board: max(446px, var(--size)) }
-  .tabs { gap: 18px }
+  .tabs { gap: 6px }
   .tabs button { font-size: 14px }
 }
-@media (max-width: 1020px) {
+@media (max-width: 1060px) {
   .balance { margin-right: 3px; padding: 5px 9px 5px 6px; gap: 3px }
   .balance span { display: none }
   .head-tools { gap: 0 }
   nav { margin-left: 25px; gap: 18px }
+}
+@media (min-width: 821px) and (max-width: 880px) {
+  nav { gap: 12px; margin-left: 18px }
+  nav a { font-size: 15px; gap: 6px }
 }
 @media (max-width: 820px) {
   .shell, .shell.focus { --head: 60px; --margin: 14px; --strip: 43px; --inset: 18px }
@@ -672,15 +682,17 @@ kbd:first-child { margin-left: 0 }
   .page-heading h1 { font-size: 28px; gap: 9px }
   .page-heading h1 svg { width: 26px; height: 26px }
 }
+@media (max-width: 660px) {
+  .head-tools .help-btn { display: none }
+  nav a { flex-direction: column; gap: 1px; font-size: 11px; padding: 0 }
+}
 @media (max-width: 570px) {
   .shell { --margin: 10px; --head: 54px; --inset: 15px; --strip: 37px }
   .brand { font-size: 18px }
   .brand img { width: 29px; height: 29px }
-  .head-tools .help-btn { display: none }
   .balance { margin-right: 0; padding: 3px 6px; gap: 1px }
   .balance strong { font-size: 14px }
   nav { gap: 12px }
-  nav a { flex-direction: column; gap: 1px; font-size: 10px; padding: 0 }
   .opening-title { height: 89px }
   .opening-options { top: 4px; right: 6px }
   .opening-options .icon-btn { height: 30px }
@@ -726,6 +738,10 @@ kbd:first-child { margin-left: 0 }
   .collection-page .pedro-summary { padding: 10px; gap: 10px }
   .collection-page .score-row { grid-template-columns: 1fr 54px 54px; padding: 7px 10px }
 }
+@media (max-width: 455px) {
+  .brand span { width: 54px; white-space: normal; line-height: 1.02 }
+  nav a { font-size: 10px }
+}
 @media (max-width: 415px) {
   .head-inner { padding-inline: 9px }
   .brand { font-size: 16px; gap: 4px }
@@ -734,8 +750,10 @@ kbd:first-child { margin-left: 0 }
   .hint-button { font-size: 14px; gap: 4px }
 }
 @media (max-width: 389px) {
-  .brand span { width: 64px; white-space: normal; line-height: 1.02 }
   .page-heading h1 { font-size: 20px }
+}
+@media (max-width: 369px) {
+  .brand span { display: none }
 }
 @media (max-width: 365px) {
   .page-heading h1 svg { display: none }
@@ -743,7 +761,7 @@ kbd:first-child { margin-left: 0 }
   .head-tools { margin-left: 3px }
   nav { gap: 7px }
   .captures { overflow: hidden }
-  .tabs { gap: 14px }
+  .tabs > button svg { display: none }
   .tabs button { font-size: 14px; gap: 5px }
   .actions button { font-size: 14px; gap: 5px }
   .actions .primary { font-size: 18px }

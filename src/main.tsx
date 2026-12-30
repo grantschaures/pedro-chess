@@ -1,26 +1,39 @@
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, StrictMode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Color } from 'chess.js'
 import { openings } from './openings'
-import { advance, balance, currentBoard, prepareLine, record, resetOpeningProgress, scoreFor, start, turn, type Progress } from './trainer'
+import { advance, balance, currentBoard, moveSlides, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress } from './trainer'
 import { Board, defaults } from './Board'
+import { SkinContext } from './Piece'
+import { availablePedro, buy, catalog, owns, type Product, type Purchases } from './catalog'
 import { Player } from './Players'
 import { OpeningTitle, Practice } from './Practice'
 import { useSounds } from './useSounds'
 import { CollectionPage, Header, Help, Library, Modal, Options, ResetProgress, Stats, type Page, type Panel } from './Dialogs'
 import './style.css'
+import './store.css'
 
+const Store = lazy(() => import('./Store'))
 const emptyProgress: Progress = {}
 const progressKey = 'trainer.progress'
+const preferencesKey = 'trainer.preferences'
+const lastColorKey = 'trainer.lastColor'
+const purchasesKey = 'trainer.purchases'
+const emptyPurchases: Purchases = {}
 
 function currentPage(): Page {
   const route = window.location.hash.slice(1)
-  return route === 'openings' || route === 'progress' ? route : 'practice'
+  return route === 'openings' || route === 'progress' || route === 'store' ? route : 'practice'
 }
 
 function readStored<T extends object>(key: string, fallback: T): T {
   try {
-    return { ...fallback, ...JSON.parse(localStorage.getItem(key) || '{}') }
+    const stored = JSON.parse(localStorage.getItem(key) || '{}')
+    if (key === preferencesKey && 'alwaysStartWhite' in stored) {
+      stored.startingColor ??= stored.alwaysStartWhite ? 'w' : 'last'
+      delete stored.alwaysStartWhite
+    }
+    return { ...fallback, ...stored }
   } catch {
     return fallback
   }
@@ -45,13 +58,24 @@ function useStored<T extends object>(key: string, initial: T) {
 }
 
 function App() {
-  const [settings, change] = useStored('trainer.preferences', defaults)
+  const [preferences, change] = useStored(preferencesKey, defaults)
   const [progress, save] = useStored(progressKey, emptyProgress)
+  const [purchases, savePurchases] = useStored(purchasesKey, emptyPurchases)
+  const coins = availablePedro(progress, purchases)
+  const owned = catalog.filter(item => owns(purchases, item))
+  const settings = { ...preferences }
+  for (const kind of ['skin', 'theme'] as const) {
+    if (!owned.some(item => item.kind === kind && item.id === settings[kind])) settings[kind] = defaults[kind]
+  }
   const [earned, setEarned] = useState(0)
   const [page, setPage] = useState(currentPage)
   const [panel, show] = useState<Panel | null>(null)
-  const [round, setRound] = useState(() => start(prepareLine(openings[0]), 'w'))
-  const [review, go] = useState<number | null>(null)
+  const [round, setRound] = useState(() => {
+    const last = readStored(lastColorKey, { side: 'w' }).side === 'b' ? 'b' : 'w'
+    return start(prepareLine(openings[0]), startingSide(settings.startingColor, last))
+  })
+  const [cursor, setCursor] = useState<{ from: number; to: number } | null>(null)
+  const review = cursor?.to ?? null
   const [flipped, flip] = useState(false)
   const [focus, expand] = useState(false)
   const [run, reset] = useState(0)
@@ -62,6 +86,7 @@ function App() {
   const multiline = name.length > 32
   const phase = turn(round)
   const viewed = review ?? ply
+  const slides = moveSlides(line, cursor?.from ?? viewed - 1, viewed)
   const board = useMemo(() => currentBoard(round, viewed), [round, viewed])
   const history = line.moves.slice(0, viewed)
   const last = history.at(-1)
@@ -84,7 +109,24 @@ function App() {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
 
-  function choose(i: number, color: Color = side) {
+  useEffect(() => {
+    if (!practicing) return
+    try { localStorage.setItem(lastColorKey, JSON.stringify({ side })) }
+    catch { /* The current round still remembers the side without storage. */ }
+  }, [side, practicing])
+
+  const librarySide = settings.startingColor === 'random' ? side : startingSide(settings.startingColor, side)
+
+  function go(to: number | null) {
+    setCursor(to === null ? null : { from: viewed, to })
+  }
+
+  function step(direction: -1 | 1) {
+    const next = viewed + direction
+    if (next >= 0 && next <= ply) go(next === ply ? null : next)
+  }
+
+  function choose(i: number, color: Color = startingSide(settings.startingColor, side)) {
     const newLine = i === index ? line : prepareLine(openings[i])
     setRound(start(newLine, color))
     setEarned(0)
@@ -98,7 +140,22 @@ function App() {
 
   function resetProgress() {
     save(resetOpeningProgress(readStored(progressKey, progress), line.opening))
-    choose(index)
+    choose(index, side)
+  }
+
+  function equip(item: Product) {
+    // Read again at checkout in case another tab bought something during the preview.
+    function checkout() {
+      const receipts = readStored(purchasesKey, purchases)
+      const next = buy(readStored(progressKey, progress), receipts, item.id)
+      if (!next) return false
+      if (next !== receipts) savePurchases(next)
+      change({ ...readStored(preferencesKey, settings), [item.kind]: item.id })
+      return true
+    }
+    return navigator.locks
+      ? navigator.locks.request('trainer.checkout', checkout)
+      : Promise.resolve(checkout())
   }
 
   function shuffle() {
@@ -129,6 +186,12 @@ function App() {
     if (!practicing || panel) return
     function key(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        if (event.shiftKey || !ply) return
+        event.preventDefault()
+        step(event.key === 'ArrowLeft' ? -1 : 1)
+        return
+      }
       if (event.key.toLowerCase() === 'h') reveal()
       if (event.key.toLowerCase() === 'f') flip(f => !f)
       if (event.key === 'Escape') {
@@ -143,41 +206,46 @@ function App() {
   const players = { round, review: review !== null, history, flip: () => flip(!flipped),
     expanded: focus, expand: () => expand(!focus) }
   const collections = {
-    openings: <Library choose={choose} index={index} shuffle={shuffle} progress={progress} side={side}/>,
-    progress: <Stats choose={choose} progress={progress}/>,
+    openings: <Library choose={choose} index={index} shuffle={shuffle} progress={progress} side={librarySide}/>,
+    progress: <Stats choose={choose} progress={progress} coins={coins}/>,
+    store: <Suspense fallback={<p role="status">Loading store…</p>}>
+      <Store coins={coins} purchases={purchases} settings={settings} equip={equip}/>
+    </Suspense>,
   }
 
   return <div className={'shell' + (focus ? ' focus' : '')} id={page}>
-    {!focus && <Header page={page} show={show} coins={balance(progress)}/>}
+    {!focus && <Header page={page} show={show} coins={coins}/>}
     {!practicing ? <CollectionPage page={page}>{collections[page]}</CollectionPage> :
-    <main className="practice-page">
-      <div className="stage">
-        <OpeningTitle index={index} score={scoreFor(progress, line.opening, side)}
-          browse={() => show('openings')} requestReset={() => show('reset')}/>
-        <section className="game" aria-label="Play the opening">
-          <h2 className={multiline ? 'board-heading multiline' : 'board-heading'} aria-live="polite">
-            {multiline ? name.replace(': ', ':\n') : name}
-          </h2>
-          <Player {...players} color={bottom === 'w' ? 'b' : 'w'} top />
-          <Board key={run + '-' + bottom + '-' + (review ?? 'live')} board={board} bottom={bottom}
-            enabled={enabled} last={last} settings={settings}
-            highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}
-            error={review === null ? error : undefined}
-            correct={review === null && last?.color === side ? last.to : undefined}
-            play={(from, to) => setRound(r => advance(r, { type: 'play', from, to }))}
-            dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
-          <Player {...players} color={bottom} top={false}/>
-        </section>
-        <Practice key={run} round={round} review={review} go={go} hint={reveal} earned={earned}
-          start={color => choose(index, color)} shuffle={shuffle} next={() => choose((index + 1) % openings.length)}
-          help={() => show('help')}/>
-      </div>
-    </main>}
+    <SkinContext.Provider value={settings.skin}>
+      <main className="practice-page">
+        <div className="stage">
+          <OpeningTitle index={index} score={scoreFor(progress, line.opening, side)}
+            browse={() => show('openings')} requestReset={() => show('reset')}/>
+          <section className="game" aria-label="Play the opening">
+            <h2 className={multiline ? 'board-heading multiline' : 'board-heading'} aria-live="polite">
+              {multiline ? name.replace(': ', ':\n') : name}
+            </h2>
+            <Player {...players} color={bottom === 'w' ? 'b' : 'w'} top />
+            <Board key={run + '-' + bottom + '-' + (review ?? 'live')} board={board} bottom={bottom}
+              enabled={enabled} last={last} slides={slides} settings={settings}
+              highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}
+              error={review === null ? error : undefined}
+              correct={review === null && last?.color === side ? last.to : undefined}
+              play={(from, to) => setRound(r => advance(r, { type: 'play', from, to }))}
+              dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
+            <Player {...players} color={bottom} top={false}/>
+          </section>
+          <Practice key={run} round={round} review={review} go={go} step={step} hint={reveal} earned={earned}
+            start={(color = side) => choose(index, color)} shuffle={shuffle} next={() => choose((index + 1) % openings.length)}
+            help={() => show('help')}/>
+        </div>
+      </main>
+    </SkinContext.Provider>}
     {panel && <Modal panel={panel} close={() => show(null)}>
       {(panel === 'openings' || panel === 'progress') && collections[panel]}
       {panel === 'reset' && <ResetProgress name={name} cancel={() => show(null)} confirm={resetProgress}/>}
       {panel === 'help' && <Help/>}
-      {panel === 'settings' && <Options value={settings} change={change}/>}
+      {panel === 'settings' && <Options value={settings} change={change} owned={owned}/>}
     </Modal>}
   </div>
 }

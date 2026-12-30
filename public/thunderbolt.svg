@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="light" x1=".08" y1=".28" x2=".9" y2=".7">
+      <stop stop-color="#effeff"/><stop offset=".34" stop-color="#fff"/>
+      <stop offset=".38" stop-color="#cbe5ff"/><stop offset=".71" stop-color="#f9ffff"/>
+      <stop offset=".72" stop-color="#87b0f2"/><stop offset="1" stop-color="#91fdff"/>
+    </linearGradient>
+    <linearGradient id="dark" x1=".08" y1=".28" x2=".9" y2=".7">
+      <stop stop-color="#193179"/><stop offset=".34" stop-color="#4157b0"/>
+      <stop offset=".38" stop-color="#181453"/><stop offset=".71" stop-color="#322382"/>
+      <stop offset=".72" stop-color="#0c1034"/><stop offset="1" stop-color="#212262"/>
+    </linearGradient>
+    <linearGradient id="arc" x2=".32" y2="1">
+      <stop stop-color="#fffde0"/><stop offset=".53" stop-color="#ffea41"/><stop offset=".54" stop-color="#ffbe03"/><stop offset="1" stop-color="#fff854"/>
+    </linearGradient>
+    <g id="volt">
+      <path d="M0-18H14L4-5H15L-10 21-5 4H-16Z" fill="url(#arc)" stroke-width="2.8"/>
+      <path d="M2-15H8L-7 0Z" fill="#fff" stroke="none"/>
+    </g>
+    <g id="base">
+      <path d="M27 68H73L85 81 82 90H18L15 81Z"/>
+      <path d="M17 81H35L39 85H61L65 81H83" stroke-width="3" fill="none" stroke="currentColor"/>
+      <path d="M27 67L43 70H57L73 67 79 74 61 78H39L21 74Z" fill="#47edff" stroke-width="3"/>
+      <path d="M33 70L45 72H56L63 75H43Z" fill="#fff" stroke="none"/>
+    </g>
+    <g id="p">
+      <path d="M50 18A20 20 0 0 1 60 55L69 69 50 74 31 69 40 55A20 20 0 0 1 50 18Z"/>
+      <path d="M34 51L43 55H57L66 51 61 61H39Z" fill="#52edff" stroke-width="3"/>
+      <use href="#volt" transform="translate(50 37) scale(.74 .8)"/>
+      <use href="#base" transform="translate(12 0) scale(.76 1)"/>
+    </g>
+    <g id="r">
+      <path d="M15 15L31 19 32 29 42 31V17H58V31L68 29 69 19 85 15 80 40 68 47 73 69 50 75 27 69 32 47 20 40Z"/>
+      <path d="M19 35L50 40 81 35 77 44 50 50 23 44Z" stroke-width="3" fill="#43ddff"/>
+      <path d="M26 39L47 43M58 43L76 39" stroke="#e7ffff" stroke-width="2.5"/>
+      <path d="M34 62L36 52M66 62 64 52" stroke="currentColor" stroke-width="2.5"/>
+      <use href="#base"/>
+      <use href="#volt" transform="translate(50 55) scale(.86 .95)"/>
+    </g>
+    <g id="n">
+      <path d="M32 25L47 13 45 21 75 11 68 25 89 28 79 38 94 50 81 53 89 67 68 71Z" fill="#58f8ff"/>
+      <path d="M50 22L70 15 61 28 83 30 72 37 85 49 73 48Z" fill="#fff" stroke="none"/>
+      <path d="M30 26L29 8 42 20 59 21 73 36 78 58 73 72H25L31 60 46 50 34 52 23 61 10 58 8 49 22 35Z"/>
+      <path d="M22 35L32 50 43 47 50 38 48 52 31 65M13 55L18 52" fill="none" stroke-width="2.7"/>
+      <path d="M27 32L42 29 35 38H30Z" fill="#171936" stroke="none"/>
+      <path d="M30 33L39 31 33 36Z" fill="#fff726" stroke="none"/>
+      <path d="M51 20L64 25 59 40 77 34 61 67 62 49 48 54 54 34Z" fill="url(#arc)" stroke-width="2.9"/>
+      <use href="#base"/>
+    </g>
+    <g id="b">
+      <path d="M50 13L64 29 49 45 69 35 75 46 63 59 71 69 50 74 29 69 37 59 25 46 32 33Z"/>
+      <path d="M32 46L39 33 48 26M61 49L66 43" stroke="currentColor" fill="none" stroke-width="3"/>
+      <path d="M50 5L57 13 50 21 43 13Z" fill="url(#arc)"/>
+      <path d="M29 53L50 57 71 53 65 62 50 65 35 62Z" fill="#48ecff" stroke-width="2.7"/>
+      <use href="#base"/>
+      <use href="#volt" transform="translate(50 59) scale(.61)"/>
+    </g>
+    <g id="q">
+      <path d="M7 29L32 44 25 13 44 36 50 6 56 36 75 13 68 44 93 29 70 64 74 70 50 76 26 70 30 64Z"/>
+      <path d="M17 40L36 48 32 28 46 50 50 22 54 50 68 28 64 48 83 40 69 57 50 62 31 57Z" fill="#4bf4ff" stroke-width="2.3"/>
+      <path d="M24 48L37 55 35 49 48 58 66 51 63 56 77 48 68 59 49 63 32 59Z" fill="currentColor" stroke="none"/>
+      <use href="#base"/>
+      <use href="#volt" transform="translate(50 53) scale(1.03 1.1)"/>
+    </g>
+    <g id="k">
+      <path d="M44 5H56V14H65V23H56V39H44V23H35V14H44Z" fill="url(#arc)"/>
+      <path d="M50 35L70 25 86 34 82 50 68 63 73 70 50 77 27 70 32 63 18 50 14 34 30 25Z"/>
+      <path d="M19 36L32 40 29 45 42 43 33 54 25 50 28 44Z M81 36L68 40 71 45 58 43 67 54 75 50 72 44Z" stroke="currentColor" stroke-width="1.7" fill="currentColor"/>
+      <path d="M25 54L50 59 75 54 68 63 50 66 32 63Z" fill="#4ceaff" stroke-width="2.7"/>
+      <use href="#base"/>
+      <use href="#volt" transform="translate(50 52) scale(.97)"/>
+    </g>
+
+    <use id="wp" href="#p" fill="url(#light)" color="#2954aa"/>
+    <use id="wr" href="#r" fill="url(#light)" color="#2954aa"/>
+    <use id="wn" href="#n" fill="url(#light)" color="#2954aa"/>
+    <use id="wb" href="#b" fill="url(#light)" color="#2954aa"/>
+    <use id="wq" href="#q" fill="url(#light)" color="#2954aa"/>
+    <use id="wk" href="#k" fill="url(#light)" color="#2954aa"/>
+    <use id="bp" href="#p" fill="url(#dark)" color="#71faff"/>
+    <use id="br" href="#r" fill="url(#dark)" color="#71faff"/>
+    <use id="bn" href="#n" fill="url(#dark)" color="#71faff"/>
+    <use id="bb" href="#b" fill="url(#dark)" color="#71faff"/>
+    <use id="bq" href="#q" fill="url(#dark)" color="#71faff"/>
+    <use id="bk" href="#k" fill="url(#dark)" color="#71faff"/>
+  </defs>
+</svg>

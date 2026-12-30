@@ -1,7 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { openings } from '../src/openings.ts'
-import { advance, balance, currentBoard, isMastered, masteredThisRun, movesPlayed, prepareLine, record, scoreKey, soundForPly, start, turn } from '../src/trainer.ts'
+import { advance, balance, currentBoard, isMastered, masteredThisRun, moveSlides, movesPlayed, prepareLine, record, scoreKey, soundForPly, start, startingSide, turn } from '../src/trainer.ts'
+
+test('new openings use the selected starting color or draw a fresh random side', () => {
+  for (const last of ['w', 'b']) {
+    assert.equal(startingSide('last', last), last)
+    assert.equal(startingSide('w', last), 'w')
+    assert.equal(startingSide('b', last), 'b')
+    assert.equal(startingSide('random', last, () => .49), 'w')
+    assert.equal(startingSide('random', last, () => .5), 'b')
+  }
+})
 
 test('the library has 33 distinct openings in the requested groups', () => {
   assert.equal(openings.length, 33)
@@ -47,6 +57,31 @@ for (const opening of openings) {
     })
   }
 }
+
+test('review animates only the move crossed, including back to the initial position', () => {
+  const line = prepareLine(openings.find(o => o.id === 'sicilian'))
+  assert.deepEqual(moveSlides(line, 2, 1), [{ from: 'c5', to: 'c7' }])
+  assert.deepEqual(moveSlides(line, 1, 0), [{ from: 'e4', to: 'e2' }])
+  assert.deepEqual(moveSlides(line, 0, 1), [{ from: 'e2', to: 'e4' }])
+  assert.deepEqual(moveSlides(line, 1, 2), [{ from: 'c7', to: 'c5' }])
+  assert.deepEqual(moveSlides(line, 2, 0), [])
+  assert.deepEqual(moveSlides(line, 0, 0), [])
+})
+
+test('undoing a capture moves only the capturing piece and restores the victim in place', () => {
+  const line = prepareLine(openings.find(o => o.id === 'sicilian'))
+  const round = start(line, 'w')
+  assert.deepEqual(moveSlides(line, 7, 6), [{ from: 'd4', to: 'f3' }])
+  assert.deepEqual(currentBoard(round, 6).get('d4'), { color: 'b', type: 'p' })
+  assert.deepEqual(moveSlides(line, 6, 5), [{ from: 'd4', to: 'c5' }])
+  assert.deepEqual(currentBoard(round, 5).get('d4'), { color: 'w', type: 'p' })
+})
+
+test('castling reverses the king and rook together', () => {
+  const line = prepareLine({ ...openings[0], moves: 'd4 d5 Nc3 Nf6 Bf4 e6 Qd2 Be7 O-O-O O-O'.split(' ') })
+  assert.deepEqual(moveSlides(line, 10, 9), [{ from: 'g8', to: 'e8' }, { from: 'f8', to: 'h8' }])
+  assert.deepEqual(moveSlides(line, 9, 8), [{ from: 'c1', to: 'e1' }, { from: 'd1', to: 'a1' }])
+})
 
 test('opening sounds distinguish normal moves, captures by either side and completion', () => {
   const line = prepareLine(openings.find(o => o.id === 'sicilian'))

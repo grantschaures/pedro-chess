@@ -14,7 +14,7 @@ Double-click **Start Trainer.cmd**. The launcher opens [the trainer](http://127.
 6. Finish the line to log a run. **Progress** stores your best achievement for each color in this browser.
 7. To start an opening over with a clean record, click **…** in the top right of its panel and choose **Reset progress for this opening**. Confirm to clear the runs and achievements for both colors. You keep your pedro, and each color can earn its reward only once.
 
-Press **H** once for the piece and again for the arrow. Press **F** to flip the board. Tab into the board and use arrow keys and Enter to move. Escape cancels a selection or exits review or focus mode.
+Press **H** once for the piece and again for the arrow. Press **F** to flip the board. Use **Left** and **Right** to review played moves one at a time, from the starting position to the latest move. Use Tab or Shift+Tab and Enter to select a piece and its destination. Escape cancels a selection or exits review or focus mode.
 
 **Settings → Sounds** turns game audio on or off and remembers your choice in this browser. Sounds start enabled. Both sides use a soft tap for a move and a sharper clack for a capture. A bell marks the final move of an opening. Hints, mistakes and move review stay silent.
 
@@ -25,6 +25,12 @@ The balance starts at zero. The first mastery of each opening as each color awar
 Click the balance to see your progress. A green checkmark means **Completed**. You finished the line with at least one mistake or hint. Illegal moves, moves outside the line and either hint level all count. A gold star means **Mastered**. You played the entire line without mistakes or hints. Restart to try again. Later runs keep your best achievement and any coins you earned.
 
 Older scores with a recorded mistake-free, hint-free run keep their star. If an older score only recorded a coin award, it counts as Completed until you master the line under the current rule. Existing coins stay in your balance and the same line and color cannot pay twice.
+
+## Store
+
+Open **Store** to preview a piece skin on your current board or a board background with your current pieces. **Buy & equip** spends the displayed price once and applies the item. **Owned** and **Settings** let you switch between unlocked items for free, including the original Classic pieces and Green, Blue and Walnut boards.
+
+Your balance shows unspent pedro. Resetting an opening keeps your purchases and does not refund them. Each additional skin or board costs 25 pedro, for a total of 300 from a fresh start. Past purchases keep their original cost. Mastering all current lines as both colors earns 384.
 
 ## Run from a terminal
 
@@ -47,6 +53,6 @@ Use `npm run dev` for live updates during development. Rebuild with `npm run bui
 
 The tests play each line from both sides, check standard algebraic notation and board positions, and cover mistakes, hints and scoring. Update the expected repertoire counts in [tests/trainer.test.mjs](tests/trainer.test.mjs) when adding entries.
 
-Settings and completed runs use local storage, separately for each browser and origin. Refreshing starts the first drill again. Clearing site data removes saved results. The trainer can still run without persistent browser storage.
+Settings, purchases and completed runs use local storage, separately for each browser and origin. Refreshing starts the first drill again. Clearing site data removes saved results and purchases. The trainer can still run without persistent browser storage.
 
 The original piece and landscape artwork is included in the project. Nunito and Nunito Sans are distributed through Fontsource under the SIL Open Font License. Lucide provides the interface icons.

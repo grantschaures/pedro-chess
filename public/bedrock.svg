@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="light" x1=".15" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fff8da"/><stop offset=".56" stop-color="#eadcbc"/>
+      <stop offset=".57" stop-color="#f4eacf"/><stop offset="1" stop-color="#dfbf8f"/>
+    </linearGradient>
+    <linearGradient id="dark" x1=".15" y1="0" x2=".6" y2="1">
+      <stop stop-color="#54575f"/><stop offset=".56" stop-color="#373744"/>
+      <stop offset=".57" stop-color="#40434e"/><stop offset="1" stop-color="#1f2633"/>
+    </linearGradient>
+    <linearGradient id="moss" x2=".15" y2="1">
+      <stop stop-color="#d7f86a"/><stop offset=".4" stop-color="#8abd36"/>
+      <stop offset="1" stop-color="#2b7137"/>
+    </linearGradient>
+    <g id="base">
+      <path d="M20 80L25 68 38 65 66 67 76 70 81 80Z"/>
+      <path d="M20 77L47 77 57 75 79 77 85 82 83 90 31 91 16 89 15 82Z"/>
+      <path d="M22 84L30 82 55 81 61 77 79 77 85 82 83 90 71 90 69 86 36 88 18 86Z" fill="#190f24" opacity=".28" stroke="none"/>
+      <path d="M31 90L36 84 34 78M63 77 60 83 65 90M48 66 46 75" fill="none" stroke-width="2.4"/>
+      <path d="M18 79Q17 74 23 73Q21 67 30 68Q34 61 41 68L46 69Q43 75 37 73L31 77 25 76Z" fill="url(#moss)" stroke-width="2.3"/>
+      <path d="M65 79Q66 73 72 74Q79 69 81 77L86 81Q83 84 76 81Z" fill="url(#moss)" stroke-width="2"/>
+      <path d="M29 69L21 60 30 62 31 67 34 59 40 56 38 65Z" fill="#9fcd45" stroke-width="2"/>
+    </g>
+    <g id="p">
+      <path d="M37 52L28 42 30 29 41 19 57 18 69 26 72 42 62 53 67 72H32Z"/>
+      <path d="M58 19L69 26 72 42 62 53 67 71H57L52 59 42 52 58 46 64 32Z" fill="#140e28" opacity=".31" stroke="none"/>
+      <path d="M34 39L35 31 44 23 57 22 42 29Z" fill="currentColor" stroke="none"/>
+      <path d="M35 51L52 54 65 50 67 59 54 61 33 59Z" stroke-width="2.8"/>
+      <path d="M30 33L30 26 38 23Q37 17 45 18Q53 11 60 20L64 24 54 23 48 28 40 27 35 34Z" fill="url(#moss)" stroke-width="2.6"/>
+      <path d="M64 28L54 34 56 39 49 45M55 37 47 36" fill="none" stroke-width="2.2"/>
+      <use href="#base" transform="translate(11 0) scale(.78 1)"/>
+    </g>
+    <g id="r">
+      <path d="M16 16L32 15 33 27H42V16H58L59 27H68L69 14 83 16V37L70 48 75 72H26L30 48 17 39Z"/>
+      <path d="M72 18L83 16V37L70 48 75 72H60L57 47 65 40 54 38 58 27 68 27Z" fill="#170e20" opacity=".3" stroke="none"/>
+      <path d="M18 38L45 36 48 38 82 37M49 27 47 37M30 48L57 48 61 46 70 48M29 60L43 59 50 53 58 59 71 58M45 49 42 58" stroke-width="2.5" fill="none"/>
+      <path d="M44 69V58L51 52 58 58V69Z" fill="#252223" stroke-width="2.5"/>
+      <path d="M13 23Q12 10 24 13Q36 9 34 22L39 29 32 29 27 23 23 32 18 24Z M64 20Q67 13 72 14Q82 9 86 19L83 25 78 21 70 23Z" fill="url(#moss)" stroke-width="2.4"/>
+      <use href="#base"/>
+    </g>
+    <g id="n">
+      <path d="M29 26L30 10 43 17 54 14 71 20 82 37 80 42 86 51 80 68 67 76 25 71 33 59 47 50 34 51 23 61 11 58 9 48 23 35Z"/>
+      <path d="M44 18L68 22 81 37 79 42 85 51 78 69 61 70 66 54 57 37Z" fill="#110b1f" opacity=".33" stroke="none"/>
+      <path d="M32 23L36 27 26 38 16 49 11 50 24 34Z M45 53L55 46 46 62 29 68Z" fill="currentColor" stroke="none"/>
+      <path d="M50 19Q47 13 56 13Q61 9 67 17Q76 14 79 25Q88 26 85 36Q91 41 85 48L78 46 80 57 72 52 70 40 64 39 65 30 56 28Z" fill="url(#moss)" stroke-width="2.8"/>
+      <path d="M32 31L43 29 36 38H30Z" fill="#161e19" stroke-width="2"/>
+      <path d="M32 33L39 32 34 36Z" fill="#c6ff78" stroke="none"/>
+      <path d="M16 52L19 49M24 38 34 51M47 50 55 41 53 31M37 58 51 61 56 55 63 65M58 58 68 54" fill="none" stroke-width="2.6"/>
+      <use href="#base"/>
+    </g>
+    <g id="b">
+      <path d="M50 14L63 28 48 46 68 34 73 49 64 57 69 71H30L36 57 26 48 29 35Z"/>
+      <path d="M67 36L73 49 64 57 69 71H54L50 55 59 50Z" fill="#160f23" opacity=".29" stroke="none"/>
+      <path d="M34 48L34 36 49 23 40 38Z" fill="currentColor" stroke="none"/>
+      <path d="M32 55L59 56 67 54 69 62 55 65 32 63Z" stroke-width="2.7"/>
+      <path d="M41 16L47 7 56 9 58 18 50 21Z"/>
+      <path d="M38 23Q37 15 44 15Q51 10 56 19L59 25 50 22 45 27 41 25 36 33 31 31Z" fill="url(#moss)" stroke-width="2.3"/>
+      <use href="#base"/>
+    </g>
+    <g id="q">
+      <path d="M12 35L18 26 34 42 29 17 36 14 44 36 46 10 55 8 59 35 68 15 75 21 68 43 84 26 90 34 72 61 74 71 27 72 28 63Z"/>
+      <path d="M12 35L28 48 34 56 30 59Z M32 20L40 36 39 46Z M49 13L51 37 46 44Z" fill="currentColor" stroke="none"/>
+      <path d="M55 10L59 35 51 44Z M75 21L68 43 62 51Z M90 34L72 61 74 71H57L61 55Z" fill="#170e20" opacity=".31" stroke="none"/>
+      <path d="M23 53L50 49 77 53 73 62 51 60 27 63Z" stroke-width="3"/>
+      <path d="M10 37Q8 30 16 27Q19 21 24 31L31 39 21 38 18 43Z M40 21Q43 8 49 9Q59 4 59 19L54 16 48 21 47 17Z M68 53L71 45 77 44Q81 29 90 36L84 44 79 55Z" fill="url(#moss)" stroke-width="2.3"/>
+      <path d="M40 54L50 41 61 53 51 66Z" fill="#3f8b50" stroke-width="2.7"/>
+      <path d="M45 53L50 45 55 50 50 60Z" fill="#c1ec60" stroke="none"/>
+      <use href="#base"/>
+    </g>
+    <g id="k">
+      <path d="M44 6H56V14H65V24H56V38H44V24H35V14H44Z"/>
+      <path d="M50 36L65 28 79 29 86 43 79 55 70 61 71 71H28L30 61 20 55 14 42 22 29 36 28Z"/>
+      <path d="M71 29L79 29 86 43 79 55 70 61 71 71H59L56 54 65 47Z" fill="#160f23" opacity=".28" stroke="none"/>
+      <path d="M21 47L19 41 25 33 36 31 28 36Z" fill="currentColor" stroke="none"/>
+      <path d="M36 28L36 38 44 42 42 49M36 38 31 43M78 55 65 49 63 40 56 36" fill="none" stroke-width="2.6"/>
+      <path d="M21 54L51 51 79 55 72 63 51 61 28 64Z" stroke-width="3"/>
+      <path d="M14 43Q10 33 20 30Q23 23 32 26Q38 23 43 32L32 32 28 36 21 35 20 43Z M61 33Q64 23 71 27Q82 23 84 35L76 33 71 42 69 35Z" fill="url(#moss)" stroke-width="2.7"/>
+      <path d="M40 55L50 42 61 55 50 67Z" fill="#3f8b50" stroke-width="2.7"/>
+      <path d="M45 55L50 46 55 52 50 61Z" fill="#c1ec60" stroke="none"/>
+      <use href="#base"/>
+    </g>
+
+    <use id="wp" href="#p" fill="url(#light)" color="#fffef3"/>
+    <use id="wr" href="#r" fill="url(#light)" color="#fffef3"/>
+    <use id="wn" href="#n" fill="url(#light)" color="#fffef3"/>
+    <use id="wb" href="#b" fill="url(#light)" color="#fffef3"/>
+    <use id="wq" href="#q" fill="url(#light)" color="#fffef3"/>
+    <use id="wk" href="#k" fill="url(#light)" color="#fffef3"/>
+    <use id="bp" href="#p" fill="url(#dark)" color="#849091"/>
+    <use id="br" href="#r" fill="url(#dark)" color="#849091"/>
+    <use id="bn" href="#n" fill="url(#dark)" color="#849091"/>
+    <use id="bb" href="#b" fill="url(#dark)" color="#849091"/>
+    <use id="bq" href="#q" fill="url(#dark)" color="#849091"/>
+    <use id="bk" href="#k" fill="url(#dark)" color="#849091"/>
+  </defs>
+</svg>

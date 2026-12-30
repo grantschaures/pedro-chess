@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, ListOrdered, ArrowRight, ChevronDown, Ellipsis, Lightbulb, RotateCcw, Shuffle, Check, CircleHelp } from 'lucide-react'
+import { BookOpen, ListOrdered, ArrowLeft, ArrowRight, ChevronDown, Ellipsis, Lightbulb, RotateCcw, Shuffle, Check, CircleHelp } from 'lucide-react'
 import { Achievement } from './Achievement'
 import type { Color } from 'chess.js'
 import { openings, type Opening } from './openings'
@@ -110,6 +110,7 @@ type Props = {
   earned: number
   review: number | null
   go: (to: number | null) => void
+  step: (direction: -1 | 1) => void
   start: (side?: Color) => void
   hint: () => void
   next: () => void
@@ -117,8 +118,9 @@ type Props = {
   help: () => void
 }
 
-export function Practice({ round, review, go, start, hint, earned, next, shuffle, help }: Props) {
+export function Practice({ round, review, go, step, start, hint, earned, next, shuffle, help }: Props) {
   const [info, setInfo] = useState(false)
+  const viewed = review ?? round.ply
   const count = round.line.moves.length / 2
   const played = movesPlayed(round)
   const finished = turn(round) === 'finished'
@@ -146,6 +148,12 @@ export function Practice({ round, review, go, start, hint, earned, next, shuffle
       <div className="tabs">
         <button aria-pressed={!info} onClick={() => setInfo(false)}><ListOrdered/>Moves</button>
         <button aria-pressed={info} onClick={() => setInfo(true)}><BookOpen/>Opening info</button>
+        <div className="move-nav" role="group" aria-label="Move history">
+          <button aria-label="Previous move" title="Previous move (←)" disabled={viewed === 0}
+            onClick={() => step(-1)}><ArrowLeft/></button>
+          <button aria-label="Next move" title="Next move (→)" disabled={viewed === round.ply}
+            onClick={() => step(1)}><ArrowRight/></button>
+        </div>
       </div>
       {info ? <About opening={round.line.opening}/> : <MoveList round={round} review={review} go={go}/>}
     </div>
