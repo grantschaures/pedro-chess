@@ -16,6 +16,7 @@ import './store.css'
 import './folders.css'
 
 const Store = lazy(() => import('./Store'))
+const PageScrollbar = lazy(() => import('./PageScrollbar'))
 const LibraryPage = lazy(() => import('./Library').then(m => ({ default: m.LibraryPage })))
 const LibraryPopup = lazy(() => import('./Library').then(m => ({ default: m.LibraryPopup })))
 const MasteryCelebration = lazy(() => import('./MasteryCelebration'))
@@ -289,4 +290,9 @@ function App() {
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>)
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App/>
+    <Suspense fallback={null}><PageScrollbar/></Suspense>
+  </StrictMode>
+)
