@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, BookOpen, ChartNoAxesColumn, ChevronRight, CircleHelp, Lightbulb, MousePointer2,
-  Eye, RotateCcw, Search, Settings, Shuffle, Store as StoreIcon, Target, X } from 'lucide-react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { ArrowLeft, BookOpen, ChartNoAxesColumn, CircleHelp, Folder, Lightbulb, MousePointer2,
+  Eye, RotateCcw, Settings, Store as StoreIcon, Target, X } from 'lucide-react'
 import type { Color } from 'chess.js'
-import { openings } from './openings'
+import { openings, type Opening } from './openings'
 import { isMastered, scoreFor, type Progress, type Score } from './trainer'
 import type { Product } from './catalog'
 import { Achievement } from './Achievement'
@@ -15,9 +15,9 @@ export type Page = 'practice' | 'store' | Collection
 export type Panel = Collection | 'help' | 'settings' | 'reset'
 export type Show = (panel: Panel) => void
 const titles = { openings: 'Opening library', progress: 'Your progress', store: 'Store', preview: 'Preview',
-  settings: 'Settings', help: 'How to practice', reset: 'Reset progress?' }
+  settings: 'Settings', help: 'How to practice', reset: 'Reset progress?', folder: 'Add Folder', deleteFolder: 'Delete folder?' }
 const icons = { openings: BookOpen, progress: ChartNoAxesColumn, store: StoreIcon, preview: Eye,
-  settings: Settings, help: CircleHelp, reset: RotateCcw }
+  settings: Settings, help: CircleHelp, reset: RotateCcw, folder: Folder, deleteFolder: Folder }
 export const pedroDescription = 'Earn one pedro per move the first time you master an opening.'
 
 export function Header({ page, show, coins }: { page: Page; show: Show; coins: number }) {
@@ -44,40 +44,45 @@ export function Header({ page, show, coins }: { page: Page; show: Show; coins: n
   </header>
 }
 
-export function CollectionPage({ page, children }: { page: Collection | 'store'; children: ReactNode }) {
+export function CollectionPage({ page, children, heading, title = titles[page] }: {
+  page: Collection | 'store'; children: ReactNode; heading?: ReactNode; title?: string
+}) {
   const Icon = icons[page]
   useEffect(() => {
     const previous = document.title
-    document.title = 'Pedro Chess · ' + titles[page]
+    document.title = 'Pedro Chess · ' + title
     return () => { document.title = previous }
-  }, [page])
+  }, [title])
 
   return <main className={'collection-page ' + page}>
     <div className="page-heading">
-      <h1><Icon/>{titles[page]}</h1>
-      <a href="#practice"><ArrowLeft/>Back to practice</a>
+      {heading ?? <>
+        <h1><Icon/>{title}</h1>
+        <a href="#practice"><ArrowLeft/>Back to practice</a>
+      </>}
     </div>
     {children}
   </main>
 }
 
-export function Modal({ panel, close, children, title }: {
-  panel: Panel | 'preview'; close: () => void; children: ReactNode; title?: string
+export function Modal({ panel, close, children, title, label }: {
+  panel: Panel | 'preview' | 'folder' | 'deleteFolder'; close: () => void; children: ReactNode; title?: ReactNode; label?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const Icon = icons[panel]
   useEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
-    if (panel === 'openings') dialog.querySelector('input')?.focus()
+    if (panel === 'openings' || panel === 'folder') dialog.querySelector('input')?.focus()
     return () => dialog.close()
   }, [panel])
 
-  return <dialog className={'modal ' + panel} ref={ref} aria-labelledby="modal-title" onCancel={close}
+  const confirmation = panel === 'reset' || panel === 'deleteFolder'
+  return <dialog className={'modal ' + (confirmation ? 'confirmation' : panel)} ref={ref} aria-labelledby="modal-title" onCancel={close}
     onClick={event => { if (event.target === ref.current) close() }}>
     <div className="modal-content">
       <div className="modal-top">
-        <h2 id="modal-title"><Icon/>{title ?? titles[panel]}</h2>
+        <h2 id="modal-title" aria-label={label}><Icon/>{title ?? titles[panel]}</h2>
         <button className="icon-btn" onClick={close} aria-label="Close"><X/></button>
       </div>
       {children}
@@ -96,67 +101,13 @@ export function ResetProgress({ name, cancel, confirm }: { name: string; cancel:
   </>
 }
 
-type Selection = (index: number, side?: Color) => void
-const filters = [
-  ['all', 'All'], ['e4', '1. e4'], ['d4', '1. d4'], ['other', 'Other'],
-]
-function normalize(text: string) {
-  return text.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')
-}
+type Selection = (opening: Opening, side?: Color) => void
 
-function scoreMark(score: Score | undefined) {
+export function scoreMark(score: Score | undefined) {
   return score ? <Achievement mastered={isMastered(score)} iconOnly/> : '–'
 }
 
-function LibraryResult({ side, score }: { side: 'White' | 'Black'; score?: Score }) {
-  const label = side + ' · ' + resultLabel(score)
-  return <span role="img" aria-label={label} title={label}>{scoreMark(score)}</span>
-}
-
-export function Library({ choose, index, shuffle, progress, alphabetical }: {
-  choose: Selection; index: number; shuffle: () => void; progress: Progress; alphabetical: boolean
-}) {
-  const [query, search] = useState('')
-  const [group, filter] = useState('all')
-  const matches = openings.filter(o => (group === 'all' || o.group === group) &&
-    normalize([o.name, o.variation, o.eco].join(' ')).includes(normalize(query)))
-  if (alphabetical) matches.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
-
-  return <>
-    <label className="search">
-      <Search />
-      <input type="search" aria-label="Search openings" placeholder="Search name, variation or ECO"
-        value={query} onChange={e => search(e.target.value)}/>
-    </label>
-    <div className="filters">
-      {filters.map(([key, label]) => <button key={key} aria-pressed={group === key} onClick={() => filter(key)}>
-        {label} <small>{key === 'all' ? openings.length : openings.filter(o => o.group === key).length}</small>
-      </button>)}
-      <button className="icon-btn" title="Random opening" aria-label="Random opening" onClick={shuffle}><Shuffle/></button>
-    </div>
-    <div className="collection" key={group + query}>
-      {matches.map(o => {
-        const i = openings.indexOf(o)
-        const white = scoreFor(progress, o, 'w')
-        const black = scoreFor(progress, o, 'b')
-        return <button key={o.id} className="choice" aria-current={index === i} onClick={() => choose(i)}>
-          <span className="eco">{o.eco}</span>
-          <span className="choice-info"><b>{o.name}</b><span>{o.variation} · {o.moves.length / 2} moves</span></span>
-          {(white || black) && <span className="choice-scores">
-            <LibraryResult side="White" score={white}/>
-            <LibraryResult side="Black" score={black}/>
-          </span>}
-          <ChevronRight/>
-        </button>
-      })}
-      {!matches.length && <div className="no-match">No openings found.
-        <button className="text-btn" onClick={() => { search(''); filter('all') }}>Show all openings</button>
-      </div>}
-    </div>
-  </>
-}
-
-function resultLabel(score: Score | undefined) {
+export function resultLabel(score: Score | undefined) {
   if (!score) return 'Unplayed'
   const level = isMastered(score) ? 'Mastered' : 'Completed'
   return level + ' · ' + score.completions + (score.completions === 1 ? ' run' : ' runs')
@@ -187,12 +138,12 @@ export function Stats({ progress, choose, coins }: { progress: Progress; choose:
     </div>
     <div className="score-row score-head"><span>Opening</span><span>White</span><span>Black</span></div>
     <div className="collection">
-      {openings.map((o, index) => <div key={o.id} className="score-row">
+      {openings.map(o => <div key={o.id} className="score-row">
         <span>{o.name}</span>
         {(['w', 'b'] as const).map(c => {
           const score = scoreFor(progress, o, c)
           const label = o.name + ' as ' + (c === 'w' ? 'White' : 'Black') + ' · ' + resultLabel(score)
-          return <button key={c} title={label} aria-label={label} onClick={() => choose(index, c)}>
+          return <button key={c} title={label} aria-label={label} onClick={() => choose(o, c)}>
             {scoreMark(score)}
           </button>
         })}

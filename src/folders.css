@@ -1,0 +1,108 @@
+/* The filter buttons keep their natural width. The search field takes the remaining space. */
+.openings .search, .openings .search input, .folder .search input { min-width: 0 }
+.filters .folders-button { margin-left: auto }
+.folders-button svg { width: 18px; height: 18px; stroke-width: 2.4 }
+.filters .first-opening + .icon-btn { margin-left: 0 }
+.filters .first-opening svg { stroke-width: 2.7 }
+.collection-page.openings .folder-list { grid-template-columns: minmax(0, 1fr) }
+.folder-list .choice { min-height: 66px }
+.folder-list .add-folder {
+  justify-content: center;
+  gap: 7px;
+  color: var(--accent);
+  font: 900 17px var(--rounded);
+  background: #a6d6680a;
+  border: 1px dashed #a6d66880;
+}
+.folder-list .add-folder:hover { background: #a6d66816; border-color: var(--accent) }
+.folder-list .add-folder > svg { color: inherit; stroke-width: 3; width: 19px }
+.folder-entry { position: relative; display: flex; align-items: center }
+.folder-list .folder-row { padding-right: 64px }
+.folder-options { position: absolute; right: 12px }
+.folder-options > .icon-btn { color: #d3d1cc }
+.folder-options > .icon-btn:is(:hover, [aria-expanded=true]) { color: white; background: #ffffff12 }
+.folder-options > .icon-btn svg { width: 22px; height: 22px; stroke-width: 3 }
+.folder-options .more-menu { min-width: 155px }
+.folder-options .danger { color: #ff9486 }
+.folder-row > svg:first-child {
+  width: 37px;
+  height: 35px;
+  padding: 7px;
+  border-radius: 7px;
+  color: var(--accent);
+  background: #a6d66817;
+}
+.folder-count { color: var(--muted); font-size: 14px; white-space: nowrap; font-weight: 700 }
+
+/* Folder picker */
+.modal.folder h2 { flex: 1; min-width: 0; margin-right: 12px }
+.modal.folder .modal-top { margin-bottom: 14px }
+.modal.folder h2 input, .folder-heading input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #1f1e1c;
+  box-shadow: inset 0 0 0 1px #ffffff1c;
+}
+.modal.folder h2 input { font-size: 20px; height: 42px }
+.modal.folder h2 input::placeholder { color: var(--muted); font-weight: 750 }
+.modal.folder .choice[aria-pressed=true] { background: #a7cb6217 }
+.pick-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 7px;
+  color: #e8e7e4;
+  background: #ffffff12;
+}
+.pick-icon svg { width: 18px; height: 18px; stroke-width: 2.7 }
+.choice:hover .pick-icon { background: #ffffff20 }
+.choice[aria-pressed=true] .pick-icon { color: #cff6a2; background: #435635; box-shadow: inset 0 0 0 1px #86bc54 }
+.folder-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0 3px;
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 750;
+}
+.folder-actions .primary { flex: 0 0 108px; height: 42px; border-radius: 8px; font-size: 18px }
+.folder-actions .primary:disabled { background: var(--green); transform: none; box-shadow: 0 4px #568432 }
+
+/* Folder title and the return link above the current opening */
+.page-heading .folder-heading { flex: 1 1 auto; min-width: 0; max-width: 100% }
+.folder-label { position: relative; display: flex; flex: 1; gap: inherit; align-items: center; overflow-wrap: anywhere }
+.folder-label:has(input) :is(span, button) { visibility: hidden }
+.folder-label input { position: absolute; width: 100% }
+.folder-heading .icon-btn { flex: 0 0 32px; height: 32px }
+.page-heading .folder-heading button svg { width: 18px; height: 18px; color: inherit }
+.eyebrow { max-width: calc(100% - 34px); white-space: nowrap }
+.eyebrow a {
+  display: flex;
+  min-width: 0;
+  text-transform: none;
+  font-size: 1.1em;
+  letter-spacing: .15px;
+  font-weight: 800;
+}
+.eyebrow a span { overflow: hidden; text-overflow: ellipsis }
+.eyebrow a:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: 2px }
+
+@media (max-width: 570px) {
+  .folder-list .choice { min-height: 56px }
+  .folder-list .folder-row { padding-right: 48px }
+  .folder-row > svg:last-child { display: none }
+  .folder-options { right: 5px }
+  .folder-count { font-size: 12px }
+  .modal.folder h2 { gap: 7px; margin-right: 7px }
+  .modal.folder h2 input { font-size: 17px }
+}
+@media (max-width: 389px) {
+  .folders-button svg { display: none }
+  .collection-page.openings .filters .icon-btn { width: 34px }
+}

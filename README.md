@@ -18,6 +18,14 @@ Press **H** once for the piece and again for the arrow. Press **F** to flip the 
 
 **Settings → Sounds** turns game audio on or off and remembers your choice in this browser. Sounds start enabled. Both sides use a soft tap for a move and a sharper clack for a capture. A bell marks the final move of an opening. Hints, mistakes and move review stay silent.
 
+## Practice folders
+
+Go to **Openings → Folders → Add Folder**. Select one or more openings with **+** and click a checkmark to deselect. Selections stay in place while searching or changing tabs. Choose **Save** to put the folder at the top of the list. A blank name becomes **Untitled folder**. To rename a folder, open it, click the pencil, and press Enter or click outside the field.
+
+Use **…** beside a folder and choose **Edit folder** to change its name or selected openings. Click **Save** to apply changes or close the picker to discard them. **Delete folder** asks for confirmation and removes only that folder. All openings, practice results and pedros are preserved.
+
+Inside a folder, the right arrow starts the first visible opening and shuffle picks a visible opening at random. During practice, **Next opening** and shuffle use the full folder. The sequence follows your selection order unless **Sort openings alphabetically** is on. Click the folder name above the opening to return to the folder. You can start a line from the full library at any time by clicking the opening name. Progress and pedro rewards are shared across folders.
+
 ## Pedro coins
 
 The balance starts at zero. The first mastery of each opening as each color awards one pedro per move you play. For example, the five-move Sicilian drill pays five pedro as White and five more as Black. Each side pays once.
@@ -53,6 +61,6 @@ Use `npm run dev` for live updates during development. Rebuild with `npm run bui
 
 The tests play each line from both sides, check standard algebraic notation and board positions, and cover mistakes, hints and scoring. Update the expected repertoire counts in [tests/trainer.test.mjs](tests/trainer.test.mjs) when adding entries.
 
-Settings, purchases and completed runs use local storage, separately for each browser and origin. Refreshing starts the first drill again. Clearing site data removes saved results and purchases. The trainer can still run without persistent browser storage.
+Folders, settings, purchases and completed runs use local storage, separately for each browser and origin. Refreshing the Practice page starts the first drill again. Clearing site data removes folders, settings, saved results and purchases. The trainer can still run without persistent browser storage.
 
 The original piece and landscape artwork is included in the project. Nunito and Nunito Sans are distributed through Fontsource under the SIL Open Font License. Lucide provides the interface icons.

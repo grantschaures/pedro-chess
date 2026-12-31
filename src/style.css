@@ -281,8 +281,9 @@ nav a[aria-current]::after {
 .opening-options .icon-btn { width: 36px; height: 32px; color: #fff; background: #17251e88 }
 .opening-options .icon-btn:is(:hover, [aria-expanded=true]) { background: #17251edb }
 .opening-options .icon-btn svg { width: 23px; height: 23px; stroke-width: 3 }
-.opening-menu {
+.more-menu {
   position: absolute;
+  z-index: 1;
   top: calc(100% + 5px);
   right: 0;
   width: max-content;
@@ -293,10 +294,11 @@ nav a[aria-current]::after {
   background: #302f2c;
   box-shadow: 0 5px 20px #0007;
 }
-.opening-menu button { border-radius: 6px; padding: 11px 12px; font-size: 14px; text-align: left }
-.opening-menu button:hover { background: #ffffff0d }
-.opening-menu svg, .reset h2 svg { color: #ff9486 }
-.opening-menu svg { width: 17px; height: 17px }
+.more-menu.above { top: auto; bottom: calc(100% + 5px) }
+.more-menu button { width: 100%; justify-content: flex-start; border-radius: 6px; padding: 11px 12px; font-size: 14px; text-align: left }
+.more-menu button:hover { background: #ffffff0d }
+.more-menu .danger svg, .confirmation h2 svg { color: #ff9486 }
+.more-menu svg { width: 17px; height: 17px }
 .opening-title h1 {
   display: flex;
   align-items: center;
@@ -504,11 +506,11 @@ h3 { font-size: 16px; font-weight: 850; gap: 9px }
 .score-row button { height: 35px; color: #888; border-radius: 4px; gap: 4px }
 .score-head { color: var(--muted); font-size: 13px; text-align: center; background: #252422; border-radius: 5px; padding-block: 10px }
 .score-head span:first-child { text-align: left }
-.settings, .reset { width: min(440px, calc(100vw - 28px)) }
-.reset .modal-top { margin-bottom: 12px }
-.reset p { color: #d6d4ce; line-height: 1.5 }
-.reset p + p { margin-top: 10px }
-.reset strong { color: #fff }
+.settings, .confirmation { width: min(440px, calc(100vw - 28px)) }
+.confirmation .modal-top { margin-bottom: 12px }
+.confirmation p { color: #d6d4ce; line-height: 1.5; overflow-wrap: anywhere }
+.confirmation p + p { margin-top: 10px }
+.confirmation strong { color: #fff }
 .reset-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px }
 .reset-actions button { padding: 11px 16px; border-radius: 8px }
 .confirm-reset { background: #b53b32; box-shadow: 0 3px #7d2923; color: white }
@@ -769,7 +771,7 @@ kbd:first-child { margin-left: 0 }
   .brand span { display: none }
 }
 @media (max-width: 365px) {
-  .page-heading h1 svg { display: none }
+  .page-heading h1 > svg { display: none }
   .head-inner { padding-inline: 8px }
   .head-tools { margin-left: 3px }
   nav { gap: 7px }

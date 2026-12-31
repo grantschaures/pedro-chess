@@ -1,7 +1,8 @@
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Color } from 'chess.js'
-import { openings } from './openings'
+import { openings, type Opening } from './openings'
+import { deleteFolder, orderedOpenings, randomOpening, saveFolder, type FolderStore, type OpeningFolder } from './folders'
 import { advance, balance, currentBoard, moveSlides, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress } from './trainer'
 import { Board, defaults } from './Board'
 import { SkinContext } from './Piece'
@@ -9,11 +10,14 @@ import { availablePedro, buy, catalog, owns, type Product, type Purchases } from
 import { Player } from './Players'
 import { OpeningTitle, Practice } from './Practice'
 import { useSounds } from './useSounds'
-import { CollectionPage, Header, Help, Library, Modal, Options, ResetProgress, Stats, type Page, type Panel } from './Dialogs'
+import { CollectionPage, Header, Help, Modal, Options, ResetProgress, Stats, type Page, type Panel } from './Dialogs'
 import './style.css'
 import './store.css'
+import './folders.css'
 
 const Store = lazy(() => import('./Store'))
+const LibraryPage = lazy(() => import('./Library').then(m => ({ default: m.LibraryPage })))
+const LibraryPopup = lazy(() => import('./Library').then(m => ({ default: m.LibraryPopup })))
 const MasteryCelebration = lazy(() => import('./MasteryCelebration'))
 const emptyProgress: Progress = {}
 const progressKey = 'trainer.progress'
@@ -21,9 +25,11 @@ const preferencesKey = 'trainer.preferences'
 const lastColorKey = 'trainer.lastColor'
 const purchasesKey = 'trainer.purchases'
 const emptyPurchases: Purchases = {}
+const foldersKey = 'trainer.folders'
+const emptyFolders: FolderStore = { folders: [] }
 
-function currentPage(): Page {
-  const route = window.location.hash.slice(1)
+function currentPage(hash: string): Page {
+  const route = hash.slice(1).split('/')[0]
   return route === 'openings' || route === 'progress' || route === 'store' ? route : 'practice'
 }
 
@@ -62,6 +68,8 @@ function App() {
   const [preferences, change] = useStored(preferencesKey, defaults)
   const [progress, save] = useStored(progressKey, emptyProgress)
   const [purchases, savePurchases] = useStored(purchasesKey, emptyPurchases)
+  const [folderStore, saveFolders] = useStored(foldersKey, emptyFolders)
+  const [practiceFolderId, setPracticeFolderId] = useState<string>()
   const coins = availablePedro(progress, purchases)
   const owned = catalog.filter(item => owns(purchases, item))
   const settings = { ...preferences }
@@ -71,7 +79,8 @@ function App() {
   const [earned, setEarned] = useState(0)
   const [celebrating, setCelebrating] = useState(false)
   const dismissCelebration = useCallback(() => setCelebrating(false), [])
-  const [page, setPage] = useState(currentPage)
+  const [hash, setHash] = useState(() => window.location.hash)
+  const page = currentPage(hash)
   const [panel, show] = useState<Panel | null>(null)
   const [round, setRound] = useState(() => {
     const last = readStored(lastColorKey, { side: 'w' }).side === 'b' ? 'b' : 'w'
@@ -84,7 +93,11 @@ function App() {
   const [run, reset] = useState(0)
   const recorded = useRef(-1)
   const { side, line, ply, hint, error } = round
-  const index = openings.indexOf(line.opening)
+  const alphabetical = settings.sortOpeningsAlphabetically
+  const practiceFolder = folderStore.folders.find(f => f.id === practiceFolderId && f.openingIds.includes(line.opening.id))
+  const sequence = useMemo(() => practiceFolder ? orderedOpenings(practiceFolder, alphabetical) : openings,
+    [practiceFolder, alphabetical])
+  const index = sequence.indexOf(line.opening)
   const name = line.opening.name
   const multiline = name.length > 32
   const phase = turn(round)
@@ -104,7 +117,7 @@ function App() {
   useEffect(() => {
     function navigate() {
       setCelebrating(false)
-      setPage(currentPage())
+      setHash(window.location.hash)
       show(null)
       expand(false)
       window.scrollTo(0, 0)
@@ -129,8 +142,9 @@ function App() {
     if (next >= 0 && next <= ply) go(next === ply ? null : next)
   }
 
-  function choose(i: number, color: Color = startingSide(settings.startingColor, side)) {
-    const newLine = i === index ? line : prepareLine(openings[i])
+  function choose(opening: Opening, color: Color = startingSide(settings.startingColor, side), folder?: OpeningFolder) {
+    const newLine = opening === line.opening ? line : prepareLine(opening)
+    setPracticeFolderId(folder?.id)
     setRound(start(newLine, color))
     setEarned(0)
     reset(n => n + 1)
@@ -143,7 +157,7 @@ function App() {
 
   function resetProgress() {
     save(resetOpeningProgress(readStored(progressKey, progress), line.opening))
-    choose(index, side)
+    choose(line.opening, side, practiceFolder)
   }
 
   function equip(item: Product) {
@@ -161,8 +175,12 @@ function App() {
       : Promise.resolve(checkout())
   }
 
-  function shuffle() {
-    choose((index + 1 + Math.floor(Math.random() * (openings.length - 1))) % openings.length)
+  function updateFolder(folder: OpeningFolder) {
+    saveFolders(saveFolder(readStored(foldersKey, folderStore), folder))
+  }
+
+  function removeFolder(id: string) {
+    saveFolders(deleteFolder(readStored(foldersKey, folderStore), id))
   }
 
   function reveal() {
@@ -210,22 +228,27 @@ function App() {
 
   const players = { round, review: review !== null, history, flip: () => flip(!flipped),
     expanded: focus, expand: () => expand(!focus) }
-  const collections = {
-    openings: <Library choose={choose} index={index} shuffle={shuffle} progress={progress}
-      alphabetical={settings.sortOpeningsAlphabetically}/>,
-    progress: <Stats choose={choose} progress={progress} coins={coins}/>,
-    store: <Suspense fallback={<p role="status">Loading store…</p>}>
-      <Store coins={coins} purchases={purchases} settings={settings} equip={equip}/>
-    </Suspense>,
-  }
+  const stats = <Stats choose={choose} progress={progress} coins={coins}/>
+  const library = { current: line.opening, progress, alphabetical }
 
   return <div className={'shell' + (focus ? ' focus' : '')} id={page}>
     {!focus && <Header page={page} show={show} coins={coins}/>}
-    {!practicing ? <CollectionPage page={page}>{collections[page]}</CollectionPage> :
+    {page === 'openings' && <Suspense fallback={null}>
+      <LibraryPage {...library} hash={hash} folders={folderStore.folders}
+        save={updateFolder} remove={removeFolder} practice={(opening, folder) => choose(opening, undefined, folder)}/>
+    </Suspense>}
+    {page === 'progress' && <CollectionPage page="progress">{stats}</CollectionPage>}
+    {page === 'store' && <CollectionPage page="store">
+      <Suspense fallback={<p role="status">Loading store…</p>}>
+        <Store coins={coins} purchases={purchases} settings={settings} equip={equip}/>
+      </Suspense>
+    </CollectionPage>}
+    {practicing &&
     <SkinContext.Provider value={settings.skin}>
       <main className="practice-page">
         <div className="stage">
-          <OpeningTitle index={index} score={scoreFor(progress, line.opening, side)}
+          <OpeningTitle opening={line.opening} index={index} total={sequence.length} folder={practiceFolder}
+            score={scoreFor(progress, line.opening, side)}
             browse={() => show('openings')} requestReset={() => show('reset')}/>
           <section className="game" aria-label="Play the opening">
             <h2 className={multiline ? 'board-heading multiline' : 'board-heading'} aria-live="polite">
@@ -247,17 +270,22 @@ function App() {
             <Player {...players} color={bottom} top={false}/>
           </section>
           <Practice key={run} round={round} review={review} go={go} step={step} hint={reveal} earned={earned}
-            start={(color = side) => choose(index, color)} shuffle={shuffle} next={() => choose((index + 1) % openings.length)}
+            start={(color = side) => choose(line.opening, color, practiceFolder)}
+            shuffle={() => choose(randomOpening(sequence, line.opening), undefined, practiceFolder)}
+            next={() => choose(sequence[(index + 1) % sequence.length], undefined, practiceFolder)}
             help={() => show('help')}/>
         </div>
       </main>
     </SkinContext.Provider>}
-    {panel && <Modal panel={panel} close={() => show(null)}>
-      {(panel === 'openings' || panel === 'progress') && collections[panel]}
-      {panel === 'reset' && <ResetProgress name={name} cancel={() => show(null)} confirm={resetProgress}/>}
-      {panel === 'help' && <Help/>}
-      {panel === 'settings' && <Options value={settings} change={change} owned={owned}/>}
-    </Modal>}
+    {panel && <Suspense fallback={null}>
+      <Modal panel={panel} close={() => show(null)}>
+        {panel === 'openings' && <LibraryPopup {...library} choose={choose}/>}
+        {panel === 'progress' && stats}
+        {panel === 'reset' && <ResetProgress name={name} cancel={() => show(null)} confirm={resetProgress}/>}
+        {panel === 'help' && <Help/>}
+        {panel === 'settings' && <Options value={settings} change={change} owned={owned}/>}
+      </Modal>
+    </Suspense>}
   </div>
 }
 

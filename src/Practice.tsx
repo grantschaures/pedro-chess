@@ -1,61 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, ListOrdered, ArrowLeft, ArrowRight, ChevronDown, Ellipsis, Lightbulb, RotateCcw, Shuffle, Check, CircleHelp } from 'lucide-react'
+import { BookOpen, ListOrdered, ArrowLeft, ArrowRight, ChevronDown, Lightbulb, RotateCcw, Shuffle, Check, CircleHelp } from 'lucide-react'
+import { MoreOptions } from './MoreOptions'
 import { Achievement } from './Achievement'
 import type { Color } from 'chess.js'
-import { openings, type Opening } from './openings'
+import type { Opening } from './openings'
+import { folderPath, type OpeningFolder } from './folders'
 import { isMastered, masteredThisRun, movesPlayed, turn, type Round, type Score } from './trainer'
 import { Piece } from './Piece'
 import { Pedro } from './Pedro'
 import { colorName } from './Board'
 
-function OpeningOptions({ requestReset }: { requestReset: () => void }) {
-  const [open, setOpen] = useState(false)
-  const options = useRef<HTMLDivElement>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    function closeOutside(event: Event) {
-      if (!options.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', closeOutside)
-    document.addEventListener('focusin', closeOutside)
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside)
-      document.removeEventListener('focusin', closeOutside)
-    }
-  }, [open])
-
-  function close() {
-    setOpen(false)
-    trigger.current?.focus({ preventScroll: true })
-  }
-
-  return <div className="opening-options" ref={options} onKeyDown={event => {
-    if (open && event.key === 'Escape') {
-      event.stopPropagation()
-      close()
-    }
-  }}>
-    <button className="icon-btn" ref={trigger} aria-label="Opening options" aria-expanded={open}
-      onClick={() => setOpen(value => !value)}><Ellipsis/></button>
-    {open && <div className="opening-menu">
-      <button aria-haspopup="dialog" onClick={() => { close(); requestReset() }}>
-        <RotateCcw/>Reset progress for this opening
-      </button>
-    </div>}
-  </div>
-}
-
-export function OpeningTitle({ index, score, browse, requestReset }: {
-  index: number; score: Score | undefined; browse: () => void; requestReset: () => void
+export function OpeningTitle({ opening, index, total, folder, score, browse, requestReset }: {
+  opening: Opening; index: number; total: number; folder?: OpeningFolder
+  score: Score | undefined; browse: () => void; requestReset: () => void
 }) {
-  const opening = openings[index]
   const [name, extra] = opening.name.split(': ')
   const titleSize = score && name.length > 22 ? 'long compact' : name.length > 18 ? 'long' : ''
   return <section className="opening-title">
-    <div className="eyebrow"><BookOpen/>Opening {index + 1} of {openings.length}</div>
-    <OpeningOptions requestReset={requestReset}/>
+    <div className="eyebrow">
+      <BookOpen/>Opening {index + 1} of {total}
+      {folder && <a href={folderPath(folder)} title={folder.name}>(<span>{folder.name}</span>)</a>}
+    </div>
+    <MoreOptions className="opening-options" label="Opening options" actions={[
+      { label: 'Reset progress for this opening', icon: RotateCcw, run: requestReset, danger: true },
+    ]}/>
     <h1>
       <button onClick={browse} aria-label={'Choose opening, current opening ' + opening.name}>
         <span className={titleSize}>{name}</span><ChevronDown/>
