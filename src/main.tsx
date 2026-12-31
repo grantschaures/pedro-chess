@@ -119,8 +119,6 @@ function App() {
     catch { /* The current round still remembers the side without storage. */ }
   }, [side, practicing])
 
-  const librarySide = settings.startingColor === 'random' ? side : startingSide(settings.startingColor, side)
-
   function go(to: number | null) {
     setCelebrating(false)
     setCursor(to === null ? null : { from: viewed, to })
@@ -213,7 +211,7 @@ function App() {
   const players = { round, review: review !== null, history, flip: () => flip(!flipped),
     expanded: focus, expand: () => expand(!focus) }
   const collections = {
-    openings: <Library choose={choose} index={index} shuffle={shuffle} progress={progress} side={librarySide}
+    openings: <Library choose={choose} index={index} shuffle={shuffle} progress={progress}
       alphabetical={settings.sortOpeningsAlphabetically}/>,
     progress: <Stats choose={choose} progress={progress} coins={coins}/>,
     store: <Suspense fallback={<p role="status">Loading store…</p>}>

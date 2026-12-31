@@ -104,8 +104,17 @@ function normalize(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')
 }
 
-export function Library({ choose, index, shuffle, side, progress, alphabetical }: {
-  choose: Selection; index: number; shuffle: () => void; side: Color; progress: Progress; alphabetical: boolean
+function scoreMark(score: Score | undefined) {
+  return score ? <Achievement mastered={isMastered(score)} iconOnly/> : '–'
+}
+
+function LibraryResult({ side, score }: { side: 'White' | 'Black'; score?: Score }) {
+  const label = side + ' · ' + resultLabel(score)
+  return <span role="img" aria-label={label} title={label}>{scoreMark(score)}</span>
+}
+
+export function Library({ choose, index, shuffle, progress, alphabetical }: {
+  choose: Selection; index: number; shuffle: () => void; progress: Progress; alphabetical: boolean
 }) {
   const [query, search] = useState('')
   const [group, filter] = useState('all')
@@ -128,11 +137,15 @@ export function Library({ choose, index, shuffle, side, progress, alphabetical }
     <div className="collection" key={group + query}>
       {matches.map(o => {
         const i = openings.indexOf(o)
-        const score = scoreFor(progress, o, side)
+        const white = scoreFor(progress, o, 'w')
+        const black = scoreFor(progress, o, 'b')
         return <button key={o.id} className="choice" aria-current={index === i} onClick={() => choose(i)}>
           <span className="eco">{o.eco}</span>
           <span className="choice-info"><b>{o.name}</b><span>{o.variation} · {o.moves.length / 2} moves</span></span>
-          {score && <Achievement mastered={isMastered(score)} iconOnly/>}
+          {(white || black) && <span className="choice-scores">
+            <LibraryResult side="White" score={white}/>
+            <LibraryResult side="Black" score={black}/>
+          </span>}
           <ChevronRight/>
         </button>
       })}
@@ -180,7 +193,7 @@ export function Stats({ progress, choose, coins }: { progress: Progress; choose:
           const score = scoreFor(progress, o, c)
           const label = o.name + ' as ' + (c === 'w' ? 'White' : 'Black') + ' · ' + resultLabel(score)
           return <button key={c} title={label} aria-label={label} onClick={() => choose(index, c)}>
-            {score ? <Achievement mastered={isMastered(score)} iconOnly/> : '–'}
+            {scoreMark(score)}
           </button>
         })}
       </div>)}
