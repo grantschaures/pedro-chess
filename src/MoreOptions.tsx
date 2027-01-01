@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Ellipsis, type LucideIcon } from 'lucide-react'
 
-type Action = { label: string; icon: LucideIcon; run: () => void; danger?: boolean }
+type Action = { label: string; icon: LucideIcon; run: () => void; danger?: boolean; selected?: boolean }
 
 function positionMenu(menu: HTMLDivElement | null) {
   if (!menu) return
@@ -11,8 +11,8 @@ function positionMenu(menu: HTMLDivElement | null) {
   }
 }
 
-export function MoreOptions({ className, label, actions }: {
-  className: string; label: string; actions: Action[]
+export function MoreOptions({ className, label, actions, icon: IconButton = Ellipsis }: {
+  className: string; label: string; actions: Action[]; icon?: LucideIcon
 }) {
   const [open, setOpen] = useState(false)
   const options = useRef<HTMLDivElement>(null)
@@ -43,10 +43,11 @@ export function MoreOptions({ className, label, actions }: {
     }
   }}>
     <button className="icon-btn" ref={trigger} aria-label={label} aria-expanded={open}
-      onClick={() => setOpen(value => !value)}><Ellipsis/></button>
+      onClick={() => setOpen(value => !value)}><IconButton/></button>
     {open && <div className="more-menu" ref={positionMenu}>
-      {actions.map(({ label, icon: Icon, run, danger }) =>
-        <button key={label} className={danger ? 'danger' : undefined} aria-haspopup="dialog"
+      {actions.map(({ label, icon: Icon, run, danger, selected }) =>
+        <button key={label} className={danger ? 'danger' : undefined}
+          aria-pressed={selected} aria-haspopup={selected === undefined ? 'dialog' : undefined}
           onClick={() => { close(); run() }}><Icon/>{label}</button>)}
     </div>}
   </div>

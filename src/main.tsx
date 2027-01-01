@@ -13,18 +13,21 @@ import { availablePedro, buy, catalog, owns, type Product, type Purchases } from
 import { Player } from './Players'
 import { OpeningTitle, Practice } from './Practice'
 import { useSounds } from './useSounds'
-import { CollectionPage, Header, Help, Modal, Options, ResetProgress, Stats, type Page, type Panel } from './Dialogs'
+import type { Best } from './visionDrills'
+import { CollectionPage, Header, Help, Modal, Options, ResetProgress, Stats, type Page, type Panel, type PracticeMode } from './Dialogs'
 import './style.css'
 import './store.css'
 import './folders.css'
 
 const Store = lazy(() => import('./Store'))
+const Vision = lazy(() => import('./Vision'))
 const PageScrollbar = lazy(() => import('./PageScrollbar'))
 const LibraryPage = lazy(() => import('./Library').then(m => ({ default: m.LibraryPage })))
 const LibraryPopup = lazy(() => import('./Library').then(m => ({ default: m.LibraryPopup })))
 const MasteryCelebration = lazy(() => import('./MasteryCelebration'))
 const EvaluationBar = lazy(() => import('./EvaluationBar'))
 const emptyProgress: Progress = {}
+const emptyBests: Record<string, Best> = {}
 const progressKey = 'trainer.progress'
 const preferencesKey = 'trainer.preferences'
 const lastColorKey = 'trainer.lastColor'
@@ -79,6 +82,7 @@ function useStored<T extends object>(key: string, initial: T) {
 
 function App() {
   const [preferences, change] = useStored(preferencesKey, defaults)
+  const [bests, saveBests] = useStored('trainer.vision', emptyBests)
   const [progress, save] = useStored(progressKey, emptyProgress)
   const [purchases, savePurchases] = useStored(purchasesKey, emptyPurchases)
   const [folderStore, saveFolders] = useStored(foldersKey, emptyFolders)
@@ -124,7 +128,8 @@ function App() {
   const last = history.at(-1)
   const other = side === 'w' ? 'b' : 'w'
   const bottom = flipped ? other : side
-  const practicing = page === 'practice'
+  const [mode, setMode] = useState<PracticeMode>('openings')
+  const practicing = page === 'practice' && mode === 'openings'
   const extended = ply > line.opening.moves.length
   // Wait for scoring and any first-mastery overlay before starting the engine.
   const game = useMemo(() => earned !== null && !celebrating && (settings.continueGame || extended)
@@ -178,7 +183,14 @@ function App() {
     }
   }, [practicing, panel, ply, run])
 
+  function selectMode(next: PracticeMode) {
+    setCelebrating(false)
+    setMode(next)
+    if (page !== 'practice') window.location.hash = 'practice'
+  }
+
   function choose(opening: Opening, color: Color = startingSide(settings.startingColor, side), folder?: OpeningFolder) {
+    setMode('openings')
     const newLine = opening === line.opening ? line : prepareLine(opening)
     setPracticeFolderId(folder?.id)
     setRound(start(newLine, color))
@@ -188,7 +200,7 @@ function App() {
     go(null)
     flip(false)
     show(null)
-    if (!practicing) window.location.hash = 'practice'
+    if (page !== 'practice') window.location.hash = 'practice'
     else if (window.matchMedia('(max-width: 820px)').matches) window.scrollTo(0, 0)
   }
 
@@ -267,13 +279,13 @@ function App() {
   }, [live, playing, game, side, engineFailed, line, settings.engineElo, settings.speed])
 
   useEffect(() => {
-    if (!practicing || panel) return
+    if (page !== 'practice' || panel) return
     function key(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
-      if (event.key.toLowerCase() === 'h') reveal()
-      if (event.key.toLowerCase() === 'f') flip(f => !f)
+      if (practicing && event.key.toLowerCase() === 'h') reveal()
+      if (practicing && event.key.toLowerCase() === 'f') flip(f => !f)
       if (event.key === 'Escape') {
-        if (review !== null) go(null)
+        if (practicing && review !== null) go(null)
         else expand(false)
       }
     }
@@ -292,7 +304,7 @@ function App() {
   const library = { current: line.opening, progress, alphabetical }
 
   return <div className={'shell' + (focus ? ' focus' : '')} id={page}>
-    {!focus && <Header page={page} show={show} coins={coins}/>}
+    {!focus && <Header page={page} show={show} coins={coins} mode={mode} selectMode={selectMode}/>}
     {page === 'openings' && <Suspense fallback={null}>
       <LibraryPage {...library} hash={hash} folders={folderStore.folders}
         save={updateFolder} remove={removeFolder} practice={(opening, folder) => choose(opening, undefined, folder)}/>
@@ -303,6 +315,13 @@ function App() {
         <Store coins={coins} purchases={purchases} settings={settings} equip={equip}/>
       </Suspense>
     </CollectionPage>}
+    {mode === 'vision' && <div hidden={page !== 'practice'}>
+      <Suspense fallback={null}>
+        <SkinContext.Provider value={settings.skin}>
+          <Vision theme={settings.theme} focus={focus} expand={players.expand} bests={bests} save={saveBests}/>
+        </SkinContext.Provider>
+      </Suspense>
+    </div>}
     {practicing &&
     <SkinContext.Provider value={settings.skin}>
       <main className="practice-page" ref={settlePractice}>
@@ -357,7 +376,7 @@ function App() {
         {panel === 'openings' && <LibraryPopup {...library} choose={choose}/>}
         {panel === 'progress' && stats}
         {panel === 'reset' && <ResetProgress name={name} cancel={() => show(null)} confirm={resetProgress}/>}
-        {panel === 'help' && <Help/>}
+        {panel === 'help' && <Help mode={mode}/>}
         {panel === 'settings' && <Options value={settings} change={change} owned={owned}/>}
         {panel === 'promotion' && <div className="promotions">
           {Object.entries({ q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }).map(([piece, name]) =>

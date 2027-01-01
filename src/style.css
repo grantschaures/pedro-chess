@@ -131,6 +131,16 @@ nav a {
 nav svg { stroke-width: 2.35 }
 nav a[aria-current] { color: var(--accent) }
 nav a:not([aria-current]):hover { color: #fff }
+.practice-tab { display: flex; position: relative; z-index: 3 }
+.practice-picker { display: flex; align-items: center; color: #c4c2be }
+.practice-picker .icon-btn { color: inherit; width: 25px; height: 32px }
+.practice-picker .icon-btn svg { width: 17px; height: 17px; stroke-width: 3.5 }
+.practice-picker .icon-btn[aria-expanded=true] svg { transform: rotate(180deg) }
+.practice-tab a[aria-current] + .practice-picker .icon-btn { color: var(--accent) }
+.practice-tab a[aria-current]::after { right: -25px }
+.practice-tab .more-menu { left: 0; right: auto; min-width: 152px }
+.practice-picker .more-menu button[aria-pressed=true] { color: #c4ed96; background: #94cc542e }
+.practice-picker .more-menu button[aria-pressed=true]::after { content: ''; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--accent) }
 nav a[aria-current]::after {
   content: '';
   position: absolute;
@@ -159,7 +169,8 @@ nav a[aria-current]::after {
 .balance svg { width: 25px; height: 25px; margin-right: 3px }
 .practice-page { display: grid; container-type: inline-size; place-items: center; min-height: calc(100dvh - var(--head)); padding-block: var(--margin) }
 .stage {
-  --board: max(var(--min-board, 486px), var(--size));
+  --opening-size: max(var(--min-board, 486px), var(--size));
+  --board: var(--opening-size);
   display: grid;
   width: max-content;
   grid-template-columns: var(--board) var(--sidebar);
@@ -786,7 +797,6 @@ kbd:first-child { margin-left: 0 }
   .brand { font-size: 20px; gap: 6px }
   .brand img { width: 32px; height: 32px }
   nav { margin-left: auto; gap: 14px }
-  nav a[href="#practice"] { display: none }
   nav a { font-size: 14px; gap: 6px }
   .head-tools { gap: 0; margin-left: 6px }
   .head-tools .icon-btn { width: 34px }
@@ -835,9 +845,18 @@ kbd:first-child { margin-left: 0 }
   .page-heading h1 { font-size: 28px; gap: 9px }
   .page-heading h1 svg { width: 26px; height: 26px }
 }
-@media (max-width: 660px) {
+@media (max-width: 755px) {
   .head-tools .help-btn { display: none }
   nav a { flex-direction: column; gap: 1px; font-size: 11px; padding: 0 }
+}
+@media (max-width: 555px) {
+  .brand span { display: none }
+  .head-inner { padding-inline: 9px }
+  nav { margin-inline: auto }
+}
+@media (max-width: 380px) {
+  .head-inner .brand { display: none }
+  .head-inner nav { gap: 7px }
 }
 @media (max-width: 570px) {
   :root { --head: 54px }

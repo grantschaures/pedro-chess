@@ -1,11 +1,12 @@
 import { Fragment, useEffect, useRef, type ReactNode } from 'react'
-import { ArrowLeft, BookOpen, ChartNoAxesColumn, CircleHelp, Crown, Folder, Lightbulb, MousePointer2,
+import { ArrowLeft, BookOpen, ChartNoAxesColumn, ChevronDown, CircleHelp, Crown, Folder, Lightbulb, MousePointer2,
   Eye, RotateCcw, Settings, Store as StoreIcon, Target, X } from 'lucide-react'
 import type { Color } from 'chess.js'
 import { openings, type Opening } from './openings'
 import { isMastered, scoreFor, type Progress, type Score } from './trainer'
 import type { Product } from './catalog'
 import { Achievement } from './Achievement'
+import { MoreOptions } from './MoreOptions'
 import { Pedro } from './Pedro'
 import { Piece } from './Piece'
 import { type Preferences } from './Board'
@@ -22,14 +23,24 @@ const icons = { openings: BookOpen, progress: ChartNoAxesColumn, store: StoreIco
   settings: Settings, help: CircleHelp, reset: RotateCcw, folder: Folder, deleteFolder: Folder }
 export const pedroDescription = 'Earn one pedro per move the first time you master an opening.'
 
-export function Header({ page, show, coins }: { page: Page; show: Show; coins: number }) {
+export type PracticeMode = 'openings' | 'vision'
+
+export function Header({ page, show, coins, mode, selectMode }: {
+  page: Page; show: Show; coins: number; mode: PracticeMode; selectMode: (mode: PracticeMode) => void
+}) {
   return <header className="site-head">
     <div className="head-inner">
       <a className="brand" href="#practice" aria-label="Pedro Chess home">
         <img src="/knight.svg" alt="" /><span>Pedro Chess</span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="#practice" aria-current={page === 'practice' ? 'page' : undefined}><Target/>Practice</a>
+        <div className="practice-tab">
+          <a href="#practice" aria-current={page === 'practice' ? 'page' : undefined}><Target/>Practice</a>
+          <MoreOptions className="practice-picker" label="Practice mode" icon={ChevronDown} actions={[
+            { label: 'Openings', icon: BookOpen, selected: mode === 'openings', run: () => selectMode('openings') },
+            { label: 'Vision', icon: Eye, selected: mode === 'vision', run: () => selectMode('vision') },
+          ]}/>
+        </div>
         <a href="#openings" aria-current={page === 'openings' ? 'page' : undefined}><BookOpen/>Openings</a>
         <a href="#progress" aria-current={page === 'progress' ? 'page' : undefined}><ChartNoAxesColumn/>Progress</a>
         <a href="#store" aria-current={page === 'store' ? 'page' : undefined}><StoreIcon/>Store</a>
@@ -229,7 +240,16 @@ export function Options({ value, change, owned }: {
   </div>
 }
 
-export function Help() {
+export function Help({ mode }: { mode: PracticeMode }) {
+  if (mode === 'vision') return <div className="help-content">
+    <h3><Eye/> Set up a drill</h3>
+    <p>Choose the targets, board orientation, and time. You can show coordinates and pieces for reference. The clock starts as soon as you press Start.</p>
+    <h3><MousePointer2/> Find the target</h3>
+    <p>For a number, click anywhere on that horizontal rank. For a letter, click anywhere on that vertical file. For a coordinate like e4, click the exact square.</p>
+    <h3><Target/> Beat your best</h3>
+    <p>Each correct answer scores one point. A missed guess appears crossed out beside the correct answer. Finish the full timer to save a best for that mode, color, and time.</p>
+    <footer>Dedicated to Pedro</footer>
+  </div>
   return <div className="help-content">
     <h3><BookOpen/> Pick an opening</h3>
     <p>Click the opening name to browse all {openings.length} drills. Each one follows a specific variation. Choose White to move first or Black to let the computer start.</p>
