@@ -94,7 +94,7 @@ function App() {
   const dismissCelebration = useCallback(() => setCelebrating(false), [])
   const [hash, setHash] = useState(() => window.location.hash)
   const page = currentPage(hash)
-  const [panel, show] = useState<Panel | null>(null)
+  const [panel, show] = useState<Panel | { opening: Opening; color?: Color } | null>(null)
   const [promotions, setPromotions] = useState<Move[]>([])
   const [engineFailed, setEngineFailed] = useState(false)
   const [round, setRound] = useState(() => {
@@ -190,6 +190,11 @@ function App() {
     show(null)
     if (!practicing) window.location.hash = 'practice'
     else if (window.matchMedia('(max-width: 820px)').matches) window.scrollTo(0, 0)
+  }
+
+  function requestSwitch(opening: Opening, color?: Color) {
+    if (extended && !game?.result) show({ opening, color })
+    else choose(opening, color, practiceFolder)
   }
 
   function resetProgress() {
@@ -333,15 +338,22 @@ function App() {
               if (pointerId === undefined) step(direction)
               else navigation.current?.press(direction, pointerId)
             }}
-            start={(color = side) => choose(line.opening, color, practiceFolder)}
-            shuffle={() => choose(randomOpening(sequence, line.opening), undefined, practiceFolder)}
-            next={() => choose(sequence[(index + 1) % sequence.length], undefined, practiceFolder)}
+            start={color => color ? requestSwitch(line.opening, color) : choose(line.opening, side, practiceFolder)}
+            shuffle={() => requestSwitch(randomOpening(sequence, line.opening))}
+            next={() => requestSwitch(sequence[(index + 1) % sequence.length])}
             help={() => show('help')}/>
         </div>
       </main>
     </SkinContext.Provider>}
     {panel && <Suspense fallback={null}>
-      <Modal panel={panel} close={() => show(null)}>
+      <Modal panel={typeof panel === 'string' ? panel : 'leave'} close={() => show(null)}>
+        {typeof panel === 'object' && <>
+          <p>You’ll lose the moves played after the opening. Your opening results and pedro will stay saved.</p>
+          <div className="reset-actions">
+            <button className="secondary" onClick={() => show(null)}>Keep playing</button>
+            <button className="confirm-reset" onClick={() => choose(panel.opening, panel.color, practiceFolder)}>Leave game</button>
+          </div>
+        </>}
         {panel === 'openings' && <LibraryPopup {...library} choose={choose}/>}
         {panel === 'progress' && stats}
         {panel === 'reset' && <ResetProgress name={name} cancel={() => show(null)} confirm={resetProgress}/>}

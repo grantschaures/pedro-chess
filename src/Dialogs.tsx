@@ -16,9 +16,9 @@ type Collection = 'openings' | 'progress'
 export type Page = 'practice' | 'store' | Collection
 export type Panel = Collection | 'help' | 'settings' | 'reset' | 'promotion'
 export type Show = (panel: Panel) => void
-const titles = { openings: 'Opening library', progress: 'Your progress', store: 'Store', preview: 'Preview', promotion: 'Promote pawn',
+const titles = { openings: 'Opening library', progress: 'Your progress', store: 'Store', preview: 'Preview', promotion: 'Promote pawn', leave: 'Leave this game?',
   settings: 'Settings', help: 'How to practice', reset: 'Reset progress?', folder: 'Add Folder', deleteFolder: 'Delete folder?' }
-const icons = { openings: BookOpen, progress: ChartNoAxesColumn, store: StoreIcon, preview: Eye, promotion: Crown,
+const icons = { openings: BookOpen, progress: ChartNoAxesColumn, store: StoreIcon, preview: Eye, promotion: Crown, leave: CircleHelp,
   settings: Settings, help: CircleHelp, reset: RotateCcw, folder: Folder, deleteFolder: Folder }
 export const pedroDescription = 'Earn one pedro per move the first time you master an opening.'
 
@@ -68,7 +68,7 @@ export function CollectionPage({ page, children, heading, title = titles[page] }
 }
 
 export function Modal({ panel, close, children, title, label }: {
-  panel: Panel | 'preview' | 'folder' | 'deleteFolder'; close: () => void; children: ReactNode; title?: ReactNode; label?: string
+  panel: Panel | 'preview' | 'folder' | 'deleteFolder' | 'leave'; close: () => void; children: ReactNode; title?: ReactNode; label?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const Icon = icons[panel]
@@ -79,7 +79,7 @@ export function Modal({ panel, close, children, title, label }: {
     return () => dialog.close()
   }, [panel])
 
-  const confirmation = panel === 'reset' || panel === 'deleteFolder'
+  const confirmation = panel === 'reset' || panel === 'deleteFolder' || panel === 'leave'
   return <dialog className={'modal ' + (confirmation ? 'confirmation' : panel)} ref={ref} aria-labelledby="modal-title" onCancel={close}
     onClick={event => { if (event.target === ref.current) close() }}>
     <div className="modal-content">
