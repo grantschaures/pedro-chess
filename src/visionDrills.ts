@@ -8,7 +8,9 @@ export const modes = {
 }
 export const durations = [30, 60, 90] as const
 export type Drill = { mode: keyof typeof modes; color: Color; seconds: typeof durations[number] }
-export type Best = { score: number; date: number }
+type Result = { score: number; date: number }
+// Older records only have the raw score and date, with no accuracy data.
+export type Best = Result & { adjusted?: Result }
 export type Attempt = { target: string; guess: string; correct: boolean }
 
 const ranks = [...'12345678']
@@ -37,10 +39,15 @@ export function bestKey({ mode, color, seconds }: Drill) {
   return mode + '.' + color + '.' + seconds
 }
 
-export function recordBest(best: Best | undefined, score: number, incorrect: number, date: number) {
-  // The denominator is the number correct, not the total number of guesses.
-  if (!score || incorrect * 2 > score || (best && best.score >= score)) return best
-  return { score, date }
+export function recordBest(best: Best | undefined, correct: number, incorrect: number, date: number): Best | undefined {
+  if (!correct || incorrect * 2 > correct) return best
+
+  // Compare full precision scores. Round only when displaying the record.
+  const score = correct * correct / (correct + incorrect)
+  const raw = best && best.score >= correct ? best : { score: correct, date }
+  const adjusted = best?.adjusted && best.adjusted.score >= score ? best.adjusted : { score, date }
+  if (raw === best && adjusted === best.adjusted) return best
+  return { ...raw, adjusted }
 }
 
 export function secondsLeft(deadline: number, now: number) {

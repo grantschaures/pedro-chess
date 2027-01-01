@@ -85,15 +85,16 @@ function VisionBoard({ color, coordinates, pieces, theme, target, guesses, answe
   </div>
 }
 
-function PersonalBest({ best }: { best?: Best }) {
+function PersonalBest({ best, adjusted }: { best?: Best; adjusted: boolean }) {
+  const record = adjusted ? best?.adjusted : best
   return <div className="vision-best">
     <Trophy/>
-    <div>Personal best
-      {best && <time dateTime={new Date(best.date).toISOString()}>
-        {new Date(best.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+    <div>{adjusted ? 'Adjusted best' : 'Personal best'}
+      {record && <time dateTime={new Date(record.date).toISOString()}>
+        {new Date(record.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
       </time>}
     </div>
-    <strong>{best?.score ?? '–'}</strong>
+    <strong>{adjusted ? record?.score.toFixed(2) ?? '–' : record?.score ?? '–'}</strong>
   </div>
 }
 
@@ -116,10 +117,11 @@ function History({ guesses }: { guesses: Attempt[] }) {
   </div>
 }
 
-export default function Vision({ theme, focus, expand, bests, save, playSound }: {
+export default function Vision({ theme, focus, expand, bests, save, playSound, showAdjustedBest }: {
   theme: string; focus: boolean; expand: () => void
   bests: Record<string, Best>; save: (bests: Record<string, Best>) => void
   playSound: (url: string) => void
+  showAdjustedBest: boolean
 }) {
   const [drill, setDrill] = useState(initial)
   const { mode, color, seconds } = drill
@@ -249,7 +251,7 @@ export default function Vision({ theme, focus, expand, bests, save, playSound }:
             <div className="vision-track"><div style={{ width: remaining / seconds * 100 + '%' }}/></div>
             <History guesses={guesses}/>
           </>}
-          <PersonalBest best={best}/>
+          <PersonalBest best={best} adjusted={showAdjustedBest}/>
           <div className="vision-actions">
             {setup ? <button className="primary" onClick={start}><Play fill="currentColor"/>Start</button> :
               <button className="secondary" onClick={() => {

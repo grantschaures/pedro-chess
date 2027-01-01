@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { ArrowLeft, BookOpen, ChartNoAxesColumn, ChevronDown, CircleHelp, Crown, Folder, Lightbulb, MousePointer2,
   Eye, RotateCcw, Settings, Store as StoreIcon, Target, X } from 'lucide-react'
 import type { Color } from 'chess.js'
@@ -208,16 +208,11 @@ export function Options({ value, change, owned }: {
       </button>)}
     </div>
     {([['coordinates', 'Board coordinates'], ['showLegal', 'Show legal moves'],
-      ['evaluationBar', 'Evaluation bar'], ['animation', 'Animate moves'], ['sounds', 'Sounds'],
+      ['animation', 'Animate moves'], ['sounds', 'Sounds'],
       ['sortOpeningsAlphabetically', 'Sort openings alphabetically']] as const)
-      .map(([key, name]) => <Fragment key={key}>
-        <label className="option">
-          {name}<input type="checkbox" checked={value[key]} onChange={() => change({ ...value, [key]: !value[key] })}/>
-        </label>
-        {key === 'evaluationBar' && <EngineSlider title="Search depth" label="Stockfish search depth"
-          marks={depthMarks} value={value.evaluationDepth} step={1} enabled={value.evaluationBar}
-          onChange={evaluationDepth => change({ ...value, evaluationDepth })}/>}
-      </Fragment>)}
+      .map(([key, name]) => <label key={key} className="option">
+        {name}<input type="checkbox" checked={value[key]} onChange={() => change({ ...value, [key]: !value[key] })}/>
+      </label>)}
     <label className="option">Starting color
       <select value={value.startingColor} onChange={e => change({ ...value, startingColor: e.target.value as Preferences['startingColor'] })}>
         <option value="last">Last played</option>
@@ -237,6 +232,16 @@ export function Options({ value, change, owned }: {
     <EngineSlider title="Engine" label="Computer Elo" marks={eloMarks} value={value.engineElo}
       step={50} enabled={value.continueGame} display={'≈ ' + value.engineElo + ' Elo'}
       valueText={value.engineElo + ' Elo (estimated)'} onChange={engineElo => change({ ...value, engineElo })}/>
+    <label className="option">Evaluation bar
+      <input type="checkbox" checked={value.evaluationBar} onChange={e => change({ ...value, evaluationBar: e.target.checked })}/>
+    </label>
+    <EngineSlider title="Search depth" label="Stockfish search depth"
+      marks={depthMarks} value={value.evaluationDepth} step={1} enabled={value.evaluationBar}
+      onChange={evaluationDepth => change({ ...value, evaluationDepth })}/>
+    <label className="option">Display accuracy-adjusted personal best score (Vision)
+      <input type="checkbox" checked={value.showAdjustedVisionBest}
+        onChange={e => change({ ...value, showAdjustedVisionBest: e.target.checked })}/>
+    </label>
   </div>
 }
 
@@ -248,6 +253,7 @@ export function Help({ mode }: { mode: PracticeMode }) {
     <p>For a number, click anywhere on that horizontal rank. For a letter, click anywhere on that vertical file. For a coordinate like e4, click the exact square.</p>
     <h3><Target/> Beat your best</h3>
     <p>Each correct answer scores one point. A missed guess appears crossed out beside the correct answer. To set a personal best, finish the full timer with at least two correct answers for every miss.</p>
+    <p>Vision saves both your highest correct count and your highest accuracy-adjusted score. The adjusted score multiplies your correct count by the fraction of guesses you got right. Choose which best to display in Settings.</p>
     <footer>Dedicated to Pedro</footer>
   </div>
   return <div className="help-content">

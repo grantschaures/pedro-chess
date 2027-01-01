@@ -14,6 +14,7 @@ export const defaults = {
   evaluationDepth: 16,
   animation: true,
   sounds: true,
+  showAdjustedVisionBest: false,
   sortOpeningsAlphabetically: false,
   startingColor: 'last' as StartingColor,
   speed: 550,

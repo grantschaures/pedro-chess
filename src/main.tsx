@@ -319,7 +319,7 @@ function App() {
       <Suspense fallback={null}>
         <SkinContext.Provider value={settings.skin}>
           <Vision theme={settings.theme} focus={focus} expand={players.expand} bests={bests} save={saveBests}
-            playSound={playSound}/>
+            playSound={playSound} showAdjustedBest={settings.showAdjustedVisionBest}/>
         </SkinContext.Provider>
       </Suspense>
     </div>}

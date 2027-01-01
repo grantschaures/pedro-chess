@@ -46,18 +46,37 @@ test('all 24 records are independent and ties preserve the first timestamp', () 
   }
   assert.equal(keys.size, 24)
   const best = recordBest(undefined, 6, 0, 100)
-  assert.deepEqual(best, { score: 6, date: 100 })
+  assert.deepEqual(best, { score: 6, date: 100, adjusted: { score: 6, date: 100 } })
   assert.equal(recordBest(best, 4, 0, 200), best)
   assert.equal(recordBest(best, 6, 0, 300), best)
-  assert.deepEqual(recordBest(best, 8, 0, 400), { score: 8, date: 400 })
+  assert.deepEqual(recordBest(best, 8, 0, 400), { score: 8, date: 400, adjusted: { score: 8, date: 400 } })
 })
 
 test('a best permits at most one miss per two correct answers', () => {
   const best = { score: 2, date: 100 }
-  assert.deepEqual(recordBest(best, 4, 2, 200), { score: 4, date: 200 })
+  assert.deepEqual(recordBest(best, 4, 2, 200), { score: 4, date: 200, adjusted: { score: 16 / 6, date: 200 } })
   assert.equal(recordBest(best, 4, 3, 200), best)
   assert.equal(recordBest(undefined, 5, 3, 200), undefined)
-  assert.deepEqual(recordBest(undefined, 5, 2, 200), { score: 5, date: 200 })
+  assert.deepEqual(recordBest(undefined, 5, 2, 200), { score: 5, date: 200, adjusted: { score: 25 / 7, date: 200 } })
   assert.equal(recordBest(undefined, 0, 0, 200), undefined)
   assert.equal(recordBest(undefined, 0, 1, 200), undefined)
+})
+
+test('raw and adjusted scores can improve independently and keep separate dates', () => {
+  const first = recordBest(undefined, 30, 10, 100)
+  assert.deepEqual(first.adjusted, { score: 22.5, date: 100 })
+  const accurate = recordBest(first, 25, 0, 200)
+  assert.deepEqual(accurate, { score: 30, date: 100, adjusted: { score: 25, date: 200 } })
+  assert.equal(recordBest(accurate, 30, 6, 300), accurate)
+  const fast = recordBest(accurate, 34, 16, 400)
+  assert.deepEqual(fast, { score: 34, date: 400, adjusted: { score: 25, date: 200 } })
+  assert.equal(recordBest(fast, 50, 26, 500), fast)
+})
+
+test('a saved raw best without accuracy survives the first qualifying adjusted result', () => {
+  const legacy = { score: 32, date: 100 }
+  assert.equal(recordBest(legacy, 24, 13, 200), legacy)
+  const updated = recordBest(legacy, 20, 2, 300)
+  assert.deepEqual(updated, { ...legacy, adjusted: { score: 400 / 22, date: 300 } })
+  assert.deepEqual(recordBest(updated, 20, 0, 400), { ...legacy, adjusted: { score: 20, date: 400 } })
 })
