@@ -238,7 +238,7 @@ export function Options({ value, change, owned }: {
     <EngineSlider title="Search depth" label="Stockfish search depth"
       marks={depthMarks} value={value.evaluationDepth} step={1} enabled={value.evaluationBar}
       onChange={evaluationDepth => change({ ...value, evaluationDepth })}/>
-    <label className="option">Display accuracy-adjusted personal best score (Vision)
+    <label className="option">Accuracy-adjusted personal best (Vision)
       <input type="checkbox" checked={value.showAdjustedVisionBest}
         onChange={e => change({ ...value, showAdjustedVisionBest: e.target.checked })}/>
     </label>
