@@ -39,11 +39,14 @@ export function appendMove(round: Round, move: Move): Round {
   return { ...round, line: { ...line, moves: [...line.moves, move] }, ply: ply + 1, error: undefined }
 }
 
+export function enginePosition(moves: Move[]) {
+  return moves.length ? 'position startpos moves ' + moves.map(move => move.lan).join(' ') : 'position startpos'
+}
+
 export function engineCommands(line: Line, elo: number) {
   const commands = ['setoption name UCI_LimitStrength value ' + (elo < maxElo)]
   if (elo < maxElo) commands.push('setoption name UCI_Elo value ' + Math.max(stockfishMin, Math.min(elo, stockfishMax)))
-  commands.push('position startpos moves ' + line.moves.map(move => move.lan).join(' '),
-    'go movetime ' + (elo === maxElo ? 700 : 250))
+  commands.push(enginePosition(line.moves), 'go movetime ' + (elo === maxElo ? 700 : 250))
   return commands
 }
 

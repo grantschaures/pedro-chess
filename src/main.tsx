@@ -22,6 +22,7 @@ const PageScrollbar = lazy(() => import('./PageScrollbar'))
 const LibraryPage = lazy(() => import('./Library').then(m => ({ default: m.LibraryPage })))
 const LibraryPopup = lazy(() => import('./Library').then(m => ({ default: m.LibraryPopup })))
 const MasteryCelebration = lazy(() => import('./MasteryCelebration'))
+const EvaluationBar = lazy(() => import('./EvaluationBar'))
 const emptyProgress: Progress = {}
 const progressKey = 'trainer.progress'
 const preferencesKey = 'trainer.preferences'
@@ -291,7 +292,7 @@ function App() {
     {practicing &&
     <SkinContext.Provider value={settings.skin}>
       <main className="practice-page" ref={settlePractice}>
-        <div className="stage">
+        <div className={settings.evaluationBar ? 'stage with-evaluation' : 'stage'}>
           <OpeningTitle opening={line.opening} index={index} total={sequence.length} folder={practiceFolder}
             score={scoreFor(progress, line.opening, side)}
             browse={() => show('openings')} requestReset={() => show('reset')}/>
@@ -301,6 +302,11 @@ function App() {
             </h2>
             <Player {...players} color={bottom === 'w' ? 'b' : 'w'} top />
             <div className="board-frame">
+              {settings.evaluationBar && <Suspense fallback={null}>
+                <EvaluationBar key={run + '-' + settings.evaluationDepth} depth={settings.evaluationDepth}
+                  history={history} board={board} bottom={bottom}
+                  finished={review === null && !!game?.result}/>
+              </Suspense>}
               <Board key={run + '-' + bottom + '-' + (review ?? 'live')} board={board} bottom={bottom}
                 enabled={enabled} last={last} slides={slides} settings={settings}
                 highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}

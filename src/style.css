@@ -159,7 +159,7 @@ nav a[aria-current]::after {
 .balance svg { width: 25px; height: 25px; margin-right: 3px }
 .practice-page { display: grid; container-type: inline-size; place-items: center; min-height: calc(100dvh - var(--head)); padding-block: var(--margin) }
 .stage {
-  --board: max(486px, var(--size));
+  --board: max(var(--min-board, 486px), var(--size));
   display: grid;
   width: max-content;
   grid-template-columns: var(--board) var(--sidebar);
@@ -167,6 +167,18 @@ nav a[aria-current]::after {
   grid-template-areas: 'game title' 'game controls';
   height: calc(var(--heading-space) + var(--board) + 2 * var(--strip));
   column-gap: var(--gutter);
+}
+.stage.with-evaluation {
+  --eval-width: clamp(24px, 2vw, 29px);
+  --eval-gap: 8px;
+  --eval-space: calc(var(--eval-width) + var(--eval-gap));
+}
+@media (min-width: 821px) {
+  .stage.with-evaluation {
+    padding-left: var(--eval-space);
+    --board: min(max(var(--min-board, 486px), var(--size)),
+      100cqw - var(--sidebar) - var(--gutter) - var(--eval-space) - 20px);
+  }
 }
 .game {
   grid-area: game;
@@ -223,6 +235,41 @@ nav a[aria-current]::after {
 
 /* Board */
 .board-frame { position: relative; isolation: isolate; border-radius: 6px }
+.evaluation-bar {
+  position: absolute;
+  right: calc(100% + var(--eval-gap));
+  inset-block: 0;
+  width: var(--eval-width);
+  border-radius: 5px;
+  overflow: hidden;
+  background: #42413e;
+  box-shadow: 0 0 0 1px #16151273, 0 2px 5px #16151026;
+  font: 900 12px/1 var(--rounded);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.evaluation-white {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  background: #faf9f6;
+  transition: height .3s ease-out;
+}
+.evaluation-bar[data-bottom=b] .evaluation-white { bottom: auto; top: 0 }
+.evaluation-bar::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline: 0;
+  height: 2px;
+  border-inline: 4px solid #96948f;
+}
+.evaluation-bar span { position: absolute; inset-inline: 0; text-align: center; color: white }
+.evaluation-bar .at-top { top: 7px }
+.evaluation-bar .at-bottom { bottom: 7px }
+.evaluation-bar[data-bottom=w] .at-bottom, .evaluation-bar[data-bottom=b] .at-top { color: #252422 }
+.evaluation-bar.unavailable { font-size: 18px }
+.evaluation-bar.unavailable::after { content: none }
 .green { --light: #eeeed2; --dark: #779956 }
 .blue { --light: #dce4e8; --dark: #7191a4 }
 .walnut { --light: #eed7b6; --dark: #ae7953 }
@@ -582,6 +629,7 @@ h3 { font-size: 16px; font-weight: 850; gap: 9px }
 .option select { background: #44433e; border-radius: 6px; padding: 6px 12px; font-size: 14px }
 .engine-level { background: #343330; border-radius: 7px; padding: 12px 15px 14px }
 .engine-level[aria-disabled=true] { opacity: .65 }
+.engine-level + .option { margin-top: 14px }
 .engine-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px }
 .engine-heading b { font-size: 17px; font-weight: 900 }
 .engine-heading span { font-size: 14px; font-variant-numeric: tabular-nums }
@@ -708,7 +756,7 @@ kbd:first-child { margin-left: 0 }
   .head-inner { padding-inline: 22px }
   .brand { font-size: 22px }
   .brand img { width: 35px; height: 35px }
-  .stage { --board: max(452px, var(--size)) }
+  .stage { --min-board: 452px }
   .actions { gap: 11px }
   .side { height: 34px }
   .player b { font-size: 16px }
@@ -716,7 +764,7 @@ kbd:first-child { margin-left: 0 }
 }
 @media (min-width: 821px) and (max-width: 880px) {
   .shell { --sidebar: 322px; --gutter: 14px; --width-limit: calc(100vw - 366px) }
-  .stage { --board: max(446px, var(--size)) }
+  .stage { --min-board: 446px }
   .tabs { gap: 6px }
   .tabs button { font-size: 14px }
 }
@@ -743,18 +791,21 @@ kbd:first-child { margin-left: 0 }
   .head-tools .icon-btn { width: 34px }
   .head-tools svg { width: 20px; height: 20px }
   .stage {
-    --board: min(100cqw - 24px, 580px);
+    --stage-width: min(100cqw - 24px, 580px);
+    --board: calc(var(--stage-width) - var(--eval-space, 0px));
     height: auto;
-    grid-template-columns: var(--board);
+    grid-template-columns: var(--stage-width);
     grid-template-rows: auto auto auto;
     grid-template-areas: 'title' 'game' 'controls';
     row-gap: 10px;
   }
+  .stage.with-evaluation { --eval-width: 22px; --eval-gap: 6px }
+  .evaluation-bar { font-size: 11px }
   .opening-title { height: 100px; border-radius: 10px; background-size: auto 100%; background-color: #28362d }
   .opening-title:has(.long) { background-size: cover, auto 100% }
   /* The opening selector already sits above the board in the single-column layout. */
   .board-heading { display: none }
-  .game { grid-template-rows: var(--strip) var(--board) var(--strip) }
+  .game { justify-self: end; grid-template-rows: var(--strip) var(--board) var(--strip) }
   .opening-title h1 { font-size: 32px; margin: 4px 0 1px }
   .eyebrow { font-size: 10px; gap: 6px; letter-spacing: 1.2px }
   .eyebrow svg { width: 14px; height: 14px }
@@ -800,7 +851,7 @@ kbd:first-child { margin-left: 0 }
   .opening-options .icon-btn { height: 30px }
   .opening-title h1 { font-size: clamp(22px, 7.6cqi, 32px) }
   .opening-title h1 svg { width: 17px; height: 17px }
-  .stage { --board: calc(100cqw - 20px); row-gap: 8px }
+  .stage { --stage-width: calc(100cqw - 20px); row-gap: 8px }
   .player { gap: 6px }
   .player b { font-size: 15px }
   .status { font-size: 14px; gap: 5px }

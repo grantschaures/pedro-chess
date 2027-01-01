@@ -20,6 +20,10 @@ Press **H** once for the piece and again for the arrow. Press **F** to flip the 
 
 **Settings → Sounds** turns game audio on or off and remembers your choice in this browser. Sounds start enabled. Both sides use a soft tap for a move and a sharper clack for a capture. A bell marks the final move of an opening. Hints, mistakes and move review stay silent.
 
+**Settings → Evaluation bar** shows Stockfish’s assessment to the left of the board. It starts off. A larger white or black section favors that side. The number at the favored end is the advantage in pawns, and M3 means mate in three. The bar follows move review and board flips. It evaluates the displayed position independently of the computer opponent's Elo and has no effect on mastery or pedro.
+
+The **Search depth** slider under **Evaluation bar** sets a target of 4 to 20 half-moves, starting at 16. Higher depths take longer. The bar can show intermediate scores as Stockfish searches. If the engine reaches its 15-second safety limit, the latest available score stays visible.
+
 ## Continue game against computer
 
 In **Settings**, turn on **Continue game against computer** to keep playing after the drill. The setting starts off. Each opening ends with Black’s move, so if you play White you choose the next move. If you play Black, the computer plays White’s next move automatically. Any first-mastery celebration finishes before play resumes. The opening result and pedro reward are already settled.

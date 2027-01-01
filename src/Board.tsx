@@ -10,6 +10,8 @@ export const defaults = {
   skin: 'classic',
   coordinates: true,
   showLegal: true,
+  evaluationBar: false,
+  evaluationDepth: 16,
   animation: true,
   sounds: true,
   sortOpeningsAlphabetically: false,

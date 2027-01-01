@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import { ArrowLeft, BookOpen, ChartNoAxesColumn, CircleHelp, Crown, Folder, Lightbulb, MousePointer2,
   Eye, RotateCcw, Settings, Store as StoreIcon, Target, X } from 'lucide-react'
 import type { Color } from 'chess.js'
@@ -9,7 +9,8 @@ import { Achievement } from './Achievement'
 import { Pedro } from './Pedro'
 import { Piece } from './Piece'
 import { type Preferences } from './Board'
-import { eloMarks, minElo, maxElo } from './continuation'
+import { eloMarks } from './continuation'
+import { depthMarks } from './evaluation'
 
 type Collection = 'openings' | 'progress'
 export type Page = 'practice' | 'store' | Collection
@@ -153,7 +154,23 @@ export function Stats({ progress, choose, coins }: { progress: Progress; choose:
   </>
 }
 
-const eloPosition = (elo: number) => (elo - minElo) / (maxElo - minElo) * 100 + '%'
+function EngineSlider({ title, label, value, marks, step, enabled, onChange, display, valueText }: {
+  title: string; label: string; value: number; marks: number[]; step: number; enabled: boolean
+  onChange: (value: number) => void; display?: string; valueText?: string
+}) {
+  const min = marks[0]
+  const max = marks[marks.length - 1]
+  const position = (n: number) => (n - min) / (max - min) * 100 + '%'
+  return <div className="engine-level" aria-disabled={!enabled}>
+    <div className="engine-heading"><b>{title}</b><span>{display ?? value}</span></div>
+    <div className="elo-track">
+      <div className="elo-fill" style={{ width: position(value) }}/>
+      {marks.map(n => <span key={n} aria-hidden="true" style={{ left: position(n) }}>{n}</span>)}
+      <input type="range" min={min} max={max} step={step} value={value} disabled={!enabled}
+        aria-label={label} aria-valuetext={valueText} onChange={e => onChange(e.target.valueAsNumber)}/>
+    </div>
+  </div>
+}
 
 export function Options({ value, change, owned }: {
   value: Preferences; change: (v: Preferences) => void; owned: Product[]
@@ -180,11 +197,16 @@ export function Options({ value, change, owned }: {
       </button>)}
     </div>
     {([['coordinates', 'Board coordinates'], ['showLegal', 'Show legal moves'],
-      ['animation', 'Animate moves'], ['sounds', 'Sounds'],
+      ['evaluationBar', 'Evaluation bar'], ['animation', 'Animate moves'], ['sounds', 'Sounds'],
       ['sortOpeningsAlphabetically', 'Sort openings alphabetically']] as const)
-      .map(([key, name]) => <label className="option" key={key}>
-        {name}<input type="checkbox" checked={value[key]} onChange={() => change({ ...value, [key]: !value[key] })}/>
-      </label>)}
+      .map(([key, name]) => <Fragment key={key}>
+        <label className="option">
+          {name}<input type="checkbox" checked={value[key]} onChange={() => change({ ...value, [key]: !value[key] })}/>
+        </label>
+        {key === 'evaluationBar' && <EngineSlider title="Search depth" label="Stockfish search depth"
+          marks={depthMarks} value={value.evaluationDepth} step={1} enabled={value.evaluationBar}
+          onChange={evaluationDepth => change({ ...value, evaluationDepth })}/>}
+      </Fragment>)}
     <label className="option">Starting color
       <select value={value.startingColor} onChange={e => change({ ...value, startingColor: e.target.value as Preferences['startingColor'] })}>
         <option value="last">Last played</option>
@@ -201,16 +223,9 @@ export function Options({ value, change, owned }: {
     <label className="option">Continue game against computer
       <input type="checkbox" checked={value.continueGame} onChange={e => change({ ...value, continueGame: e.target.checked })}/>
     </label>
-    <div className="engine-level" aria-disabled={!value.continueGame}>
-      <div className="engine-heading"><b>Engine</b><span>≈ {value.engineElo} Elo</span></div>
-      <div className="elo-track">
-        <div className="elo-fill" style={{ width: eloPosition(value.engineElo) }}/>
-        {eloMarks.map(elo => <span key={elo} aria-hidden="true" style={{ left: eloPosition(elo) }}>{elo}</span>)}
-        <input type="range" min={minElo} max={maxElo} step={50} value={value.engineElo} disabled={!value.continueGame}
-          aria-label="Computer Elo" aria-valuetext={value.engineElo + ' Elo (estimated)'}
-          onChange={e => change({ ...value, engineElo: Number(e.target.value) })}/>
-      </div>
-    </div>
+    <EngineSlider title="Engine" label="Computer Elo" marks={eloMarks} value={value.engineElo}
+      step={50} enabled={value.continueGame} display={'≈ ' + value.engineElo + ' Elo'}
+      valueText={value.engineElo + ' Elo (estimated)'} onChange={engineElo => change({ ...value, engineElo })}/>
   </div>
 }
 
