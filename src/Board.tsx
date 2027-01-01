@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { SQUARES, type Chess, type Color, type Move, type Square } from 'chess.js'
 import { X, Check } from 'lucide-react'
 import { Piece } from './Piece'
+import { annotate, arrowGeometry, emptyAnnotations } from './annotations'
 import type { Round, Slide, StartingColor } from './trainer'
 
 export const defaults = {
@@ -14,6 +15,8 @@ export const defaults = {
   sortOpeningsAlphabetically: false,
   startingColor: 'last' as StartingColor,
   speed: 550,
+  continueGame: false,
+  engineElo: 1600,
 }
 export type Preferences = typeof defaults
 export const colorName = (c: Color) => c === 'w' ? 'White' : 'Black'
@@ -33,30 +36,26 @@ type Props = {
   dismiss: () => void
 }
 
-type Pointer = { square: Square; x: number; y: number; selected: boolean; id: number }
+type Pointer = { square: Square; id: number } & (
+  | { button: 0; x: number; y: number; selected: boolean }
+  | { button: 2 }
+)
 type Drag = { square: Square; x: number; y: number; hover: Square | null }
 const reverseSquares = [...SQUARES].reverse()
 
-function MoveArrow({ move, squares }: { move: Move; squares: Square[] }) {
-  const a = squares.indexOf(move.from)
-  const b = squares.indexOf(move.to)
-  const dx = b % 8 - a % 8
-  const dy = (b >> 3) - (a >> 3)
-  const angle = Math.atan2(dy, dx) * 180 / Math.PI
-  const length = Math.hypot(dx, dy) * 100
-  // Start at 80% of the square along the move, including the rounded tail.
-  const squareSpan = length / Math.max(Math.abs(dx), Math.abs(dy))
-  const tailCenter = 0.3 * squareSpan + 9
-  return <svg viewBox="0 0 800 800" className="arrow" aria-hidden="true">
-    <g transform={`translate(${(a % 8)*100 + 50} ${(a >> 3)*100 + 50}) rotate(${angle})`}>
-      <path d={`M${tailCenter} -9 H${length - 38} V-27 L${length} 0 L${length - 38} 27 V9 H${tailCenter} a9 9 0 0 1 0 -18Z`} />
-    </g>
+function MoveArrow({ move, squares, annotation }: { move: Slide; squares: Square[]; annotation?: boolean }) {
+  const { shaft, tip, angle } = arrowGeometry(move, squares)
+  return <svg viewBox="0 0 800 800" className={annotation ? 'arrow annotation' : 'arrow'} aria-hidden="true">
+    <polyline points={shaft.map(p => p.x + ',' + p.y).join(' ')} fill="none" stroke="currentColor"
+      strokeWidth="18" strokeLinecap="round" strokeLinejoin="round"/>
+    <path transform={`translate(${tip.x} ${tip.y}) rotate(${angle})`} fill="currentColor" d="M0 0 L-38 -27 V27 Z"/>
   </svg>
 }
 
 export function Board({ board, bottom, enabled, last, slides, highlighted, arrow, error, correct, settings, play, dismiss }: Props) {
   const grid = useRef<HTMLDivElement>(null)
   const pointer = useRef<Pointer | null>(null)
+  const [marks, setMarks] = useState(emptyAnnotations)
   const [selection, select] = useState<Square | null>(null)
   useEffect(() => {
     if (highlighted) select(null)
@@ -84,14 +83,24 @@ export function Board({ board, bottom, enabled, last, slides, highlighted, arrow
   }
 
   function down(e: PointerEvent<HTMLButtonElement>, square: Square) {
-    if (!e.isPrimary || e.button !== 0 || !enabled) return
+    if (!e.isPrimary) return
+    if (e.button === 2) {
+      e.preventDefault()
+      e.currentTarget.setPointerCapture(e.pointerId)
+      pointer.current = { button: 2, square, id: e.pointerId }
+      select(null)
+      return
+    }
+    if (e.button !== 0) return
+    setMarks(emptyAnnotations)
+    if (!enabled) return
     if (!own(square)) {
       choose(square)
       return
     }
     if (error) dismiss()
     e.currentTarget.setPointerCapture(e.pointerId)
-    pointer.current = { square, x: e.clientX, y: e.clientY, selected: selected === square, id: e.pointerId }
+    pointer.current = { button: 0, square, x: e.clientX, y: e.clientY, selected: selected === square, id: e.pointerId }
     select(square)
   }
 
@@ -106,7 +115,7 @@ export function Board({ board, bottom, enabled, last, slides, highlighted, arrow
 
   function move(e: PointerEvent) {
     const p = pointer.current
-    if (!p || p.id !== e.pointerId) return
+    if (!p || p.id !== e.pointerId || p.button === 2) return
     if (drag || Math.hypot(p.x - e.clientX, p.y - e.clientY) > 5) {
       const { x, y, square } = position(e)
       setDrag({ square: p.square, x, y, hover: square })
@@ -122,8 +131,12 @@ export function Board({ board, bottom, enabled, last, slides, highlighted, arrow
     const p = pointer.current
     if (!p || p.id !== e.pointerId) return
     cancel()
-    if (!enabled) return
     const { square } = position(e)
+    if (p.button === 2) {
+      setMarks(previous => annotate(previous, p.square, square))
+      return
+    }
+    if (!enabled) return
     if (square && square !== p.square && !own(square)) attempt(p.square, square, true)
     else if (!drag && p.selected) select(null)
     else if (!square) select(null)
@@ -132,7 +145,7 @@ export function Board({ board, bottom, enabled, last, slides, highlighted, arrow
   const droppedPiece = drag && board.get(drag.square)
   return <div className={'board ' + settings.theme} ref={grid} aria-label="Chessboard"
     onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
-    onContextMenu={e => { e.preventDefault(); select(null) }}>
+    onContextMenu={e => e.preventDefault()}>
     {squares.map((sq, i) => {
       const piece = board.get(sq)
       const col = i % 8
@@ -151,7 +164,8 @@ export function Board({ board, bottom, enabled, last, slides, highlighted, arrow
         enabled && (own(sq) || selected) ? 'playable' : '',
         checked && piece?.type === 'k' && own(sq) ? 'checked' : '',
         highlighted === sq ? 'hinted' : '',
-        error?.to === sq ? 'mistake' : ''].filter(Boolean).join(' ')
+        marks.highlights.includes(sq) ? 'annotated' : '',
+        error === sq ? 'mistake' : ''].filter(Boolean).join(' ')
       return <button key={sq} className={classes} aria-label={label} aria-pressed={sq === selected}
         tabIndex={enabled && (selected ? target || selected === sq : own(sq)) ? 0 : -1}
         onKeyDown={e => { if (e.key === 'Escape') select(null) }}
@@ -163,11 +177,12 @@ export function Board({ board, bottom, enabled, last, slides, highlighted, arrow
           <Piece code={piece.color + piece.type}/>
         </span>}
         {settings.showLegal && target && <span className={piece ? 'capture' : 'legal'} />}
-        {error?.to === sq && error.legal && <span className="mark bad"><X /></span>}
+        {error === sq && <span className="mark bad"><X /></span>}
         {correct === sq && !error && <span className="mark good"><Check /></span>}
       </button>
     })}
     {arrow && <MoveArrow move={arrow} squares={squares} />}
+    {marks.arrows.map(move => <MoveArrow key={move.from + move.to} move={move} squares={squares} annotation/>)}
     {drag && droppedPiece && <div className="dragged" style={{ left: drag.x, top: drag.y }}>
       <Piece code={droppedPiece.color + droppedPiece.type} />
     </div>}

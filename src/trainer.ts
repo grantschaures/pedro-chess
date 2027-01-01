@@ -22,15 +22,30 @@ export type Round = {
   mistakes: number
   hints: number
   hint: 'piece' | 'move' | null
-  error?: { to: Square; legal: boolean }
+  error?: Square
 }
 
 export function start(line: Line, side: Color): Round {
+  // Replaying the same opening discards any moves played beyond the drill.
+  if (line.moves.length > line.opening.moves.length) line = prepareLine(line.opening)
   return { line, side, ply: 0, hints: 0, mistakes: 0, hint: null }
 }
 
 export function currentBoard(round: Round, ply = round.ply) {
   return new Chess(round.line.moves[ply - 1]?.after ?? DEFAULT_POSITION)
+}
+
+const pieceValues = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
+
+// Score the displayed position so review and pawn promotions count correctly.
+export function materialBalance(board: Chess) {
+  let balance = 0
+  for (const row of board.board()) {
+    for (const piece of row) {
+      if (piece) balance += pieceValues[piece.type] * (piece.color === 'w' ? 1 : -1)
+    }
+  }
+  return balance
 }
 
 export type Slide = { from: Square; to: Square }
@@ -56,11 +71,12 @@ export function turn(round: Round) {
 export function soundForPly(line: Line, ply: number) {
   const move = line.moves[ply - 1]
   if (!move) return null
-  if (ply === line.moves.length) return 'complete'
+  if (ply === line.opening.moves.length) return 'complete'
   return move.captured ? 'capture' : 'move'
 }
 
-export function movesPlayed({ side, ply }: Round) {
+export function movesPlayed({ side, ply, line }: Round) {
+  ply = Math.min(ply, line.opening.moves.length)
   return side === 'w' ? Math.ceil(ply / 2) : Math.floor(ply / 2)
 }
 
@@ -88,7 +104,8 @@ export function advance(round: Round, action: Action): Round {
     if (action.from !== next.from || action.to !== next.to) {
       const legal = currentBoard(round).moves({ square: action.from, verbose: true })
         .some(m => m.to === action.to)
-      return { ...round, mistakes: round.mistakes + 1, error: { to: action.to, legal } }
+      if (!legal) return round
+      return { ...round, mistakes: round.mistakes + 1, error: action.to }
     }
   }
 

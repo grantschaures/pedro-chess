@@ -1,11 +1,13 @@
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { Color } from 'chess.js'
+import type { Color, Move, Square } from 'chess.js'
 import { openings, type Opening } from './openings'
 import { deleteFolder, orderedOpenings, randomOpening, saveFolder, type FolderStore, type OpeningFolder } from './folders'
-import { advance, balance, currentBoard, moveSlides, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress } from './trainer'
+import { advance, balance, currentBoard, materialBalance, moveSlides, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress } from './trainer'
 import { Board, defaults } from './Board'
-import { SkinContext } from './Piece'
+import { Piece, SkinContext } from './Piece'
+import { appendMove, gameState } from './continuation'
+import { requestReply } from './engine'
 import { availablePedro, buy, catalog, owns, type Product, type Purchases } from './catalog'
 import { Player } from './Players'
 import { OpeningTitle, Practice } from './Practice'
@@ -32,6 +34,14 @@ const emptyFolders: FolderStore = { folders: [] }
 function currentPage(hash: string): Page {
   const route = hash.slice(1).split('/')[0]
   return route === 'openings' || route === 'progress' || route === 'store' ? route : 'practice'
+}
+
+// This stable ref runs only when Practice mounts. Show restored moves and rewards
+// in their final positions before paint, leaving subsequent animations alone.
+function settlePractice(page: HTMLElement | null) {
+  page?.querySelectorAll('.moving, .mark, .reward').forEach(element => {
+    element.getAnimations().forEach(animation => animation.finish())
+  })
 }
 
 function readStored<T extends object>(key: string, fallback: T): T {
@@ -77,12 +87,14 @@ function App() {
   for (const kind of ['skin', 'theme'] as const) {
     if (!owned.some(item => item.kind === kind && item.id === settings[kind])) settings[kind] = defaults[kind]
   }
-  const [earned, setEarned] = useState(0)
+  const [earned, setEarned] = useState<number | null>(null)
   const [celebrating, setCelebrating] = useState(false)
   const dismissCelebration = useCallback(() => setCelebrating(false), [])
   const [hash, setHash] = useState(() => window.location.hash)
   const page = currentPage(hash)
   const [panel, show] = useState<Panel | null>(null)
+  const [promotions, setPromotions] = useState<Move[]>([])
+  const [engineFailed, setEngineFailed] = useState(false)
   const [round, setRound] = useState(() => {
     const last = readStored(lastColorKey, { side: 'w' }).side === 'b' ? 'b' : 'w'
     return start(prepareLine(openings[0]), startingSide(settings.startingColor, last))
@@ -105,12 +117,19 @@ function App() {
   const viewed = review ?? ply
   const slides = moveSlides(line, cursor?.from ?? viewed - 1, viewed)
   const board = useMemo(() => currentBoard(round, viewed), [round, viewed])
+  const whiteLead = useMemo(() => materialBalance(board), [board])
   const history = line.moves.slice(0, viewed)
   const last = history.at(-1)
   const other = side === 'w' ? 'b' : 'w'
   const bottom = flipped ? other : side
   const practicing = page === 'practice'
-  const enabled = practicing && phase === 'player' && review === null && !panel
+  const extended = ply > line.opening.moves.length
+  // Wait for scoring and any first-mastery overlay before starting the engine.
+  const game = useMemo(() => earned !== null && !celebrating && (settings.continueGame || extended)
+    ? gameState(line) : null, [earned, celebrating, settings.continueGame, extended, line])
+  const playing = !!game && settings.continueGame && !game.result
+  const live = practicing && !panel && review === null && !celebrating
+  const enabled = live && (phase === 'player' || (playing && game.color === side))
   const suggestion = hint && review === null ? line.moves[ply] : undefined
 
   useSounds(round, settings.sounds)
@@ -147,7 +166,8 @@ function App() {
     const newLine = opening === line.opening ? line : prepareLine(opening)
     setPracticeFolderId(folder?.id)
     setRound(start(newLine, color))
-    setEarned(0)
+    setEngineFailed(false)
+    setEarned(null)
     reset(n => n + 1)
     go(null)
     flip(false)
@@ -185,7 +205,19 @@ function App() {
   }
 
   function reveal() {
-    if (enabled) setRound(r => advance(r, { type: 'hint' }))
+    if (enabled && phase === 'player') setRound(r => advance(r, { type: 'hint' }))
+  }
+
+  function play(from: Square, to: Square) {
+    if (!enabled) return
+    if (!game) return setRound(r => advance(r, { type: 'play', from, to }))
+    const choices = game.legal.filter(m => m.from === from && m.to === to)
+    if (!choices.length) return
+    if (choices.length === 1) setRound(r => appendMove(r, choices[0]))
+    else {
+      setPromotions(choices)
+      show('promotion')
+    }
   }
 
   useEffect(() => {
@@ -205,6 +237,13 @@ function App() {
       save(updated)
     }
   }, [phase, run, round, progress, save])
+
+  useEffect(() => {
+    if (!live || !playing || game.color === side || engineFailed) return
+    return requestReply(line, game.legal, settings.engineElo, settings.speed,
+      move => setRound(r => r.line === line ? appendMove(r, move) : r),
+      () => setEngineFailed(true))
+  }, [live, playing, game, side, engineFailed, line, settings.engineElo, settings.speed])
 
   useEffect(() => {
     if (!practicing || panel) return
@@ -227,7 +266,12 @@ function App() {
     return () => window.removeEventListener('keydown', key)
   })
 
-  const players = { round, review: review !== null, history, flip: () => flip(!flipped),
+  const players = { round, review: review !== null, history, whiteLead, flip: () => flip(!flipped),
+    game: game ? {
+      elo: settings.engineElo, playerTurn: game.color === side,
+      result: game.result ?? (settings.continueGame ? null : 'Game paused'),
+      retry: engineFailed ? () => setEngineFailed(false) : undefined,
+    } : null,
     expanded: focus, expand: () => expand(!focus) }
   const stats = <Stats choose={choose} progress={progress} coins={coins}/>
   const library = { current: line.opening, progress, alphabetical }
@@ -246,7 +290,7 @@ function App() {
     </CollectionPage>}
     {practicing &&
     <SkinContext.Provider value={settings.skin}>
-      <main className="practice-page">
+      <main className="practice-page" ref={settlePractice}>
         <div className="stage">
           <OpeningTitle opening={line.opening} index={index} total={sequence.length} folder={practiceFolder}
             score={scoreFor(progress, line.opening, side)}
@@ -261,16 +305,15 @@ function App() {
                 enabled={enabled} last={last} slides={slides} settings={settings}
                 highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}
                 error={review === null ? error : undefined}
-                correct={review === null && last?.color === side ? last.to : undefined}
-                play={(from, to) => setRound(r => advance(r, { type: 'play', from, to }))}
-                dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
-              {celebrating && <Suspense fallback={null}>
+                correct={review === null && !extended && last?.color === side ? last.to : undefined}
+                play={play} dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
+              {celebrating && earned !== null && <Suspense fallback={null}>
                 <MasteryCelebration name={name} earned={earned} dismiss={dismissCelebration}/>
               </Suspense>}
             </div>
             <Player {...players} color={bottom} top={false}/>
           </section>
-          <Practice key={run} round={round} review={review} go={go} step={step} hint={reveal} earned={earned}
+          <Practice key={run} round={round} review={review} go={go} step={step} hint={reveal} earned={earned ?? 0} playing={playing}
             start={(color = side) => choose(line.opening, color, practiceFolder)}
             shuffle={() => choose(randomOpening(sequence, line.opening), undefined, practiceFolder)}
             next={() => choose(sequence[(index + 1) % sequence.length], undefined, practiceFolder)}
@@ -285,6 +328,14 @@ function App() {
         {panel === 'reset' && <ResetProgress name={name} cancel={() => show(null)} confirm={resetProgress}/>}
         {panel === 'help' && <Help/>}
         {panel === 'settings' && <Options value={settings} change={change} owned={owned}/>}
+        {panel === 'promotion' && <div className="promotions">
+          {Object.entries({ q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }).map(([piece, name]) =>
+            <button key={piece} aria-label={name} title={name} onClick={() => {
+              const move = promotions.find(m => m.promotion === piece)
+              if (playing && move) setRound(r => appendMove(r, move))
+              show(null)
+            }}><Piece code={side + piece} skin={settings.skin}/></button>)}
+        </div>}
       </Modal>
     </Suspense>}
   </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { ArrowLeft, BookOpen, ChartNoAxesColumn, CircleHelp, Folder, Lightbulb, MousePointer2,
+import { ArrowLeft, BookOpen, ChartNoAxesColumn, CircleHelp, Crown, Folder, Lightbulb, MousePointer2,
   Eye, RotateCcw, Settings, Store as StoreIcon, Target, X } from 'lucide-react'
 import type { Color } from 'chess.js'
 import { openings, type Opening } from './openings'
@@ -9,14 +9,15 @@ import { Achievement } from './Achievement'
 import { Pedro } from './Pedro'
 import { Piece } from './Piece'
 import { type Preferences } from './Board'
+import { eloMarks, minElo, maxElo } from './continuation'
 
 type Collection = 'openings' | 'progress'
 export type Page = 'practice' | 'store' | Collection
-export type Panel = Collection | 'help' | 'settings' | 'reset'
+export type Panel = Collection | 'help' | 'settings' | 'reset' | 'promotion'
 export type Show = (panel: Panel) => void
-const titles = { openings: 'Opening library', progress: 'Your progress', store: 'Store', preview: 'Preview',
+const titles = { openings: 'Opening library', progress: 'Your progress', store: 'Store', preview: 'Preview', promotion: 'Promote pawn',
   settings: 'Settings', help: 'How to practice', reset: 'Reset progress?', folder: 'Add Folder', deleteFolder: 'Delete folder?' }
-const icons = { openings: BookOpen, progress: ChartNoAxesColumn, store: StoreIcon, preview: Eye,
+const icons = { openings: BookOpen, progress: ChartNoAxesColumn, store: StoreIcon, preview: Eye, promotion: Crown,
   settings: Settings, help: CircleHelp, reset: RotateCcw, folder: Folder, deleteFolder: Folder }
 export const pedroDescription = 'Earn one pedro per move the first time you master an opening.'
 
@@ -152,6 +153,8 @@ export function Stats({ progress, choose, coins }: { progress: Progress; choose:
   </>
 }
 
+const eloPosition = (elo: number) => (elo - minElo) / (maxElo - minElo) * 100 + '%'
+
 export function Options({ value, change, owned }: {
   value: Preferences; change: (v: Preferences) => void; owned: Product[]
 }) {
@@ -195,6 +198,19 @@ export function Options({ value, change, owned }: {
         <option value="250">Quick</option><option value="550">Normal</option><option value="1100">Slow</option>
       </select>
     </label>
+    <label className="option">Continue game against computer
+      <input type="checkbox" checked={value.continueGame} onChange={e => change({ ...value, continueGame: e.target.checked })}/>
+    </label>
+    <div className="engine-level" aria-disabled={!value.continueGame}>
+      <div className="engine-heading"><b>Engine</b><span>≈ {value.engineElo} Elo</span></div>
+      <div className="elo-track">
+        <div className="elo-fill" style={{ width: eloPosition(value.engineElo) }}/>
+        {eloMarks.map(elo => <span key={elo} aria-hidden="true" style={{ left: eloPosition(elo) }}>{elo}</span>)}
+        <input type="range" min={minElo} max={maxElo} step={50} value={value.engineElo} disabled={!value.continueGame}
+          aria-label="Computer Elo" aria-valuetext={value.engineElo + ' Elo (estimated)'}
+          onChange={e => change({ ...value, engineElo: Number(e.target.value) })}/>
+      </div>
+    </div>
   </div>
 }
 
@@ -203,12 +219,12 @@ export function Help() {
     <h3><BookOpen/> Pick an opening</h3>
     <p>Click the opening name to browse all {openings.length} drills. Each one follows a specific variation. Choose White to move first or Black to let the computer start.</p>
     <h3><MousePointer2/> Play the line</h3>
-    <p>Drag a piece or click its starting and ending squares. To castle, move the king two squares. A red square means the move is illegal. A red X means the move is legal but outside this line.</p>
+    <p>Drag a piece or click its starting and ending squares. To castle, move the king two squares. A red X marks a legal move outside the opening line.</p>
     <h3><Lightbulb/> Learn the moves</h3>
     <p>Hint highlights the piece to move. Show Move adds an arrow to its destination. You can also press H once for the piece and again for the arrow.</p>
     <p>Opening info explains the position. Click a recorded move or use the left and right arrows to review played moves. Return to the latest position to continue.</p>
     <h3><Achievement mastered={false}/></h3>
-    <p>Finish the line after a mistake or a hint to earn a checkmark. Both illegal moves and moves outside the line count as mistakes.</p>
+    <p>Finish the line after playing a different legal move or using a hint to earn a checkmark.</p>
     <h3><Achievement mastered/></h3>
     <p>Play the entire line without mistakes or hints to earn a star. {pedroDescription} White and Black earn separately.</p>
     <div className="shortcuts"><kbd>H</kbd> Hint <kbd>F</kbd> Flip <kbd>← →</kbd> Review moves <kbd>Enter</kbd> Select</div>

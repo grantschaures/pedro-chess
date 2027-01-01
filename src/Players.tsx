@@ -24,39 +24,47 @@ function Avatar({ human }: { human: boolean }) {
   </svg>
 }
 
-function Status({ round, review }: { round: Round; review: boolean }) {
+type Game = { elo: number; playerTurn: boolean; result: string | null; retry?: () => void } | null
+
+function Status({ round, review, game }: { round: Round; review: boolean; game: Game }) {
   const phase = turn(round)
   if (review) return <span className="status neutral"><History/>Reviewing</span>
-  if (phase === 'finished') return <span className="status"><Achievement mastered={masteredThisRun(round)}/></span>
-  if (round.error) return <span className="status failure">
-    {round.error.legal ? <><X/>Different line</> : 'Illegal move'} · Try again
-  </span>
+  if (game?.result) return <span className="status neutral">{game.result}</span>
+  if (game?.retry) return <button className="status failure retry" onClick={game.retry}>Engine unavailable · Retry</button>
+  if (!game && phase === 'finished') return <span className="status"><Achievement mastered={masteredThisRun(round)}/></span>
+  if (round.error) return <span className="status failure"><X/>Different line · Try again</span>
   if (round.hint === 'move') {
     const move = round.line.moves[round.ply]
     return <span className="status yellow"><Lightbulb/>{move.from} → {move.to}</span>
   }
   if (phase === 'computer' && round.ply) return <span className="status"><Check/>Correct!</span>
-  return phase === 'player' ? <span className="status"><i/>Your turn</span> :
+  return (game ? game.playerTurn : phase === 'player') ? <span className="status"><i/>Your turn</span> :
     <span className="status neutral"><i/>Computer’s turn</span>
 }
 
-export function Player({ round, color, history, review, top, flip, expand, expanded }: {
-  round: Round; color: Color; history: Move[]; review: boolean; top: boolean
+export function Player({ round, color, history, whiteLead, review, game, top, flip, expand, expanded }: {
+  round: Round; color: Color; history: Move[]; whiteLead: number; review: boolean; top: boolean
+  game: Game
   flip: () => void; expand: () => void; expanded: boolean
 }) {
   const human = color === round.side
   const captures = history.filter(m => m.color === color && m.captured)
+  const lead = color === 'w' ? whiteLead : -whiteLead
   const label = expanded ? 'Exit focus mode' : 'Focus mode'
   return <div className={'player ' + (top ? 'top' : 'bottom')}>
     <Avatar human={human} />
     <b>{human ? 'You' : 'Computer'}</b>
+    {!human && game && <small>{game.elo} Elo</small>}
     <span className={'color-dot ' + color} role="img" aria-label={colorName(color)} title={colorName(color)}/>
     <span className="captures">
-      {captures.map((move,i) => <Piece key={i} code={(color === 'w' ? 'b' : 'w') + move.captured}/>)}
+      <span className="captured-pieces">
+        {captures.map((move,i) => <span key={i}><Piece code={(color === 'w' ? 'b' : 'w') + move.captured}/></span>)}
+      </span>
+      {lead > 0 && <span className="material-lead" title={colorName(color) + ' material advantage'}>+{lead}</span>}
     </span>
     {top ? <div className="board-tools">
       <button className="icon-btn" aria-label="Flip board" title="Flip board (F)" onClick={flip}><ArrowDownUp/></button>
       <button className="icon-btn" aria-label={label} title={label} onClick={expand}>{expanded ? <Shrink/> : <Expand/>}</button>
-    </div> : <div role="status"><Status round={round} review={review}/></div>}
+    </div> : <div role="status"><Status round={round} review={review} game={game}/></div>}
   </div>
 }

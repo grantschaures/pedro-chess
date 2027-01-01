@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { openings } from '../src/openings.ts'
-import { advance, balance, currentBoard, isMastered, masteredThisRun, moveSlides, movesPlayed, prepareLine, record, scoreKey, soundForPly, start, startingSide, turn } from '../src/trainer.ts'
+import { Chess } from 'chess.js'
+import { advance, balance, currentBoard, isMastered, masteredThisRun, materialBalance, moveSlides, movesPlayed, prepareLine, record, scoreKey, soundForPly, start, startingSide, turn } from '../src/trainer.ts'
 
 test('new openings use the selected starting color or draw a fresh random side', () => {
   for (const last of ['w', 'b']) {
@@ -77,6 +78,24 @@ test('undoing a capture moves only the capturing piece and restores the victim i
   assert.deepEqual(currentBoard(round, 5).get('d4'), { color: 'w', type: 'p' })
 })
 
+test('material follows the reviewed capture and recapture for either player', () => {
+  const line = prepareLine(openings.find(o => o.id === 'sicilian'))
+  for (const side of ['w', 'b']) {
+    const round = start(line, side)
+    assert.deepEqual([0, 5, 6, 7, 6].map(ply => materialBalance(currentBoard(round, ply))), [0, 0, -1, 0, -1])
+  }
+})
+
+test('material uses standard piece values and updates after promotion', () => {
+  const board = new Chess('7k/P7/8/8/8/8/8/K7 w - - 0 1')
+  assert.equal(materialBalance(board), 1)
+  for (const [promotion, value] of [['q', 9], ['r', 5], ['b', 3], ['n', 3]]) {
+    board.move({ from: 'a7', to: 'a8', promotion })
+    assert.equal(materialBalance(board), value)
+    board.undo()
+  }
+})
+
 test('castling reverses the king and rook together', () => {
   const line = prepareLine({ ...openings[0], moves: 'd4 d5 Nc3 Nf6 Bf4 e6 Qd2 Be7 O-O-O O-O'.split(' ') })
   assert.deepEqual(moveSlides(line, 10, 9), [{ from: 'g8', to: 'e8' }, { from: 'f8', to: 'h8' }])
@@ -97,17 +116,13 @@ test('a capture that finishes the line plays only the completion sound', () => {
   assert.equal(soundForPly(line, line.moves.length), 'complete')
 })
 
-test('wrong and illegal moves preserve position, hints count once and restart clears them', () => {
+test('legal moves outside the line count as mistakes and hints count once per move', () => {
   const line = prepareLine(openings[0])
   const initial = start(line, 'w')
   let round = advance(initial, { type: 'play', from: 'd2', to: 'd4' })
   assert.equal(round.ply, 0)
-  assert.equal(round.error.legal, true)
-  assert.equal(round.error.to, 'd4')
-  round = advance(round, { type: 'play', from: 'e2', to: 'e5' })
-  assert.equal(round.error.legal, false)
-  assert.equal(round.error.to, 'e5')
-  assert.equal(round.mistakes, 2)
+  assert.equal(round.error, 'd4')
+  assert.equal(round.mistakes, 1)
   assert.equal(currentBoard(round).fen(), currentBoard(initial).fen())
   assert.deepEqual(record({}, round), {})
   round = advance(round, { type: 'hint' })
@@ -154,9 +169,23 @@ test('hint levels restart for every move and the first hint alone disqualifies a
   assert.equal(balance(record({}, finish(advance(round, { type: 'hint' })))), 0)
 })
 
+test('illegal attempts leave the round untouched and preserve mastery and pedro for both sides', () => {
+  const line = prepareLine(openings[0])
+  for (const side of ['w', 'b']) {
+    const initial = start(line, side)
+    const round = side === 'w' ? initial : advance(initial, { type: 'reply' })
+    const illegal = side === 'w' ? { type: 'play', from: 'e2', to: 'e5' } : { type: 'play', from: 'c7', to: 'c4' }
+    const unchanged = advance(round, illegal)
+    assert.equal(unchanged, round)
+    const hinted = advance(round, { type: 'hint' })
+    assert.equal(advance(hinted, illegal), hinted)
+    const score = record({}, finish(unchanged))[scoreKey(openings[0], side)]
+    assert.deepEqual(score, { completions: 1, mastered: true, pedro: 5 })
+  }
+})
+
 for (const [reason, actions] of [
   ['a legal move outside the line', [{ type: 'play', from: 'd2', to: 'd4' }]],
-  ['an illegal move', [{ type: 'play', from: 'e2', to: 'e5' }]],
   ['a piece hint', [{ type: 'hint' }]],
   ['the full arrow', [{ type: 'hint' }, { type: 'hint' }]],
 ]) {

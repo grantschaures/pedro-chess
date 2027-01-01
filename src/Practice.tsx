@@ -34,10 +34,11 @@ export function OpeningTitle({ opening, index, total, folder, score, browse, req
   </section>
 }
 
-function MoveList({ round, review, go }: { round: Round; review: number | null; go: (to: number | null) => void }) {
+function MoveList({ round, review, go, playing }: Pick<Props, 'round' | 'review' | 'go' | 'playing'>) {
   const list = useRef<HTMLDivElement>(null)
   const { ply, line } = round
   const current = review ?? ply
+  const rows = Math.ceil((line.moves.length + Number(playing)) / 2)
   useEffect(() => {
     const box = list.current
     const active = box?.querySelector<HTMLElement>('.active-row')
@@ -45,19 +46,19 @@ function MoveList({ round, review, go }: { round: Round; review: number | null; 
     const delta = active.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom
     if (delta > 0) box.scrollTop += delta
     if (active.getBoundingClientRect().top < box.getBoundingClientRect().top) box.scrollTop -= active.offsetHeight
-  }, [current])
+  }, [current, rows])
   return <div className="moves" ref={list} aria-label="Move list">
-    {line.moves.filter(m => m.color === 'w').map((_, i) => {
-      const active = Math.min(Math.floor((review === null ? ply : review - 1) / 2), line.moves.length / 2 - 1) === i
+    {Array.from({ length: rows }, (_, i) => {
+      const active = Math.min(Math.floor((review === null ? ply : review - 1) / 2), rows - 1) === i
       return <div key={i} className={'move-row' + (active ? ' active-row' : '')}>
         <span className="number">{i + 1}.</span>
         {[2*i, 2*i + 1].map(n => {
           const m = line.moves[n]
-          if (n === ply && review === null) return <span key={n} className="waiting" aria-label={colorName(m.color) + ' to move'}/>
+          if (n === ply && review === null && (m || playing)) return <span key={n} className="waiting" aria-label={colorName(n % 2 ? 'b' : 'w') + ' to move'}/>
           if (n >= ply) return <span key={n} className="unplayed">–</span>
           return <button key={n} className={'notation' + (current === n + 1 ? ' latest' : '')}
             title={'View position after ' + m.san} onClick={() => go(n + 1 === ply ? null : n + 1)}>
-            {m.san}{m.color === round.side && <Check/>}
+            {m.san}{n < line.opening.moves.length && m.color === round.side && <Check/>}
           </button>
         })}
       </div>
@@ -75,6 +76,7 @@ function About({ opening }: { opening: Opening }) {
 
 type Props = {
   round: Round
+  playing: boolean
   earned: number
   review: number | null
   go: (to: number | null) => void
@@ -86,10 +88,10 @@ type Props = {
   help: () => void
 }
 
-export function Practice({ round, review, go, step, start, hint, earned, next, shuffle, help }: Props) {
+export function Practice({ round, review, go, step, start, hint, earned, playing, next, shuffle, help }: Props) {
   const [info, setInfo] = useState(false)
   const viewed = review ?? round.ply
-  const count = round.line.moves.length / 2
+  const count = round.line.opening.moves.length / 2
   const played = movesPlayed(round)
   const finished = turn(round) === 'finished'
   return <section className="controls" aria-label="Practice controls">
@@ -123,7 +125,7 @@ export function Practice({ round, review, go, step, start, hint, earned, next, s
             onClick={() => step(1)}><ArrowRight/></button>
         </div>
       </div>
-      {info ? <About opening={round.line.opening}/> : <MoveList round={round} review={review} go={go}/>}
+      {info ? <About opening={round.line.opening}/> : <MoveList round={round} review={review} go={go} playing={playing}/>}
     </div>
     <div className="actions">
       {review !== null ? <button className="secondary return" onClick={() => go(null)}>Return to latest move <ArrowRight/></button>

@@ -192,8 +192,15 @@ nav a[aria-current]::after {
 .player b { font-size: 17px; font-weight: 850 }
 .color-dot { width: 13px; height: 13px; border-radius: 3px; background: #f2f2f0; box-shadow: 0 1px 1px #0004 }
 .color-dot.b { background: #181816; border: 1px solid #5b5955 }
-.captures { display: flex; align-items: center; flex: 1 }
-.captures svg { margin-right: -7px; width: 24px; height: 24px }
+.captures { display: flex; align-items: center; flex: 1; gap: 5px }
+.captured-pieces { display: flex; overflow: hidden }
+.captured-pieces > span { min-width: 0 }
+.captured-pieces > span + span { margin-left: -7px }
+.captured-pieces > span:last-child { flex-shrink: 0 }
+.material-lead { font-size: 14px; font-weight: 800; color: #d6d4ce; white-space: nowrap }
+.player small { color: var(--muted); font-weight: 700; white-space: nowrap }
+.player .retry { text-decoration: underline }
+.captures svg { width: 24px; height: 24px }
 .status {
   font-size: 15px;
   font-weight: 850;
@@ -258,6 +265,7 @@ nav a[aria-current]::after {
 .square.hovered::after { content: ''; position: absolute; inset: 0; border: 4px solid #fff8 }
 .square.checked { background-image: radial-gradient(#ef3e2e 5%, #e13531ac 44%, transparent 73%) }
 .square.mistake { background-color: #e56159; box-shadow: none }
+.square.annotated { box-shadow: inset 0 0 0 100px rgb(168 102 255 / 75%); color: #2d124d }
 .rank, .file { position: absolute; font-size: clamp(11px, var(--board) * .021, 17px); font-weight: 900; line-height: 1 }
 .rank { top: 5%; left: 5% }
 .file { right: 5%; bottom: 4% }
@@ -296,7 +304,8 @@ nav a[aria-current]::after {
 .mark.bad { background: #de4941 }
 @keyframes appear { from { opacity: 0; transform: scale(.65) } }
 .dragged { position: absolute; width: 12.5%; transform: translate(-50%,-50%); z-index: 7; pointer-events: none }
-.arrow { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; fill: #ff9d19; opacity: .9; z-index: 3; filter: drop-shadow(0 1px 1px #4d2f1850) }
+.arrow { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; color: #ff9d19; opacity: .9; z-index: 3; filter: drop-shadow(0 1px 1px #4d2f1850) }
+.arrow.annotation { color: #2185ef; filter: drop-shadow(0 1px 1px #15477c55) }
 
 /* Current opening */
 .opening-title {
@@ -566,11 +575,40 @@ h3 { font-size: 16px; font-weight: 850; gap: 9px }
 .swatch { width: 40px; height: 40px; border-radius: 4px; background: conic-gradient(var(--dark) 25%,var(--light) 25% 50%,var(--dark) 50% 75%,var(--light) 75%) }
 .options { margin-inline: -6px; padding-inline: 6px }
 .option { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 750; padding: 15px 0; border-top: 1px solid var(--line) }
-.option input { appearance: none; background: #585651; width: 44px; height: 26px; border-radius: 14px; padding: 4px }
+.option input { appearance: none; flex-shrink: 0; background: #585651; width: 44px; height: 26px; border-radius: 14px; padding: 4px }
 .option input::after { content: ''; display: block; background: #fff; width: 18px; height: 18px; border-radius: 50%; transition: transform .15s }
 .option input:checked { background: #79a943 }
 .option input:checked::after { transform: translateX(18px) }
 .option select { background: #44433e; border-radius: 6px; padding: 6px 12px; font-size: 14px }
+.engine-level { background: #343330; border-radius: 7px; padding: 12px 15px 14px }
+.engine-level[aria-disabled=true] { opacity: .65 }
+.engine-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px }
+.engine-heading b { font-size: 17px; font-weight: 900 }
+.engine-heading span { font-size: 14px; font-variant-numeric: tabular-nums }
+.elo-track { position: relative; margin: 0 13px 34px; height: 2px; background: #999894 }
+.elo-fill { background: var(--green); height: 100% }
+.elo-track span {
+  position: absolute; top: 19px; transform: translateX(-50%); font-size: clamp(10px, 3vw, 12px);
+  color: #cccac5; font-variant-numeric: tabular-nums;
+}
+.elo-track span::before { content: ''; position: absolute; left: 50%; top: -22px; width: 1px; height: 8px; background: #afada8 }
+.elo-track input {
+  position: absolute; top: -17px; left: -13px; width: calc(100% + 26px); height: 36px;
+  appearance: none; cursor: pointer; border-radius: 5px;
+}
+.elo-track input:disabled { cursor: default }
+.elo-track input:focus-visible { outline-width: 2px; outline-offset: -1px }
+.elo-track input::-webkit-slider-thumb {
+  appearance: none; background: white; height: 26px; width: 26px; border-radius: 50%; box-shadow: 0 2px 5px #0006;
+}
+.elo-track input::-moz-range-thumb {
+  background: white; border: none; height: 26px; width: 26px; border-radius: 50%; box-shadow: 0 2px 5px #0006;
+}
+.modal.promotion { width: min(400px, calc(100vw - 28px)) }
+.promotions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
+.promotions button { background: #ffffff12; padding: 5px; border-radius: 6px }
+.promotions button:hover { background: #779956 }
+.promotions svg { width: 100%; height: auto }
 .help-content p { margin: 6px 0 20px; font-size: 15px; color: #cccac4; line-height: 1.6 }
 .help-content h3 svg { color: var(--accent); margin: 0 }
 .help-content footer { margin-top: 20px; text-align: center; color: var(--muted); font-size: 14px }
@@ -731,12 +769,13 @@ kbd:first-child { margin-left: 0 }
   .actions .return { width: 100% }
   .progress-area { grid-row: 3 }
   .history { grid-row: 4; min-height: 170px }
-  .moves, .about { max-height: none; overflow: visible; flex: auto }
+  .moves { max-height: 288px; flex: auto }
+  .about { max-height: none; overflow: visible; flex: auto }
   .move-row { height: 36px }
   .advance { grid-row: 5 }
   .help-link { display: flex; grid-row: 6; color: var(--muted); font-size: 14px; height: 30px }
   .help-link svg { width: 16px; height: 16px }
-  .captures svg { width: 19px; height: 19px; margin-right: -7px }
+  .captures svg { width: 19px; height: 19px }
   .collection-page.openings { grid-template-columns: minmax(0, 1fr) }
   .collection-page .filters { margin-top: 12px }
   .collection-page.openings .collection { grid-template-columns: minmax(0, 1fr); margin-top: 14px }
@@ -823,7 +862,6 @@ kbd:first-child { margin-left: 0 }
   .head-inner { padding-inline: 8px }
   .head-tools { margin-left: 3px }
   nav { gap: 7px }
-  .captures { overflow: hidden }
   .tabs > button svg { display: none }
   .tabs button { font-size: 14px; gap: 5px }
   .actions button { font-size: 14px; gap: 5px }
