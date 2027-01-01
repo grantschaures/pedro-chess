@@ -61,9 +61,12 @@ export function useSounds({ line, ply }: Round, enabled: boolean) {
     }
   }, [enabled])
 
-  // Only a new move on the live board triggers playback. Reviewing a position,
-  // requesting a hint or unmuting must never replay the previous sound.
+  // A take-back may land on the opening's final move. Don't replay its reward sound.
+  const previousPly = useRef(ply)
   useEffect(() => {
+    const previous = previousPly.current
+    previousPly.current = ply
+    if (ply <= previous) return
     const cue = soundForPly(line, ply)
     if (cue) return player.current?.play(openingSounds[cue])
   }, [line, ply])

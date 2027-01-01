@@ -39,6 +39,14 @@ export function appendMove(round: Round, move: Move): Round {
   return { ...round, line: { ...line, moves: [...line.moves, move] }, ply: ply + 1, error: undefined }
 }
 
+// The last player move is either the latest move or the one before the engine reply.
+export function takeBack(round: Round): Round {
+  const { line, side, ply } = round
+  const before = line.moves[ply - 1]?.color === side ? ply - 1 : ply - 2
+  if (before < line.opening.moves.length) return round
+  return { ...round, ply: before, line: { ...line, moves: line.moves.slice(0, before) } }
+}
+
 export function enginePosition(moves: Move[]) {
   return moves.length ? 'position startpos moves ' + moves.map(move => move.lan).join(' ') : 'position startpos'
 }

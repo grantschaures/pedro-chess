@@ -4,10 +4,10 @@ import { createRoot } from 'react-dom/client'
 import type { Color, Move, Square } from 'chess.js'
 import { openings, type Opening } from './openings'
 import { deleteFolder, orderedOpenings, randomOpening, saveFolder, type FolderStore, type OpeningFolder } from './folders'
-import { advance, balance, currentBoard, materialBalance, moveSlides, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress } from './trainer'
+import { advance, balance, currentBoard, materialBalance, moveSlides, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress, type Round } from './trainer'
 import { Board, defaults } from './Board'
 import { Piece, SkinContext } from './Piece'
-import { appendMove, gameState } from './continuation'
+import { appendMove, gameState, takeBack } from './continuation'
 import { requestReply } from './engine'
 import { availablePedro, buy, catalog, owns, type Product, type Purchases } from './catalog'
 import { Player } from './Players'
@@ -106,6 +106,7 @@ function App() {
     return start(prepareLine(openings[0]), startingSide(settings.startingColor, last))
   })
   const [cursor, setCursor] = useState<{ from: number; to: number } | null>(null)
+  const [rewind, setRewind] = useState<{ before: Round; after: Round; from: number }>()
   const review = cursor?.to ?? null
   const [flipped, flip] = useState(false)
   const [focus, expand] = useState(false)
@@ -120,11 +121,16 @@ function App() {
   const name = line.opening.name
   const multiline = name.length > 32
   const phase = turn(round)
-  const viewed = review ?? ply
-  const slides = moveSlides(line, cursor?.from ?? viewed - 1, viewed)
-  const board = useMemo(() => currentBoard(round, viewed), [round, viewed])
+  const restored = useMemo(() => settings.allowTakeBacks ? takeBack(round) : round, [settings.allowTakeBacks, round])
+  // Undo commits the new game immediately. Only the animation needs the discarded moves.
+  const frame = rewind?.after === round ? rewind : undefined
+  const reversingReply = !!frame && frame.from === ply + 2
+  const displayed = frame?.before ?? round
+  const viewed = frame ? frame.from - 1 : review ?? ply
+  const slides = moveSlides(displayed.line, frame?.from ?? cursor?.from ?? viewed - 1, viewed)
+  const board = useMemo(() => currentBoard(displayed, viewed), [displayed, viewed])
   const whiteLead = useMemo(() => materialBalance(board), [board])
-  const history = line.moves.slice(0, viewed)
+  const history = displayed.line.moves.slice(0, viewed)
   const last = history.at(-1)
   const other = side === 'w' ? 'b' : 'w'
   const bottom = flipped ? other : side
@@ -135,7 +141,7 @@ function App() {
   const game = useMemo(() => earned !== null && !celebrating && (settings.continueGame || extended)
     ? gameState(line) : null, [earned, celebrating, settings.continueGame, extended, line])
   const playing = !!game && settings.continueGame && !game.result
-  const live = practicing && !panel && review === null && !celebrating
+  const live = practicing && !panel && review === null && !celebrating && !reversingReply
   const enabled = live && (phase === 'player' || (playing && game.color === side))
   const suggestion = hint && review === null ? line.moves[ply] : undefined
 
@@ -161,10 +167,26 @@ function App() {
 
   function go(to: number | null) {
     setCelebrating(false)
+    setRewind(undefined)
     setCursor(to === null ? null : { from: viewed, to })
   }
 
+  function undo() {
+    setCursor(null)
+    setEngineFailed(false)
+    setRound(restored)
+    const animate = settings.animation && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setRewind({ before: round, after: restored, from: animate ? ply : restored.ply + 1 })
+  }
+
+  useEffect(() => {
+    if (!frame || !reversingReply) return
+    const timer = window.setTimeout(() => setRewind({ ...frame, from: frame.from - 1 }), 150)
+    return () => window.clearTimeout(timer)
+  }, [frame, reversingReply])
+
   function step(direction: -1 | 1) {
+    if (reversingReply) return false
     const next = viewed + direction
     if (next < 0 || next > ply) return false
     go(next === ply ? null : next)
@@ -335,17 +357,17 @@ function App() {
               {multiline ? name.replace(': ', ':\n') : name}
             </h2>
             <Player {...players} color={bottom === 'w' ? 'b' : 'w'} top />
-            <div className={review === null ? 'board-frame' : 'board-frame reviewing'}>
+            <div className={review === null && !frame ? 'board-frame' : 'board-frame reviewing'}>
               {settings.evaluationBar && <Suspense fallback={null}>
                 <EvaluationBar key={run + '-' + settings.evaluationDepth} depth={settings.evaluationDepth}
                   history={history} board={board} bottom={bottom}
                   finished={review === null && !!game?.result}/>
               </Suspense>}
-              <Board key={run + '-' + bottom + '-' + (review ?? 'live')} board={board} bottom={bottom}
+              <Board key={run + '-' + bottom + '-' + (review ?? (rewind ? 'undo-' + rewind.from : 'live'))} board={board} bottom={bottom}
                 enabled={enabled} last={last} slides={slides} settings={settings}
                 highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}
                 error={review === null ? error : undefined}
-                correct={review === null && !extended && last?.color === side ? last.to : undefined}
+                correct={review === null && !frame && !extended && last?.color === side ? last.to : undefined}
                 play={play} dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
               {celebrating && earned !== null && <Suspense fallback={null}>
                 <MasteryCelebration name={name} earned={earned} dismiss={dismissCelebration}/>
@@ -354,6 +376,7 @@ function App() {
             <Player {...players} color={bottom} top={false}/>
           </section>
           <Practice key={run} round={round} review={review} go={go} hint={reveal} earned={earned ?? 0} playing={playing}
+            undo={restored !== round ? undo : undefined}
             step={(direction, pointerId) => {
               if (pointerId === undefined) step(direction)
               else navigation.current?.press(direction, pointerId)

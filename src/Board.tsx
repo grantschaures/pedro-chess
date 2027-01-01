@@ -12,6 +12,7 @@ export const defaults = {
   showLegal: true,
   evaluationBar: false,
   evaluationDepth: 16,
+  allowTakeBacks: false,
   animation: true,
   sounds: true,
   showAdjustedVisionBest: false,

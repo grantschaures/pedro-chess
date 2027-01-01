@@ -80,6 +80,7 @@ type Props = {
   earned: number
   review: number | null
   go: (to: number | null) => void
+  undo?: () => void
   step: (direction: -1 | 1, pointerId?: number) => void
   start: (side?: Color) => void
   hint: () => void
@@ -88,7 +89,7 @@ type Props = {
   help: () => void
 }
 
-export function Practice({ round, review, go, step, start, hint, earned, playing, next, shuffle, help }: Props) {
+export function Practice({ round, review, go, undo, step, start, hint, earned, playing, next, shuffle, help }: Props) {
   const [info, setInfo] = useState(false)
   const viewed = review ?? round.ply
   const count = round.line.opening.moves.length / 2
@@ -124,6 +125,11 @@ export function Practice({ round, review, go, step, start, hint, earned, playing
         <button aria-pressed={!info} onClick={() => setInfo(false)}><ListOrdered/>Moves</button>
         <button aria-pressed={info} onClick={() => setInfo(true)}><BookOpen/>Opening info</button>
         <div className="move-nav" role="group" aria-label="Move history">
+          {undo && <button className="undo" aria-label="Undo" title="Undo last move" onClick={undo}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 4a1 1 0 0 0-1.7-.7l-7 7a1 1 0 0 0 0 1.4l7 7A1 1 0 0 0 10 18v-4c6.2 0 9.2 1.5 12 6 .9-8.1-3.6-12-12-12Z"/>
+            </svg>
+          </button>}
           <button aria-label="Previous move" title="Previous move (←)" disabled={viewed === 0}
             onPointerDown={e => hold(e, -1)} onClick={e => { if (!e.detail) step(-1) }}><ArrowLeft/></button>
           <button aria-label="Next move" title="Next move (→)" disabled={viewed === round.ply}

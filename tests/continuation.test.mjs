@@ -1,14 +1,66 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { openings } from '../src/openings.ts'
-import { advance, currentBoard, movesPlayed, prepareLine, record, soundForPly, start, turn } from '../src/trainer.ts'
-import { appendMove, computerChoice, engineCommands, gameState } from '../src/continuation.ts'
+import { advance, currentBoard, moveSlides, movesPlayed, prepareLine, record, soundForPly, start, turn } from '../src/trainer.ts'
+import { appendMove, computerChoice, engineCommands, gameState, takeBack } from '../src/continuation.ts'
 
 function finish(opening, side) {
   const line = prepareLine(opening)
   return line.moves.reduce((round, { from, to, color }) =>
     advance(round, color === side ? { type: 'play', from, to } : { type: 'reply' }), start(line, side))
 }
+
+function play(round, san) {
+  const move = gameState(round.line).legal.find(m => m.san === san)
+  assert.ok(move, san + ' must be legal')
+  return appendMove(round, move)
+}
+
+test('take-backs never remove opening moves or the computer’s first continuation as White', () => {
+  for (const side of ['w', 'b']) {
+    const drill = finish(openings[0], side)
+    const partial = { ...drill, ply: drill.ply - 1 }
+    assert.equal(takeBack(partial), partial)
+    assert.equal(takeBack(drill), drill)
+  }
+  const waiting = play(finish(openings[0], 'b'), 'Be2')
+  assert.equal(takeBack(waiting), waiting)
+})
+
+for (const side of ['w', 'b']) {
+  test('undo as ' + side + ' restores the player turn before or after a computer reply', () => {
+    const drill = finish(openings[0], side)
+    const ready = side === 'w' ? drill : play(drill, 'Be2')
+    const played = play(ready, side === 'w' ? 'Be2' : 'e6')
+    const replied = play(played, side === 'w' ? 'e6' : 'O-O')
+    for (const position of [played, replied]) {
+      const restored = takeBack(position)
+      assert.deepEqual(restored, ready)
+      assert.equal(turn(restored), 'finished')
+      assert.equal(gameState(restored.line).color, side)
+      assert.equal(takeBack(restored), restored)
+      assert.deepEqual(record({}, restored), record({}, drill))
+      assert.equal(appendMove(restored, replied.line.moves.at(-1)), restored)
+      const alternative = play(restored, side === 'w' ? 'Be3' : 'g6')
+      assert.deepEqual(takeBack(alternative), ready)
+    }
+    assert.deepEqual(moveSlides(played.line, played.ply, ready.ply), side === 'w'
+      ? [{ from: 'e2', to: 'f1' }] : [{ from: 'e6', to: 'e7' }])
+  })
+}
+
+test('repeated undo restores castling rights, captured pieces and the original opening', () => {
+  const drill = finish(openings[0], 'w')
+  const first = play(play(drill, 'Be2'), 'e6')
+  const second = play(play(first, 'O-O'), 'Nc6')
+  const third = play(play(second, 'Nxc6'), 'bxc6')
+  assert.deepEqual(takeBack(third), second)
+  assert.deepEqual(takeBack(second), first)
+  assert.deepEqual(takeBack(first), drill)
+  assert.deepEqual(moveSlides(second.line, second.ply - 1, first.ply), [
+    { from: 'g1', to: 'e1' }, { from: 'f1', to: 'h1' },
+  ])
+})
 
 test('all openings hand the board to White, with legal continuations for either player', () => {
   for (const opening of openings) {
