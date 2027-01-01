@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import type { Color } from 'chess.js'
+import type { Opening } from './openings'
 import { Pedro } from './Pedro'
 import './mastery.css'
 
@@ -49,9 +51,9 @@ function rainConfetti(canvas: HTMLCanvasElement) {
   return () => cancelAnimationFrame(frame)
 }
 
-type Props = { name: string; earned: number; dismiss: () => void }
+type Props = { opening: Opening; side: Color; earned: number; dismiss: () => void }
 
-export default function MasteryCelebration({ name, earned, dismiss }: Props) {
+export default function MasteryCelebration({ opening, side, earned, dismiss }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const stop = rainConfetti(canvas.current!)
@@ -64,7 +66,10 @@ export default function MasteryCelebration({ name, earned, dismiss }: Props) {
 
   return <div className="mastery" role="status" aria-atomic="true">
     <canvas ref={canvas} width="1000" height="1000" aria-hidden="true"/>
-    <p className="mastery-title">Congrats, you've mastered the <strong>{name}</strong></p>
+    <p className="mastery-title">
+      Congrats, you've mastered the <strong>{opening.name}</strong>
+      <span className="mastery-line">{opening.variation} <span>(as {side === 'w' ? 'white' : 'black'})</span></span>
+    </p>
     <div className="mastery-star" aria-hidden="true">
       <img src="/mastery-star.svg" alt=""/>
       <i/><i/><i/><i/>

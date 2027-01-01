@@ -1,17 +1,26 @@
+import { planFor } from './plans.ts'
+
 export type Opening = {
   id: string
   name: string
   group: 'e4' | 'd4' | 'other'
   eco: string
-  variation?: string
+  variation: string
+  familyId: string
+  summary?: string
   moves: string[]
   description: string
 }
 
-// Each drill contains one specific line in standard algebraic notation, White first.
-export const openings: Opening[] = [
+type Family = Omit<Opening, 'familyId' | 'summary'> & {
+  base: [eco: string, san: string, summary: string]
+}
+
+// Each family pairs its introductory sequence with the original, longer drill.
+const families: Family[] = [
   {
     id: 'sicilian',
+    base: ['B20', 'e4 c5', 'Black challenges the center with a flank pawn.'],
     name: 'Sicilian Defense',
     group: 'e4',
     eco: 'B90',
@@ -21,6 +30,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'french',
+    base: ['C00', 'e4 e6', 'Black prepares to challenge White’s center with d5.'],
     name: 'French Defense',
     group: 'e4',
     eco: 'C02',
@@ -30,7 +40,8 @@ export const openings: Opening[] = [
   },
   {
     id: 'ruy-lopez',
-    name: 'Ruy Lopez Opening',
+    base: ['C60', 'e4 e5 Nf3 Nc6 Bb5', 'White attacks the knight defending Black’s e5 pawn.'],
+    name: 'Ruy López Opening',
     group: 'e4',
     eco: 'C88',
     variation: 'Closed Defense',
@@ -39,6 +50,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'caro-kann',
+    base: ['B10', 'e4 c6', 'Black prepares d5 while keeping the light-squared bishop free.'],
     name: 'Caro-Kann Defense',
     group: 'e4',
     eco: 'B12',
@@ -48,6 +60,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'italian',
+    base: ['C50', 'e4 e5 Nf3 Nc6 Bc4', 'White develops quickly and targets the vulnerable f7 pawn.'],
     name: 'Italian Game',
     group: 'e4',
     eco: 'C54',
@@ -57,6 +70,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'scandinavian',
+    base: ['B01', 'e4 d5', 'Black immediately challenges White’s e4 pawn.'],
     name: 'Scandinavian Defense',
     group: 'e4',
     eco: 'B01',
@@ -66,6 +80,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'pirc',
+    base: ['B00', 'e4 d6 d4 Nf6', 'Black invites a broad center, then attacks e4.'],
     name: 'Pirc Defense',
     group: 'e4',
     eco: 'B08',
@@ -75,6 +90,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'alekhine',
+    base: ['B02', 'e4 Nf6', 'Black tempts White’s central pawns forward with a knight.'],
     name: "Alekhine's Defense",
     group: 'e4',
     eco: 'B05',
@@ -84,6 +100,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'kings-gambit',
+    base: ['C30', 'e4 e5 f4', 'White offers the f-pawn to open attacking lines.'],
     name: "King's Gambit",
     group: 'e4',
     eco: 'C39',
@@ -93,6 +110,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'scotch',
+    base: ['C44', 'e4 e5 Nf3 Nc6 d4', 'White opens the center early with d4.'],
     name: 'Scotch Game',
     group: 'e4',
     eco: 'C45',
@@ -102,6 +120,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'vienna',
+    base: ['C25', 'e4 e5 Nc3', 'White protects e4 while keeping the f-pawn free.'],
     name: 'Vienna Game',
     group: 'e4',
     eco: 'C29',
@@ -111,6 +130,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'st-george-goat-horns',
+    base: ['B00', 'e4 a6 d4 c6', 'Black prepares queenside expansion and a central pawn break.'],
     name: "King's Pawn Opening: St. George, GOAT Horns Variation",
     group: 'e4',
     eco: 'B00',
@@ -120,6 +140,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'queens-gambit',
+    base: ['D06', 'd4 d5 c4', 'White offers a flank pawn to undermine Black’s center.'],
     name: "Queen's Gambit",
     group: 'd4',
     eco: 'D60',
@@ -129,6 +150,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'slav',
+    base: ['D10', 'd4 d5 c4 c6', 'Black supports d5 without blocking the light-squared bishop.'],
     name: 'Slav Defense',
     group: 'd4',
     eco: 'D17',
@@ -138,6 +160,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'kings-indian-defense',
+    base: ['E60', 'd4 Nf6 c4 g6', 'Black prepares a kingside fianchetto against White’s broad center.'],
     name: "King's Indian Defense",
     group: 'd4',
     eco: 'E92',
@@ -147,6 +170,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'nimzo-indian',
+    base: ['E20', 'd4 Nf6 c4 e6 Nc3 Bb4', 'Black pins the c3 knight to control e4.'],
     name: 'Nimzo-Indian Defense',
     group: 'd4',
     eco: 'E53',
@@ -156,6 +180,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'queens-indian',
+    base: ['E12', 'd4 Nf6 c4 e6 Nf3 b6', 'Black prepares to control e4 with the queenside bishop.'],
     name: "Queen's Indian Defense",
     group: 'd4',
     eco: 'E17',
@@ -165,6 +190,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'catalan',
+    base: ['E00', 'd4 Nf6 c4 e6 g3', 'White combines queenside space with a kingside fianchetto.'],
     name: 'Catalan Opening',
     group: 'd4',
     eco: 'E05',
@@ -174,6 +200,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'bogo-indian',
+    base: ['E11', 'd4 Nf6 c4 e6 Nf3 Bb4+', 'Black checks with the bishop, forcing White to respond.'],
     name: 'Bogo-Indian Defense',
     group: 'd4',
     eco: 'E11',
@@ -183,7 +210,8 @@ export const openings: Opening[] = [
   },
   {
     id: 'grunfeld',
-    name: 'Grunfeld Defense',
+    base: ['D80', 'd4 Nf6 c4 g6 Nc3 d5', 'Black strikes at White’s center with d5.'],
+    name: 'Grünfeld Defense',
     group: 'd4',
     eco: 'D85',
     variation: 'Exchange Variation',
@@ -192,6 +220,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'dutch',
+    base: ['A80', 'd4 f5', 'Black controls e4 and prepares kingside play.'],
     name: 'Dutch Defense',
     group: 'd4',
     eco: 'A87',
@@ -201,6 +230,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'trompowsky',
+    base: ['A45', 'd4 Nf6 Bg5', 'White attacks the knight before committing the central pawns further.'],
     name: 'Trompowsky Attack',
     group: 'd4',
     eco: 'A45',
@@ -210,6 +240,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'benko',
+    base: ['A57', 'd4 Nf6 c4 c5 d5 b5', 'Black offers a pawn for lasting queenside pressure.'],
     name: 'Benko Gambit',
     group: 'd4',
     eco: 'A58',
@@ -219,6 +250,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'london',
+    base: ['D02', 'd4 d5 Nf3 Nf6 Bf4', 'White develops the bishop before building a solid pawn chain.'],
     name: 'London System',
     group: 'd4',
     eco: 'D02',
@@ -228,6 +260,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'modern-benoni',
+    base: ['A60', 'd4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6', 'White gains central space while Black seeks queenside counterplay.'],
     name: 'Benoni Defense: Modern Variation',
     group: 'd4',
     eco: 'A72',
@@ -237,7 +270,8 @@ export const openings: Opening[] = [
   },
   {
     id: 'reti',
-    name: 'Reti Opening',
+    base: ['A04', 'Nf3', 'White controls the center while delaying pawn commitments.'],
+    name: 'Réti Opening',
     group: 'other',
     eco: 'A09',
     variation: 'Advance Variation',
@@ -246,6 +280,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'english',
+    base: ['A10', 'c4', 'White controls d5 from the flank.'],
     name: 'English Opening',
     group: 'other',
     eco: 'A29',
@@ -255,6 +290,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'bird',
+    base: ['A02', 'f4', 'White controls e5 and gains kingside space.'],
     name: "Bird's Opening",
     group: 'other',
     eco: 'A03',
@@ -264,6 +300,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'kings-indian-attack',
+    base: ['A07', 'Nf3 d5 g3', 'White prepares a kingside fianchetto and a later central push.'],
     name: "King's Indian Attack",
     group: 'other',
     eco: 'A08',
@@ -273,6 +310,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'kings-fianchetto',
+    base: ['A00', 'g3', 'White prepares to develop the bishop on the long diagonal.'],
     name: "King's Fianchetto Opening",
     group: 'other',
     eco: 'A00',
@@ -282,6 +320,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'nimzowitsch-larsen',
+    base: ['A01', 'b3', 'White prepares to pressure the center from b2.'],
     name: 'Nimzowitsch-Larsen Attack',
     group: 'other',
     eco: 'A01',
@@ -291,6 +330,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'polish',
+    base: ['A00', 'b4', 'White gains queenside space and clears b2 for the bishop.'],
     name: 'Polish Opening',
     group: 'other',
     eco: 'A00',
@@ -300,6 +340,7 @@ export const openings: Opening[] = [
   },
   {
     id: 'grob',
+    base: ['A00', 'g4', 'White grabs kingside space at the cost of king safety.'],
     name: 'Grob Opening',
     group: 'other',
     eco: 'A00',
@@ -308,3 +349,16 @@ export const openings: Opening[] = [
     description: 'White lures the bishop away from b7, then takes the rook on a8. After recapturing, Black’s queen looks all the way down the diagonal to h1.',
   },
 ]
+
+export const openings: Opening[] = families.map(({ id, name, group, base: [eco, san, summary] }) => ({
+  id: 'base-' + id, familyId: id, name, group, eco, summary, variation: 'Base Line',
+  moves: san.split(' '), description: planFor(id, ''),
+}))
+
+// Persistent IDs follow the drills they originally identified, including folder membership.
+export const originalLines: Opening[] = families.map(({ base, ...line }) => ({
+  ...line, familyId: line.id,
+  name: line.id === 'st-george-goat-horns' ? 'St. George Defense'
+    : line.id === 'modern-benoni' ? 'Modern Benoni' : line.name,
+  variation: line.id === 'st-george-goat-horns' ? 'GOAT Horns, Caro-Kann setup' : line.variation,
+}))

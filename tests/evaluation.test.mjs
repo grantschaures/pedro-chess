@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { enginePosition } from '../src/continuation.ts'
 import { evaluationCommand, finalEvaluation, parseEvaluation } from '../src/evaluation.ts'
-import { openings } from '../src/openings.ts'
+import { originalLines as openings } from '../src/openings.ts'
 import { prepareLine } from '../src/trainer.ts'
 
 const info = score => 'info depth 16 seldepth 24 multipv 1 score ' + score + ' nodes 72794 time 117 pv e7e5'

@@ -39,6 +39,13 @@
   letter-spacing: -.035em;
   color: #fff1b8;
 }
+.mastery-line {
+  display: block;
+  margin-top: 1.3cqw;
+  font: 800 3.8cqw/1.2 var(--rounded);
+  overflow-wrap: anywhere;
+}
+.mastery-line span { white-space: nowrap }
 .mastery-star {
   position: relative;
   width: 29cqw;

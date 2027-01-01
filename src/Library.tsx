@@ -1,19 +1,16 @@
-import { useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Folder, Pencil, Plus, Search, Shuffle, Trash2 } from 'lucide-react'
+import { Fragment, useState, type ReactNode } from 'react'
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Folder, GitFork, Pencil, Plus, Search, Shuffle, Trash2 } from 'lucide-react'
 import { CollectionPage, Modal, resultLabel, scoreMark } from './Dialogs'
 import { MoreOptions } from './MoreOptions'
-import { openings, type Opening } from './openings'
+import type { Opening } from './openings'
+import { alphabeticalOrder, branchAt, entryLabel, familyBranch, linePreview, searchLines, type Branch } from './repertoire'
 import { folderName, folderPath, foldersPath, orderedOpenings, randomOpening, type OpeningFolder } from './folders'
-import { scoreFor, type Progress, type Score } from './trainer'
+import { moveCount, scoreFor, type Progress, type Score } from './trainer'
 
 const filters = [
   ['all', 'All'], ['e4', '1. e4'], ['d4', '1. d4'], ['other', 'Other'],
 ] as const
 type Group = typeof filters[number][0]
-
-function normalize(text: string) {
-  return text.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')
-}
 
 function SearchBar({ query, search, folders = false }: {
   query: string; search: (text: string) => void; folders?: boolean
@@ -48,50 +45,115 @@ function Results({ opening, progress }: { opening: Opening; progress: Progress }
   if (!white && !black) return null
   return <span className="choice-scores">
     <LibraryResult side="White" score={white}/>
-    <LibraryResult side="Black" score={black}/>
+    {moveCount(opening, 'b') ? <LibraryResult side="Black" score={black}/>
+      : <span role="img" aria-label="White only" title="Only White moves in this base line">–</span>}
   </span>
 }
 
 type Browse = { current: Opening; progress: Progress; choose: (opening: Opening) => void }
 type ListProps = {
   items: Opening[]
+  alphabetical: boolean
   initialGroup?: Group
+  folder?: OpeningFolder
+  hash?: string
   actions?: (visible: Opening[]) => ReactNode
 } & (Browse | { selected: string[]; toggle: (id: string) => void })
 
+function Breadcrumbs({ branch, navigate }: { branch: Branch; navigate: (target?: Branch) => void }) {
+  const trail = [branch]
+  while (trail[0].parent) trail.unshift(trail[0].parent)
+  return <div className="library-path" aria-label="Variation path">
+    <button aria-label="Back one level" onClick={() => navigate(branch.parent)}><ArrowLeft/></button>
+    <button onClick={() => navigate()}>Library</button>
+    {trail.map(b => <Fragment key={b.hash}>
+      <ChevronRight/>
+      {b === branch ? <strong>{b.label}</strong> : <button onClick={() => navigate(b)}>{b.label}</button>}
+    </Fragment>)}
+    <span>{branch.lines.length} lines</span>
+  </div>
+}
+
 // The picker owns its selection outside this filterable list so changing tabs keeps every pick.
 function OpeningList(props: ListProps) {
-  const { items, actions } = props
+  const { items, alphabetical, actions, hash, folder } = props
   const [query, search] = useState('')
   const [group, filter] = useState<Group>(props.initialGroup ?? 'all')
-  const term = normalize(query)
-  const matches = items.filter(o => (group === 'all' || o.group === group) &&
-    normalize([o.name, o.variation, o.eco].join(' ')).includes(term))
+  const [popupBranch, setPopupBranch] = useState<Branch>()
+  const branch = hash === undefined ? popupBranch : branchAt(hash)
+  const term = query.trim()
+  function navigate(target?: Branch) {
+    search('')
+    if (hash === undefined) setPopupBranch(target)
+    else window.location.hash = target?.hash ?? '#openings'
+  }
+
+  const roots = items.filter(o => group === 'all' || o.group === group)
+  const scope = branch?.lines ?? (folder || !term ? roots : roots.flatMap(o => [o, ...familyBranch(o.familyId).lines]))
+  const visible = term ? searchLines(scope, term) : scope
+  if (term && alphabetical) visible.sort(alphabeticalOrder)
+
+  function lineButton(o: Opening, family?: Branch) {
+    const title = branch ? entryLabel(o, branch) : o.name
+    const info = <>
+      <span className="eco">{o.eco}</span>
+      <span className="choice-info"><b>{title}</b><span>{o.summary ?? <>
+        {branch ? linePreview(o, branch) : o.variation} · {o.moves.length / 2} moves
+      </>}</span></span>
+    </>
+    const row = 'selected' in props
+      ? <button className="choice" aria-pressed={props.selected.includes(o.id)} onClick={() => props.toggle(o.id)}>
+          {info}
+          <span className="pick-icon" aria-hidden="true">{props.selected.includes(o.id) ? <Check/> : <Plus/>}</span>
+        </button>
+      : <button className="choice" aria-current={props.current === o} onClick={() => props.choose(o)}>
+          {info}
+          <Results opening={o} progress={props.progress}/>
+          {!family && <ChevronRight/>}
+        </button>
+    if (!family) return <Fragment key={o.id}>{row}</Fragment>
+    const picked = 'selected' in props ? family.lines.filter(line => props.selected.includes(line.id)).length : 0
+    return <div key={o.id} className="family-choice">
+      {row}
+      <button className="explore" onClick={() => navigate(family)} aria-label={'Browse ' + family.label + ' variations'}>
+        <span><GitFork/>{family.lines.length}</span>
+        <small>{picked ? picked + ' selected' : 'Variations'}</small>
+      </button>
+    </div>
+  }
+
+  function entries(b: Branch) {
+    const children = [...b.entries].sort((a, c) => alphabetical
+      ? entryLabel(a, b).localeCompare(entryLabel(c, b), 'en', { sensitivity: 'base' })
+      : ('lines' in c ? c.lines.length : 0) - ('lines' in a ? a.lines.length : 0))
+    return children.map(entry => {
+      if (!('entries' in entry)) return lineButton(entry)
+      const total = entry.lines.length
+      const done = 'selected' in props
+        ? entry.lines.filter(o => props.selected.includes(o.id)).length
+        : entry.lines.filter(o => scoreFor(props.progress, o, 'w') || scoreFor(props.progress, o, 'b')).length
+      return <button key={entry.hash} className="choice branch-choice" onClick={() => navigate(entry)}>
+        <span className="eco"><GitFork/></span>
+        <span className="choice-info"><b>{entry.label}</b><span>{total} lines
+          {done > 0 && ' · ' + done + ('selected' in props ? ' selected' : ' practiced')}
+        </span></span>
+        <ChevronRight/>
+      </button>
+    })
+  }
 
   return <>
     <SearchBar query={query} search={search}/>
-    <Filters items={items} group={group} filter={filter}>{actions?.(matches)}</Filters>
-    <div className="collection" key={group + query}>
-      {matches.map(o => {
-        const info = <>
-          <span className="eco">{o.eco}</span>
-          <span className="choice-info"><b>{o.name}</b><span>{o.variation} · {o.moves.length / 2} moves</span></span>
-        </>
-        if ('selected' in props) {
-          const picked = props.selected.includes(o.id)
-          return <button key={o.id} className="choice" aria-pressed={picked} onClick={() => props.toggle(o.id)}>
-            {info}
-            <span className="pick-icon" aria-hidden="true">{picked ? <Check/> : <Plus/>}</span>
-          </button>
-        }
-        return <button key={o.id} className="choice" aria-current={props.current === o} onClick={() => props.choose(o)}>
-          {info}
-          <Results opening={o} progress={props.progress}/>
-          <ChevronRight/>
-        </button>
-      })}
-      {!matches.length && <div className="no-match">No openings found.
-        <button className="text-btn" onClick={() => { search(''); filter('all') }}>Show all openings</button>
+    <Filters items={items} group={group} filter={next => {
+      filter(next)
+      if (branch) navigate()
+    }}>{actions?.(visible)}</Filters>
+    {branch && <Breadcrumbs branch={branch} navigate={navigate}/>}
+    <div className="collection" key={group + query + branch?.hash}>
+      {branch && !term ? entries(branch) : visible.map(o =>
+        lineButton(o, folder || !o.summary ? undefined : familyBranch(o.familyId)))}
+      {!visible.length && <div className="no-match">No openings found.
+        <button className="text-btn" onClick={() => { navigate(); filter('all') }}>Show all openings</button>
       </div>}
     </div>
   </>
@@ -103,8 +165,8 @@ function RandomButton({ pick, disabled }: { pick: () => void; disabled?: boolean
 }
 
 export function LibraryPopup({ alphabetical, ...browse }: Browse & { alphabetical: boolean }) {
-  return <OpeningList {...browse} items={orderedOpenings(undefined, alphabetical)}
-    actions={() => <RandomButton pick={() => browse.choose(randomOpening(openings, browse.current))}/>}/>
+  return <OpeningList {...browse} alphabetical={alphabetical} items={orderedOpenings(undefined, alphabetical)}
+    actions={visible => <RandomButton disabled={!visible.length} pick={() => browse.choose(randomOpening(visible, browse.current))}/>}/>
 }
 
 type SaveFolder = (folder: OpeningFolder) => void
@@ -120,7 +182,7 @@ function FolderEditor({ folder, alphabetical, save, close }: {
   return <Modal panel="folder" label={folder ? 'Edit folder' : 'Add Folder'} close={close} title={
     <input aria-label="Folder name" placeholder="Enter folder name" value={name} onChange={e => setName(e.target.value)}/>
   }>
-    <OpeningList items={orderedOpenings(undefined, alphabetical)} selected={selected} toggle={toggle}/>
+    <OpeningList alphabetical={alphabetical} items={orderedOpenings(undefined, alphabetical)} selected={selected} toggle={toggle}/>
     <div className="folder-actions">
       <span role="status">{selected.length} selected</span>
       <button className="primary" disabled={!selected.length}
@@ -148,7 +210,7 @@ function FolderList({ folders, alphabetical, save, remove, filter }: FolderProps
   return <>
     <CollectionPage page="openings">
       <SearchBar query={query} search={search} folders/>
-      <Filters items={openings} filter={filter}><FoldersButton active/></Filters>
+      <Filters items={orderedOpenings(undefined, alphabetical)} filter={filter}><FoldersButton active/></Filters>
       <div className="collection folder-list">
         <button className="choice add-folder" aria-haspopup="dialog" onClick={() => setDialog({ kind: 'add' })}>
           Add Folder <Plus/>
@@ -222,7 +284,7 @@ export function LibraryPage({ hash, folders, save, remove, alphabetical, current
   const choose = (opening: Opening) => practice(opening, folder)
   return <CollectionPage page="openings" title={folder?.name}
     heading={folder && <FolderHeading key={folder.id} folder={folder} save={save}/>}>
-    <OpeningList key={folder?.id ?? 'all'} items={orderedOpenings(folder, alphabetical)}
+    <OpeningList hash={hash} folder={folder} alphabetical={alphabetical} key={folder?.id ?? 'all'} items={orderedOpenings(folder, alphabetical)}
       current={current} progress={progress} choose={choose} initialGroup={folder ? 'all' : initialGroup}
       actions={visible => folder ? <>
         <button className="icon-btn first-opening" title="First opening" aria-label="First opening"

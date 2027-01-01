@@ -4,33 +4,36 @@ import { MoreOptions } from './MoreOptions'
 import { Achievement } from './Achievement'
 import type { Color } from 'chess.js'
 import type { Opening } from './openings'
+import { lineName, type Branch } from './repertoire'
 import { folderPath, type OpeningFolder } from './folders'
-import { isMastered, masteredThisRun, movesPlayed, turn, type Round, type Score } from './trainer'
+import { isMastered, masteredThisRun, moveCount, movesPlayed, turn, type Round, type Score } from './trainer'
 import { Piece } from './Piece'
 import { Pedro } from './Pedro'
 import { colorName } from './Board'
 
-export function OpeningTitle({ opening, index, total, folder, score, browse, requestReset }: {
-  opening: Opening; index: number; total: number; folder?: OpeningFolder
+export function OpeningTitle({ opening, index, total, folder, branch, score, browse, requestReset }: {
+  opening: Opening; index: number; total: number; folder?: OpeningFolder; branch?: Branch
   score: Score | undefined; browse: () => void; requestReset: () => void
 }) {
-  const [name, extra] = opening.name.split(': ')
-  const titleSize = score && name.length > 22 ? 'long compact' : name.length > 18 ? 'long' : ''
+  const { name } = opening
+  const titleSize = name.length > 27 ? 'long full-title'
+    : score && name.length > 22 ? 'long compact' : name.length > 18 ? 'long' : ''
   return <section className="opening-title">
     <div className="eyebrow">
-      <BookOpen/>Opening {index + 1} of {total}
+      <BookOpen/>{folder || !branch ? 'Opening' : 'Line'} {index + 1} of {total}
       {folder && <a href={folderPath(folder)} title={folder.name}>(<span>{folder.name}</span>)</a>}
+      {!folder && branch && <a href={branch.hash} title={branch.label}>(<span>{branch.label}</span>)</a>}
     </div>
     <MoreOptions className="opening-options" label="Opening options" actions={[
       { label: 'Reset progress for this opening', icon: RotateCcw, run: requestReset, danger: true },
     ]}/>
     <h1>
-      <button onClick={browse} aria-label={'Choose opening, current opening ' + opening.name}>
-        <span className={titleSize}>{name}</span><ChevronDown/>
+      <button onClick={browse} aria-label={'Choose opening, current opening ' + lineName(opening)}>
+        <span className={titleSize}>{name.replace(': ', ':\n')}</span><ChevronDown/>
       </button>
       {score && <Achievement mastered={isMastered(score)} iconOnly/>}
     </h1>
-    <div className="variation">{extra || opening.variation}</div>
+    <div className={branch ? 'variation line-title' : 'variation'} title={opening.variation}>{opening.variation}</div>
   </section>
 }
 
@@ -92,7 +95,8 @@ type Props = {
 export function Practice({ round, review, go, undo, step, start, hint, earned, playing, next, shuffle, help }: Props) {
   const [info, setInfo] = useState(false)
   const viewed = review ?? round.ply
-  const count = round.line.opening.moves.length / 2
+  const count = moveCount(round.line.opening, round.side)
+  const whiteOnly = !moveCount(round.line.opening, 'b')
   const played = movesPlayed(round)
   const finished = turn(round) === 'finished'
   function hold(event: PointerEvent<HTMLButtonElement>, direction: -1 | 1) {
@@ -104,6 +108,7 @@ export function Practice({ round, review, go, undo, step, start, hint, earned, p
     <div className="play-as"><span>Play as</span>
       <div className="side-choice">
         {(['w', 'b'] as const).map(side => <button key={side} aria-pressed={round.side === side}
+          disabled={whiteOnly && side === 'b'} title={whiteOnly && side === 'b' ? 'Only White moves in this base line' : undefined}
           className={'side side-' + side} onClick={() => { if (side !== round.side) start(side) }}>
           <Piece code={side + 'k'}/>{colorName(side)}
         </button>)}
@@ -114,7 +119,7 @@ export function Practice({ round, review, go, undo, step, start, hint, earned, p
         <span>{finished ? <Achievement mastered={masteredThisRun(round)}/> : 'Line progress'}</span>
         {earned > 0
           ? <span className="reward" role="status"><Pedro/>+{earned} pedro</span>
-          : <span className="count"><b>{played}</b> / {count} moves</span>}
+          : <span className="count"><b>{played}</b> / {count} {count === 1 ? 'move' : 'moves'}</span>}
       </div>
       <div className="segments" role="progressbar" aria-label="Your moves" aria-valuemin={0} aria-valuenow={played} aria-valuemax={count}>
         {Array.from({ length: count }, (_,i) => <i key={i} className={i < played ? 'filled' : ''}/>)}
@@ -141,7 +146,8 @@ export function Practice({ round, review, go, undo, step, start, hint, earned, p
     <div className="actions">
       {review !== null ? <button className="secondary return" onClick={() => go(null)}>Return to latest move <ArrowRight/></button>
         : <>
-          {finished ? <button className="secondary" onClick={() => start(round.side === 'w' ? 'b' : 'w')}>
+          {finished && whiteOnly ? <button className="secondary" disabled><Piece code="wk"/>White only</button>
+          : finished ? <button className="secondary" onClick={() => start(round.side === 'w' ? 'b' : 'w')}>
             <Piece code={round.side === 'w' ? 'bk' : 'wk'}/>Switch side
           </button> : <button className="secondary hint-button" onClick={hint}
             title={round.hint ? 'Show the move (H)' : 'Highlight the piece (H)'}

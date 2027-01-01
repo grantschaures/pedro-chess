@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { openings } from '../src/openings.ts'
+import { originalLines as openings, openings as baseLines } from '../src/openings.ts'
 import { advance, currentBoard, moveSlides, movesPlayed, prepareLine, record, soundForPly, start, turn } from '../src/trainer.ts'
 import { appendMove, computerChoice, engineCommands, gameState, takeBack } from '../src/continuation.ts'
 
@@ -62,12 +62,12 @@ test('repeated undo restores castling rights, captured pieces and the original o
   ])
 })
 
-test('all openings hand the board to White, with legal continuations for either player', () => {
-  for (const opening of openings) {
+test('all base lines and original drills hand off to the correct side with legal continuations', () => {
+  for (const opening of [...baseLines, ...openings]) {
     const line = prepareLine(opening)
     const next = gameState(line)
     assert.equal(next.result, null)
-    assert.equal(next.color, 'w')
+    assert.equal(next.color, opening.moves.length % 2 ? 'b' : 'w')
     assert.ok(next.legal.length)
     assert.equal(next.legal[0].before, line.moves.at(-1).after)
   }

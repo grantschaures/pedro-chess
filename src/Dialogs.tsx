@@ -1,9 +1,10 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, Fragment, type ReactNode } from 'react'
 import { ArrowLeft, BookOpen, ChartNoAxesColumn, ChevronDown, CircleHelp, Crown, Folder, Lightbulb, MousePointer2,
   Eye, RotateCcw, Settings, Store as StoreIcon, Target, X } from 'lucide-react'
 import type { Color } from 'chess.js'
 import { openings, type Opening } from './openings'
-import { isMastered, scoreFor, type Progress, type Score } from './trainer'
+import { familyBranch, lineName, repertoire } from './repertoire'
+import { isMastered, moveCount, scoreFor, type Progress, type Score } from './trainer'
 import type { Product } from './catalog'
 import { Achievement } from './Achievement'
 import { MoreOptions } from './MoreOptions'
@@ -128,11 +129,24 @@ export function resultLabel(score: Score | undefined) {
 }
 
 export function Stats({ progress, choose, coins }: { progress: Progress; choose: Selection; coins: number }) {
-  const played = openings.filter(o => scoreFor(progress, o, 'w') || scoreFor(progress, o, 'b')).length
+  const [expanded, expand] = useState<string>()
+  const practiced = (o: Opening) => scoreFor(progress, o, 'w') || scoreFor(progress, o, 'b')
+  const played = repertoire.filter(practiced).length
+  function sides(o: Opening) {
+    return (['w', 'b'] as const).map(c => {
+      if (!moveCount(o, c)) return <button key={c} disabled title="Only White moves in this base line"
+        aria-label={o.name + ' is White only'}>–</button>
+      const score = scoreFor(progress, o, c)
+      const label = lineName(o) + ' as ' + (c === 'w' ? 'White' : 'Black') + ' · ' + resultLabel(score)
+      return <button key={c} title={label} aria-label={label} onClick={() => choose(o, c)}>
+        {scoreMark(score)}
+      </button>
+    })
+  }
   const scores = Object.values(progress)
   return <>
     <div className="totals">
-      <div><strong>{played}<small> / {openings.length}</small></strong>Openings</div>
+      <div><strong>{played}<small> / {repertoire.length}</small></strong>Lines practiced</div>
       <div><strong>{scores.reduce((t,s) => t + s.completions, 0)}</strong>Total runs</div>
       <div><strong>{scores.filter(isMastered).length}</strong>Mastered lines</div>
     </div>
@@ -151,16 +165,21 @@ export function Stats({ progress, choose, coins }: { progress: Progress; choose:
     </div>
     <div className="score-row score-head"><span>Opening</span><span>White</span><span>Black</span></div>
     <div className="collection">
-      {openings.map(o => <div key={o.id} className="score-row">
-        <span>{o.name}</span>
-        {(['w', 'b'] as const).map(c => {
-          const score = scoreFor(progress, o, c)
-          const label = o.name + ' as ' + (c === 'w' ? 'White' : 'Black') + ' · ' + resultLabel(score)
-          return <button key={c} title={label} aria-label={label} onClick={() => choose(o, c)}>
-            {scoreMark(score)}
-          </button>
-        })}
-      </div>)}
+      {openings.map(o => {
+        const family = familyBranch(o.familyId)
+        const open = o.id === expanded
+        return <Fragment key={o.id}>
+          <div className="score-row">
+            <button className="score-family" aria-expanded={open} onClick={() => expand(open ? undefined : o.id)}>
+              <ChevronDown/><span>{o.name}<small>{family.lines.filter(practiced).length} / {family.lines.length} variations practiced</small></span>
+            </button>
+            {sides(o)}
+          </div>
+          {open && family.lines.map(line => <div className="score-row score-line" key={line.id}>
+            <span>{line.variation}</span>{sides(line)}
+          </div>)}
+        </Fragment>
+      })}
     </div>
   </>
 }
@@ -261,7 +280,7 @@ export function Help({ mode }: { mode: PracticeMode }) {
   </div>
   return <div className="help-content">
     <h3><BookOpen/> Pick an opening</h3>
-    <p>Click the opening name to browse all {openings.length} drills. Each one follows a specific variation. Choose White to move first or Black to let the computer start.</p>
+    <p>Click the opening name to browse {openings.length} base lines. Some end after White’s first move. Select Variations for longer drills.</p>
     <h3><MousePointer2/> Play the line</h3>
     <p>Drag a piece or click its starting and ending squares. To castle, move the king two squares. A red X marks a legal move outside the opening line.</p>
     <h3><Lightbulb/> Learn the moves</h3>

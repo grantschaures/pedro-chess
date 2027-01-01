@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { availablePedro, buy, catalog, owns } from '../src/catalog.ts'
-import { openings } from '../src/openings.ts'
+import { originalLines as openings } from '../src/openings.ts'
 import { balance, prepareLine, record, resetOpeningProgress, scoreKey, start } from '../src/trainer.ts'
 
 const skin = catalog.find(item => item.kind === 'skin' && item.price > 0)

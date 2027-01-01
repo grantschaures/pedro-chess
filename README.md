@@ -1,13 +1,13 @@
 # Pedro Chess
 
-A local Node.js app for practicing 33 chess openings from either side. It uses React, TypeScript, Vite and chess.js. The board, pieces, artwork and fonts load locally. There is no account, database or remote chess service.
+A local Node.js app for practicing 1,066 lines across 33 chess openings. It uses React, TypeScript, Vite and chess.js. The board, pieces, artwork and fonts load locally. There is no account, database or remote chess service.
 
 ## Play on Windows
 
 Double-click **Start Trainer.cmd**. The launcher opens [the trainer](http://127.0.0.1:3030) in your browser and reuses an existing trainer on that port. Keep the server window open while you play. Use Ctrl+C in that window to stop it.
 
-1. The **Openings** and **Progress** tabs each open a full page. Select a line there to start it, or use **Back to practice** to resume your current run. Click the current opening name to browse the library in a popup over the board. Use **Next opening** to work through the list, or the shuffle button for a random drill.
-2. Choose **White** to start or **Black** to let the computer move first. A side change starts the line over. Flip board changes only your view.
+1. On **Openings**, click an opening name to play its **Base Line** or **Variations** to explore its branches. For example, open **Sicilian Defense → Najdorf Variation → English Attack**. Search by name or ECO from the library, or search within a branch. The opening name on the Practice panel opens the same library in a popup.
+2. Choose **White** to start or **Black** to let the computer move first. Seven base lines end after White’s first move. These are White-only and leave your starting color preference intact. A side change starts the line over. Flip board changes only your view.
 3. Click two squares or drag a piece. To castle, move the king two squares. Illegal moves are ignored. A red X marks a legal move outside the line. Try again from the same position.
 4. **Hint** highlights just the piece to move. **Show Move** adds an arrow to the correct destination. The hint button resets on each new move.
 5. Use **Opening info** for the plan behind the variation. Click a recorded move to inspect an earlier position. Choose **Return to latest move** to resume.
@@ -26,11 +26,17 @@ The **Search depth** slider under **Evaluation bar** sets a target of 4 to 20 ha
 
 ## Continue game against computer
 
-In **Settings**, turn on **Continue game against computer** to keep playing after the drill. The setting starts off. Each opening ends with Black’s move, so if you play White you choose the next move. If you play Black, the computer plays White’s next move automatically. Any first-mastery celebration finishes before play resumes. The opening result and pedro reward are already settled.
+In **Settings**, turn on **Continue game against computer** to keep playing after the drill. The setting starts off. The side to move depends on the last move of the drill. If it’s the computer’s turn, it replies automatically. Any first-mastery celebration finishes before play resumes. The opening result and pedro reward are already settled.
 
 Choose an estimated strength on the **Engine** slider from 250 to 3200 Elo in steps of 50. The default is 1600. The browser runs Stockfish 19 Lite locally when it needs a reply. Below Stockfish’s minimum of 1320 the computer sometimes picks another legal move, more often at lower levels. At 3200 it plays with the strength limit off. Actual strength depends on the position and device.
 
 Use move history as usual. Reviewing pauses the computer until you return to the latest move. Switching the setting off pauses an extended game. Turn it back on to resume, or use **Play again** to restart the drill. The game ends on checkmate, stalemate, insufficient material, threefold repetition or the 50-move rule.
+
+## Exploring variations
+
+Playable lines show an ECO code and a move count. Groups show a branching icon and a line count. On the library page, use the path above the cards or the browser Back button to go up a level.
+
+**Next opening** and shuffle stay within the branch where you started a variation. Click the branch name above the opening to return to it. The 33 base lines have their own practice sequence. The original longer drills are under **Variations** and keep their scores, rewards and folder memberships. On **Progress**, expand a family to see the individual results for White and Black. Each new line earns its own first-mastery reward for each color.
 
 ## Practice folders
 
@@ -42,7 +48,7 @@ Inside a folder, the right arrow starts the first visible opening and shuffle pi
 
 ## Pedro coins
 
-The balance starts at zero. The first mastery of each opening as each color awards one pedro per move you play. For example, the five-move Sicilian drill pays five pedro as White and five more as Black. Each side pays once.
+The balance starts at zero. The first mastery of each opening as each color awards one pedro per move you play. For example, the Sicilian base line pays one pedro per side. The Ruy López base line pays three as White and two as Black. Each side pays once.
 
 Click the balance to see your progress. A green checkmark means **Completed**. You finished the line after playing a legal move outside the line or using a hint. A gold star means **Mastered**. You played the entire line without mistakes or hints. Restart to try again. Later runs keep your best achievement and any coins you earned.
 
@@ -52,7 +58,7 @@ Older scores with a recorded mistake-free, hint-free run keep their star. If an 
 
 Open **Store** to preview a piece skin on your current board or a board background with your current pieces. **Buy & equip** spends the displayed price once and applies the item. **Owned** and **Settings** let you switch between unlocked items for free, including the original Classic pieces and Green, Blue and Walnut boards.
 
-Your balance shows unspent pedro. Resetting an opening keeps your purchases and does not refund them. Each additional skin or board costs 25 pedro, for a total of 300 from a fresh start. Past purchases keep their original cost. Mastering all current lines as both colors earns 384.
+Your balance shows unspent pedro. Resetting an opening keeps your purchases and does not refund them. Each additional skin or board costs 25 pedro, for a total of 300 from a fresh start. Past purchases keep their original cost. Mastering every available side of every current line earns 12,569 pedro.
 
 ## Run from a terminal
 
@@ -71,7 +77,7 @@ Use `npm run dev` for live updates during development. Rebuild with `npm run bui
 
 ## Data and testing
 
-[OPENINGS.md](OPENINGS.md) documents the variations and sources. Edit [src/openings.ts](src/openings.ts) to change the in-memory repertoire. Each line has five to eight moves per side. These are recall drills with one specific continuation per opening. The computer follows the recorded sequence.
+[OPENINGS.md](OPENINGS.md) documents the sources and selection. The 33 base lines and the original longer drills live in [src/openings.ts](src/openings.ts) and the additional lines live in [src/variations.ts](src/variations.ts). Base lines range from one White move to five moves per side. Variations have four to thirteen moves per side. The computer follows the recorded sequence.
 
 The tests play each line from both sides, check standard algebraic notation and board positions, and cover mistakes, hints and scoring. Update the expected repertoire counts in [tests/trainer.test.mjs](tests/trainer.test.mjs) when adding entries.
 

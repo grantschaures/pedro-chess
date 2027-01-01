@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { openings } from '../src/openings.ts'
+import { originalLines as openings } from '../src/openings.ts'
 import { Chess } from 'chess.js'
 import { advance, balance, currentBoard, isMastered, masteredThisRun, materialBalance, moveSlides, movesPlayed, prepareLine, record, scoreKey, soundForPly, start, startingSide, turn } from '../src/trainer.ts'
 
@@ -14,7 +14,7 @@ test('new openings use the selected starting color or draw a fresh random side',
   }
 })
 
-test('the library has 33 distinct openings in the requested groups', () => {
+test('the 33 original longer drills remain in their requested groups', () => {
   assert.equal(openings.length, 33)
   assert.equal(new Set(openings.map(o => o.id)).size, 33)
   assert.equal(new Set(openings.map(o => o.name)).size, 33)
@@ -23,7 +23,7 @@ test('the library has 33 distinct openings in the requested groups', () => {
     assert.equal(members.length, count)
     if (group !== 'other') assert.ok(members.every(o => o.moves[0] === group))
   }
-  assert.deepEqual(openings.find(o => o.name.includes('GOAT')).moves.slice(0, 4), ['e4', 'a6', 'd4', 'c6'])
+  assert.deepEqual(openings.find(o => o.id === 'st-george-goat-horns').moves.slice(0, 4), ['e4', 'a6', 'd4', 'c6'])
 })
 
 for (const opening of openings) {

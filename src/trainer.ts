@@ -28,6 +28,8 @@ export type Round = {
 export function start(line: Line, side: Color): Round {
   // Replaying the same opening discards any moves played beyond the drill.
   if (line.moves.length > line.opening.moves.length) line = prepareLine(line.opening)
+  // A single White move is a drill for White only, never a free win as Black.
+  if (!moveCount(line.opening, side)) side = 'w'
   return { line, side, ply: 0, hints: 0, mistakes: 0, hint: null }
 }
 
@@ -75,9 +77,13 @@ export function soundForPly(line: Line, ply: number) {
   return move.captured ? 'capture' : 'move'
 }
 
+export function moveCount(opening: Opening, side: Color, ply = opening.moves.length) {
+  const turns = Math.min(ply, opening.moves.length) / 2
+  return side === 'w' ? Math.ceil(turns) : Math.floor(turns)
+}
+
 export function movesPlayed({ side, ply, line }: Round) {
-  ply = Math.min(ply, line.opening.moves.length)
-  return side === 'w' ? Math.ceil(ply / 2) : Math.floor(ply / 2)
+  return moveCount(line.opening, side, ply)
 }
 
 export type Action =
@@ -145,7 +151,7 @@ export function balance(progress: Progress): number {
 }
 
 export function record(progress: Progress, round: Round): Progress {
-  if (turn(round) !== 'finished') return progress
+  if (turn(round) !== 'finished' || !movesPlayed(round)) return progress
   const key = scoreKey(round.line.opening, round.side)
   const old = progress[key] ?? { completions: 0 }
   const clean = masteredThisRun(round)

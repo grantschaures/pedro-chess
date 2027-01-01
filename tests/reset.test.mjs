@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { openings } from '../src/openings.ts'
+import { originalLines as openings } from '../src/openings.ts'
 import { advance, balance, isMastered, prepareLine, record, resetOpeningProgress, scoreFor, scoreKey, start } from '../src/trainer.ts'
 
 const opening = openings[0]

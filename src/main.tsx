@@ -3,8 +3,9 @@ import { bindMoveNavigation } from './moveKeys'
 import { createRoot } from 'react-dom/client'
 import type { Color, Move, Square } from 'chess.js'
 import { openings, type Opening } from './openings'
+import { lineName, parentOf, practiceLines, type Branch } from './repertoire'
 import { deleteFolder, orderedOpenings, randomOpening, saveFolder, type FolderStore, type OpeningFolder } from './folders'
-import { advance, balance, currentBoard, materialBalance, moveSlides, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress, type Round } from './trainer'
+import { advance, balance, currentBoard, materialBalance, moveCount, moveSlides, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress, type Round } from './trainer'
 import { Board, defaults } from './Board'
 import { Piece, SkinContext } from './Piece'
 import { appendMove, gameState, takeBack } from './continuation'
@@ -87,6 +88,7 @@ function App() {
   const [purchases, savePurchases] = useStored(purchasesKey, emptyPurchases)
   const [folderStore, saveFolders] = useStored(foldersKey, emptyFolders)
   const [practiceFolderId, setPracticeFolderId] = useState<string>()
+  const [practiceBranch, setPracticeBranch] = useState<Branch>()
   const coins = availablePedro(progress, purchases)
   const owned = catalog.filter(item => owns(purchases, item))
   const settings = { ...preferences }
@@ -113,10 +115,12 @@ function App() {
   const [run, reset] = useState(0)
   const recorded = useRef(-1)
   const { side, line, ply, hint, error } = round
+  const lastChosenSide = useRef(side)
+  const whiteOnly = !moveCount(line.opening, 'b')
   const alphabetical = settings.sortOpeningsAlphabetically
   const practiceFolder = folderStore.folders.find(f => f.id === practiceFolderId && f.openingIds.includes(line.opening.id))
-  const sequence = useMemo(() => practiceFolder ? orderedOpenings(practiceFolder, alphabetical) : openings,
-    [practiceFolder, alphabetical])
+  const sequence = useMemo(() => practiceFolder ? orderedOpenings(practiceFolder, alphabetical)
+    : practiceLines(practiceBranch, alphabetical), [practiceFolder, alphabetical, practiceBranch])
   const index = sequence.indexOf(line.opening)
   const name = line.opening.name
   const multiline = name.length > 32
@@ -160,10 +164,11 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (!practicing) return
+    if (!practicing || whiteOnly) return
+    lastChosenSide.current = side
     try { localStorage.setItem(lastColorKey, JSON.stringify({ side })) }
     catch { /* The current round still remembers the side without storage. */ }
-  }, [side, practicing])
+  }, [side, practicing, whiteOnly])
 
   function go(to: number | null) {
     setCelebrating(false)
@@ -211,10 +216,12 @@ function App() {
     if (page !== 'practice') window.location.hash = 'practice'
   }
 
-  function choose(opening: Opening, color: Color = startingSide(settings.startingColor, side), folder?: OpeningFolder) {
+  function choose(opening: Opening, color: Color = startingSide(settings.startingColor, lastChosenSide.current),
+    folder?: OpeningFolder, branch = parentOf(opening)) {
     setMode('openings')
     const newLine = opening === line.opening ? line : prepareLine(opening)
     setPracticeFolderId(folder?.id)
+    setPracticeBranch(folder ? parentOf(opening) : branch)
     setRound(start(newLine, color))
     setEngineFailed(false)
     setEarned(null)
@@ -228,12 +235,12 @@ function App() {
 
   function requestSwitch(opening: Opening, color?: Color) {
     if (extended && !game?.result) show({ opening, color })
-    else choose(opening, color, practiceFolder)
+    else choose(opening, color, practiceFolder, practiceBranch)
   }
 
   function resetProgress() {
     save(resetOpeningProgress(readStored(progressKey, progress), line.opening))
-    choose(line.opening, side, practiceFolder)
+    choose(line.opening, side, practiceFolder, practiceBranch)
   }
 
   function equip(item: Product) {
@@ -350,6 +357,7 @@ function App() {
       <main className="practice-page" ref={settlePractice}>
         <div className={settings.evaluationBar ? 'stage with-evaluation' : 'stage'}>
           <OpeningTitle opening={line.opening} index={index} total={sequence.length} folder={practiceFolder}
+            branch={practiceBranch}
             score={scoreFor(progress, line.opening, side)}
             browse={() => show('openings')} requestReset={() => show('reset')}/>
           <section className="game" aria-label="Play the opening">
@@ -370,7 +378,7 @@ function App() {
                 correct={review === null && !frame && !extended && last?.color === side ? last.to : undefined}
                 play={play} dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
               {celebrating && earned !== null && <Suspense fallback={null}>
-                <MasteryCelebration name={name} earned={earned} dismiss={dismissCelebration}/>
+                <MasteryCelebration opening={line.opening} side={side} earned={earned} dismiss={dismissCelebration}/>
               </Suspense>}
             </div>
             <Player {...players} color={bottom} top={false}/>
@@ -381,7 +389,7 @@ function App() {
               if (pointerId === undefined) step(direction)
               else navigation.current?.press(direction, pointerId)
             }}
-            start={color => color ? requestSwitch(line.opening, color) : choose(line.opening, side, practiceFolder)}
+            start={color => color ? requestSwitch(line.opening, color) : choose(line.opening, side, practiceFolder, practiceBranch)}
             shuffle={() => requestSwitch(randomOpening(sequence, line.opening))}
             next={() => requestSwitch(sequence[(index + 1) % sequence.length])}
             help={() => show('help')}/>
@@ -394,12 +402,12 @@ function App() {
           <p>You’ll lose the moves played after the opening. Your opening results and pedro will stay saved.</p>
           <div className="reset-actions">
             <button className="secondary" onClick={() => show(null)}>Keep playing</button>
-            <button className="confirm-reset" onClick={() => choose(panel.opening, panel.color, practiceFolder)}>Leave game</button>
+            <button className="confirm-reset" onClick={() => choose(panel.opening, panel.color, practiceFolder, practiceBranch)}>Leave game</button>
           </div>
         </>}
         {panel === 'openings' && <LibraryPopup {...library} choose={choose}/>}
         {panel === 'progress' && stats}
-        {panel === 'reset' && <ResetProgress name={name} cancel={() => show(null)} confirm={resetProgress}/>}
+        {panel === 'reset' && <ResetProgress name={lineName(line.opening)} cancel={() => show(null)} confirm={resetProgress}/>}
         {panel === 'help' && <Help mode={mode}/>}
         {panel === 'settings' && <Options value={settings} change={change} owned={owned}/>}
         {panel === 'promotion' && <div className="promotions">
