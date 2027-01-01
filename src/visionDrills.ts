@@ -37,8 +37,10 @@ export function bestKey({ mode, color, seconds }: Drill) {
   return mode + '.' + color + '.' + seconds
 }
 
-export function recordBest(best: Best | undefined, score: number, date: number): Best {
-  return best && best.score >= score ? best : { score, date }
+export function recordBest(best: Best | undefined, score: number, incorrect: number, date: number) {
+  // The denominator is the number correct, not the total number of guesses.
+  if (!score || incorrect * 2 > score || (best && best.score >= score)) return best
+  return { score, date }
 }
 
 export function secondsLeft(deadline: number, now: number) {

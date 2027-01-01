@@ -139,7 +139,7 @@ function App() {
   const enabled = live && (phase === 'player' || (playing && game.color === side))
   const suggestion = hint && review === null ? line.moves[ply] : undefined
 
-  useSounds(round, settings.sounds)
+  const playSound = useSounds(round, settings.sounds)
 
   useEffect(() => {
     function navigate() {
@@ -318,7 +318,8 @@ function App() {
     {mode === 'vision' && <div hidden={page !== 'practice'}>
       <Suspense fallback={null}>
         <SkinContext.Provider value={settings.skin}>
-          <Vision theme={settings.theme} focus={focus} expand={players.expand} bests={bests} save={saveBests}/>
+          <Vision theme={settings.theme} focus={focus} expand={players.expand} bests={bests} save={saveBests}
+            playSound={playSound}/>
         </SkinContext.Provider>
       </Suspense>
     </div>}

@@ -11,17 +11,44 @@
 .vision-board .square { touch-action: manipulation; cursor: pointer; opacity: 1 }
 .vision-board .square:disabled { cursor: default }
 .vision-board .square > * { pointer-events: none }
+.vision-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  user-select: none;
+  border-radius: inherit;
+  font: 1000 calc(var(--board) * .21)/1 var(--rounded);
+  letter-spacing: -.04em;
+  color: white;
+  text-shadow: 0 3px 0 #19281dc9, 0 4px 16px #121b16aa;
+  -webkit-text-stroke: calc(var(--board) * .01) #1e3225;
+  paint-order: stroke fill;
+}
+.vision-countdown { background: #12201859 }
+.vision-prompt { opacity: 0; animation: vision-prompt 250ms linear }
+@keyframes vision-prompt {
+  0%, 60% { opacity: 1 }
+  100% { opacity: 0 }
+}
 .vision-highlight {
   pointer-events: none;
   position: absolute;
   z-index: 2;
   opacity: 0;
-  animation: vision-feedback 150ms ease-out;
+  animation: vision-feedback 250ms linear;
 }
 .vision-highlight.hover { background: #fff785; opacity: .25; animation: none }
 .vision-highlight.right { background: #02df39 }
 .vision-highlight.wrong { background: #ff1010 }
 @keyframes vision-feedback { from { opacity: .25 } to { opacity: 0 } }
+/* Keep the timed cues even when the site disables movement. */
+@media (prefers-reduced-motion: reduce) {
+  .vision-prompt { animation: vision-prompt 250ms steps(1, end) !important }
+  .vision-highlight:not(.hover) { animation: vision-feedback 250ms steps(1, end) !important }
+}
 
 .vision-panel {
   grid-area: vision;

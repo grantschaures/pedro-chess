@@ -45,9 +45,19 @@ test('all 24 records are independent and ties preserve the first timestamp', () 
     keys.add(bestKey({ mode, color, seconds }))
   }
   assert.equal(keys.size, 24)
-  const best = recordBest(undefined, 6, 100)
+  const best = recordBest(undefined, 6, 0, 100)
   assert.deepEqual(best, { score: 6, date: 100 })
-  assert.equal(recordBest(best, 4, 200), best)
-  assert.equal(recordBest(best, 6, 300), best)
-  assert.deepEqual(recordBest(best, 8, 400), { score: 8, date: 400 })
+  assert.equal(recordBest(best, 4, 0, 200), best)
+  assert.equal(recordBest(best, 6, 0, 300), best)
+  assert.deepEqual(recordBest(best, 8, 0, 400), { score: 8, date: 400 })
+})
+
+test('a best permits at most one miss per two correct answers', () => {
+  const best = { score: 2, date: 100 }
+  assert.deepEqual(recordBest(best, 4, 2, 200), { score: 4, date: 200 })
+  assert.equal(recordBest(best, 4, 3, 200), best)
+  assert.equal(recordBest(undefined, 5, 3, 200), undefined)
+  assert.deepEqual(recordBest(undefined, 5, 2, 200), { score: 5, date: 200 })
+  assert.equal(recordBest(undefined, 0, 0, 200), undefined)
+  assert.equal(recordBest(undefined, 0, 1, 200), undefined)
 })

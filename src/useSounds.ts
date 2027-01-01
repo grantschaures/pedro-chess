@@ -4,8 +4,11 @@ import move from './sounds/move.wav?inline'
 import capture from './sounds/capture.wav?inline'
 import complete from './sounds/complete.wav?inline'
 
+const openingSounds = { move, capture, complete }
+
 function createPlayer() {
   const context = new AudioContext({ latencyHint: 'interactive' })
+  const clips = new Map<string, Promise<AudioBuffer | null>>()
   async function decode(url: string) {
     try {
       const response = await fetch(url)
@@ -14,7 +17,27 @@ function createPlayer() {
       return null
     }
   }
-  return { context, clips: { move: decode(move), capture: decode(capture), complete: decode(complete) } }
+  for (const url of Object.values(openingSounds)) clips.set(url, decode(url))
+
+  function play(url: string) {
+    // Vision clips arrive with the lazy-loaded drill. Decode each only once.
+    const clip = clips.get(url) ?? decode(url)
+    clips.set(url, clip)
+    let cancelled = false
+    let source: AudioBufferSourceNode | undefined
+    clip.then(buffer => {
+      if (cancelled || !buffer || context.state === 'closed') return
+      source = context.createBufferSource()
+      source.buffer = buffer
+      source.connect(context.destination)
+      source.start()
+    })
+    return () => {
+      cancelled = true
+      source?.disconnect()
+    }
+  }
+  return { context, play }
 }
 
 export function useSounds({ line, ply }: Round, enabled: boolean) {
@@ -41,20 +64,11 @@ export function useSounds({ line, ply }: Round, enabled: boolean) {
   // Only a new move on the live board triggers playback. Reviewing a position,
   // requesting a hint or unmuting must never replay the previous sound.
   useEffect(() => {
-    const audio = player.current
     const cue = soundForPly(line, ply)
-    if (!audio || !cue) return
-    const source = audio.context.createBufferSource()
-    let cancelled = false
-    audio.clips[cue].then(buffer => {
-      if (cancelled || !buffer || audio.context.state === 'closed') return
-      source.buffer = buffer
-      source.connect(audio.context.destination)
-      source.start()
-    })
-    return () => {
-      cancelled = true
-      source.disconnect()
-    }
+    if (cue) return player.current?.play(openingSounds[cue])
   }, [line, ply])
+
+  return (url: string) => {
+    if (enabled) player.current?.play(url)
+  }
 }

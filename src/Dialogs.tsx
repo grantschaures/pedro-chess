@@ -243,11 +243,11 @@ export function Options({ value, change, owned }: {
 export function Help({ mode }: { mode: PracticeMode }) {
   if (mode === 'vision') return <div className="help-content">
     <h3><Eye/> Set up a drill</h3>
-    <p>Choose the targets, board orientation, and time. You can show coordinates and pieces for reference. The clock starts as soon as you press Start.</p>
+    <p>Choose the targets, board orientation, and time. You can show coordinates and pieces for reference. Press Start for a countdown. The clock starts with the first target.</p>
     <h3><MousePointer2/> Find the target</h3>
     <p>For a number, click anywhere on that horizontal rank. For a letter, click anywhere on that vertical file. For a coordinate like e4, click the exact square.</p>
     <h3><Target/> Beat your best</h3>
-    <p>Each correct answer scores one point. A missed guess appears crossed out beside the correct answer. Finish the full timer to save a best for that mode, color, and time.</p>
+    <p>Each correct answer scores one point. A missed guess appears crossed out beside the correct answer. To set a personal best, finish the full timer with at least two correct answers for every miss.</p>
     <footer>Dedicated to Pedro</footer>
   </div>
   return <div className="help-content">
