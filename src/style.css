@@ -319,6 +319,7 @@ nav a[aria-current]::after {
 .man { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 1 }
 .man svg, .dragged svg { width: 100%; height: 100%; filter: drop-shadow(0 1.6px 0 rgb(0 0 0 / .12)) }
 .moving { animation: slide .2s cubic-bezier(.16,.7,.36,1) }
+.reviewing .moving { animation-duration: .15s }
 @keyframes slide {
   from { transform: translate(var(--dx), var(--dy)); z-index: 4 }
   to { transform: none; z-index: 4 }
@@ -460,7 +461,7 @@ nav a[aria-current]::after {
 .tabs button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -3px var(--green) }
 .tabs svg { width: 19px; height: 19px; stroke-width: 2.4 }
 .move-nav { display: flex; gap: 4px; margin-left: auto; align-items: center; padding-bottom: 8px }
-.move-nav button { width: 30px; height: 28px; border-radius: 6px; background: #ffffff0e; color: #eee }
+.move-nav button { width: 30px; height: 28px; border-radius: 6px; background: #ffffff0e; color: #eee; touch-action: none; user-select: none }
 .move-nav button:enabled:hover { background: #ffffff20 }
 .move-nav button:disabled { opacity: .38 }
 .move-nav svg { width: 17px; height: 17px }

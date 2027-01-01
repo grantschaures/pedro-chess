@@ -1,4 +1,5 @@
-import { lazy, StrictMode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, StrictMode, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { bindMoveNavigation } from './moveKeys'
 import { createRoot } from 'react-dom/client'
 import type { Color, Move, Square } from 'chess.js'
 import { openings, type Opening } from './openings'
@@ -160,8 +161,22 @@ function App() {
 
   function step(direction: -1 | 1) {
     const next = viewed + direction
-    if (next >= 0 && next <= ply) go(next === ply ? null : next)
+    if (next < 0 || next > ply) return false
+    go(next === ply ? null : next)
+    return next > 0 && next < ply
   }
+
+  const navigation = useRef<ReturnType<typeof bindMoveNavigation> | null>(null)
+  const stepHistory = useEffectEvent(step)
+  useEffect(() => {
+    if (!practicing || panel || !ply) return
+    const controls = bindMoveNavigation(window, stepHistory)
+    navigation.current = controls
+    return () => {
+      controls.close()
+      navigation.current = null
+    }
+  }, [practicing, panel, ply, run])
 
   function choose(opening: Opening, color: Color = startingSide(settings.startingColor, side), folder?: OpeningFolder) {
     const newLine = opening === line.opening ? line : prepareLine(opening)
@@ -250,12 +265,6 @@ function App() {
     if (!practicing || panel) return
     function key(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        if (event.shiftKey || !ply) return
-        event.preventDefault()
-        step(event.key === 'ArrowLeft' ? -1 : 1)
-        return
-      }
       if (event.key.toLowerCase() === 'h') reveal()
       if (event.key.toLowerCase() === 'f') flip(f => !f)
       if (event.key === 'Escape') {
@@ -301,7 +310,7 @@ function App() {
               {multiline ? name.replace(': ', ':\n') : name}
             </h2>
             <Player {...players} color={bottom === 'w' ? 'b' : 'w'} top />
-            <div className="board-frame">
+            <div className={review === null ? 'board-frame' : 'board-frame reviewing'}>
               {settings.evaluationBar && <Suspense fallback={null}>
                 <EvaluationBar key={run + '-' + settings.evaluationDepth} depth={settings.evaluationDepth}
                   history={history} board={board} bottom={bottom}
@@ -319,7 +328,11 @@ function App() {
             </div>
             <Player {...players} color={bottom} top={false}/>
           </section>
-          <Practice key={run} round={round} review={review} go={go} step={step} hint={reveal} earned={earned ?? 0} playing={playing}
+          <Practice key={run} round={round} review={review} go={go} hint={reveal} earned={earned ?? 0} playing={playing}
+            step={(direction, pointerId) => {
+              if (pointerId === undefined) step(direction)
+              else navigation.current?.press(direction, pointerId)
+            }}
             start={(color = side) => choose(line.opening, color, practiceFolder)}
             shuffle={() => choose(randomOpening(sequence, line.opening), undefined, practiceFolder)}
             next={() => choose(sequence[(index + 1) % sequence.length], undefined, practiceFolder)}

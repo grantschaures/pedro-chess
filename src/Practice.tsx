@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { BookOpen, ListOrdered, ArrowLeft, ArrowRight, ChevronDown, Lightbulb, RotateCcw, Shuffle, Check, CircleHelp } from 'lucide-react'
 import { MoreOptions } from './MoreOptions'
 import { Achievement } from './Achievement'
@@ -80,7 +80,7 @@ type Props = {
   earned: number
   review: number | null
   go: (to: number | null) => void
-  step: (direction: -1 | 1) => void
+  step: (direction: -1 | 1, pointerId?: number) => void
   start: (side?: Color) => void
   hint: () => void
   next: () => void
@@ -94,6 +94,11 @@ export function Practice({ round, review, go, step, start, hint, earned, playing
   const count = round.line.opening.moves.length / 2
   const played = movesPlayed(round)
   const finished = turn(round) === 'finished'
+  function hold(event: PointerEvent<HTMLButtonElement>, direction: -1 | 1) {
+    if (!event.isPrimary || event.button !== 0) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    step(direction, event.pointerId)
+  }
   return <section className="controls" aria-label="Practice controls">
     <div className="play-as"><span>Play as</span>
       <div className="side-choice">
@@ -120,9 +125,9 @@ export function Practice({ round, review, go, step, start, hint, earned, playing
         <button aria-pressed={info} onClick={() => setInfo(true)}><BookOpen/>Opening info</button>
         <div className="move-nav" role="group" aria-label="Move history">
           <button aria-label="Previous move" title="Previous move (←)" disabled={viewed === 0}
-            onClick={() => step(-1)}><ArrowLeft/></button>
+            onPointerDown={e => hold(e, -1)} onClick={e => { if (!e.detail) step(-1) }}><ArrowLeft/></button>
           <button aria-label="Next move" title="Next move (→)" disabled={viewed === round.ply}
-            onClick={() => step(1)}><ArrowRight/></button>
+            onPointerDown={e => hold(e, 1)} onClick={e => { if (!e.detail) step(1) }}><ArrowRight/></button>
         </div>
       </div>
       {info ? <About opening={round.line.opening}/> : <MoveList round={round} review={review} go={go} playing={playing}/>}

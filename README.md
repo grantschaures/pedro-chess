@@ -16,7 +16,7 @@ Double-click **Start Trainer.cmd**. The launcher opens [the trainer](http://127.
 
 Right-click any square to toggle a purple highlight. Hold the right mouse button and drag between any two squares, including empty ones, to draw a blue arrow. Blue arrows and orange hints bend at a right angle for knight moves. Left-click anywhere on the board to clear your marks.
 
-Press **H** once for the piece and again for the arrow. Press **F** to flip the board. Use **Left** and **Right** to review played moves one at a time, from the starting position to the latest move. Use Tab or Shift+Tab and Enter to select a piece and its destination. Escape cancels a selection or exits review or focus mode.
+Press **H** once for the piece and again for the arrow. Press **F** to flip the board. Tap a left or right arrow key or the matching button in the opening panel to review one move. Hold either to step through played moves every 150 ms. Use Tab or Shift+Tab and Enter to select a piece and its destination. Escape cancels a selection or exits review or focus mode.
 
 **Settings → Sounds** turns game audio on or off and remembers your choice in this browser. Sounds start enabled. Both sides use a soft tap for a move and a sharper clack for a capture. A bell marks the final move of an opening. Hints, mistakes and move review stay silent.
 
