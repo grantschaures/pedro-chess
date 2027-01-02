@@ -2,17 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { availablePedro, buy, catalog, owns } from '../src/catalog.ts'
-import { originalLines as openings } from '../src/openings.ts'
-import { balance, prepareLine, record, resetOpeningProgress, scoreKey, start } from '../src/trainer.ts'
+import { repertoire } from '../src/repertoire.ts'
+import { balance, moveCount, prepareLine, record, resetOpeningProgress, scoreKey, start } from '../src/trainer.ts'
 
 const skin = catalog.find(item => item.kind === 'skin' && item.price > 0)
 const theme = catalog.find(item => item.kind === 'theme' && item.price > 0)
-const budget = openings.reduce((total, o) => total + o.moves.length, 0)
+const budget = repertoire.reduce((total, o) => total + o.moves.length, 0)
 
-test('elemental sets include every piece on both sides and Deep Space has local artwork', () => {
-  for (const id of ['inferno', 'thunderbolt', 'bedrock', 'space']) {
+test('local artwork has complete sets for both colors and valid SVG references', () => {
+  for (const id of ['inferno', 'thunderbolt', 'bedrock', 'space', 'og-pedro', 'og-pedro-board']) {
     const item = catalog.find(entry => entry.id === id)
-    assert.equal(item?.kind, id === 'space' ? 'theme' : 'skin')
+    assert.equal(item?.kind, ['space', 'og-pedro-board'].includes(id) ? 'theme' : 'skin')
     const svg = readFileSync(new URL('../public/' + id + '.svg', import.meta.url), 'utf8')
     assert.match(svg, /<svg\b/)
     if (item.kind === 'skin') {
@@ -51,16 +51,33 @@ test('every item can be collected with the one-time rewards from both sides', ()
   }
 })
 
-test('each new skin or board costs exactly 25 pedro at checkout', () => {
-  const progress = { [scoreKey(openings[0], 'w')]: { completions: 1, pedro: 25 } }
-  for (const item of catalog.filter(item => item.price > 0)) {
+test('paid items outside the OG Pedro set still cost 25 pedro', () => {
+  const progress = { [scoreKey(repertoire[0], 'w')]: { completions: 1, pedro: 25 } }
+  for (const item of catalog.filter(item => item.price > 0 && item.name !== 'OG Pedro')) {
     assert.equal(item.price, 25)
     assert.deepEqual(buy(progress, {}, item.id), { [item.id]: 25 })
   }
 })
 
+test('OG Pedro skin and board cost 100 each and unlock independently in either order', () => {
+  const pair = catalog.filter(item => item.name === 'OG Pedro')
+  assert.deepEqual(pair.map(item => item.kind), ['skin', 'theme'])
+  const earned = pedro => ({ [scoreKey(repertoire[0], 'w')]: { completions: 1, pedro } })
+  for (const [first, second] of [pair, [...pair].reverse()]) {
+    assert.equal(first.price, 100)
+    assert.equal(buy(earned(99), {}, first.id), null)
+    const one = buy(earned(100), {}, first.id)
+    assert.equal(availablePedro(earned(100), one), 0)
+    assert.ok(owns(one, first) && !owns(one, second))
+    assert.equal(buy(earned(199), one, second.id), null)
+    const both = buy(earned(200), one, second.id)
+    assert.deepEqual(both, { [first.id]: 100, [second.id]: 100 })
+    assert.equal(buy(earned(200), both, first.id), both)
+  }
+})
+
 test('existing purchases keep their original cost when store prices change', () => {
-  const progress = { [scoreKey(openings[0], 'w')]: { completions: 1, pedro: 100 } }
+  const progress = { [scoreKey(repertoire[0], 'w')]: { completions: 1, pedro: 100 } }
   const receipts = { arcade: 5, royal: 60, tide: 5 }
   assert.equal(availablePedro(progress, receipts), 30)
   for (const id of Object.keys(receipts)) {
@@ -69,7 +86,7 @@ test('existing purchases keep their original cost when store prices change', () 
 })
 
 test('purchases require sufficient unspent pedro and a known item', () => {
-  const progress = { [scoreKey(openings[0], 'w')]: { completions: 1, pedro: skin.price } }
+  const progress = { [scoreKey(repertoire[0], 'w')]: { completions: 1, pedro: skin.price } }
   assert.equal(buy(progress, {}, 'missing-item'), null)
   assert.equal(buy({}, {}, skin.id), null)
   const purchases = buy(progress, {}, skin.id)
@@ -80,8 +97,8 @@ test('purchases require sufficient unspent pedro and a known item', () => {
 })
 
 test('switching sets, reloading and mastering a reset line never double-charge or repay', () => {
-  const progress = Object.fromEntries(openings.flatMap(o => ['w', 'b'].map(side =>
-    [scoreKey(o, side), { completions: 1, mastered: true, pedro: o.moves.length / 2 }])))
+  const progress = Object.fromEntries(repertoire.flatMap(o => ['w', 'b'].filter(side => moveCount(o, side)).map(side =>
+    [scoreKey(o, side), { completions: 1, mastered: true, pedro: moveCount(o, side) }])))
   const before = structuredClone(progress)
   const first = buy(progress, {}, skin.id)
   const other = catalog.find(item => item.kind === 'skin' && item.price > 0 && item !== skin)
@@ -89,7 +106,7 @@ test('switching sets, reloading and mastering a reset line never double-charge o
   assert.deepEqual(first, { [skin.id]: skin.price })
   assert.deepEqual(progress, before)
   const saved = JSON.parse(JSON.stringify(purchases))
-  const line = prepareLine(openings[0])
+  const line = prepareLine(repertoire[0])
   const reset = resetOpeningProgress(progress, line.opening)
   const replay = record(reset, { ...start(line, 'w'), ply: line.moves.length })
   for (const item of [skin, other, theme]) {

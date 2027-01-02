@@ -4,6 +4,23 @@
 .atlas { --art: url('/atlas.svg'); --light: #ffe3ac; --dark: #875130 }
 .aurora { --art: url('/aurora.svg'); --light: #d5e4fa; --dark: #24315c }
 .space { --art: url('/space.svg'); --light: #efe5ff; --dark: #493c79 }
+.og-pedro-board {
+  --art: url('/og-pedro-board.svg');
+  --light: #ffe6b5;
+  --dark: #24170e;
+  --tile-light: transparent;
+  --tile-dark: transparent;
+}
+.og-pedro-board .light :is(.rank, .file) { text-shadow: 0 0 2px #ffe9bd, 0 0 4px #ffe9bd }
+.og-pedro-board .dark :is(.rank, .file) { text-shadow: 0 0 2px #120e09, 0 0 4px #120e09 }
+.og-pedro-board .light .legal { background: #2d170e75 }
+.og-pedro-board .dark .legal { background: #ffe9b999 }
+.og-pedro-board .light .capture { border-color: #381e0c88 }
+.og-pedro-board .dark .capture { border-color: #ffe9b999 }
+.og-pedro-board :is(.man, .dragged) svg {
+  filter: drop-shadow(0 0 1px #ffecb7) drop-shadow(0 2px 1px #130d09aa);
+}
+.og-pedro-board .swatch { background: var(--art) center / 400% }
 :is(.tide, .sakura, .atlas, .aurora, .space) {
   --tile-light: color-mix(in srgb, var(--light) 77%, transparent);
   --tile-dark: color-mix(in srgb, var(--dark) 62%, transparent);
@@ -76,6 +93,7 @@
 .skin-art.inferno { background: radial-gradient(ellipse at bottom, #ffe269, #fe6120 47%, #a11b22 72%, #3a101e) }
 .skin-art.thunderbolt { background: radial-gradient(ellipse at bottom, #96f5ff, #3980ee 45%, #3c35a0 72%, #111137) }
 .skin-art.bedrock { background: linear-gradient(#478688, #e8edb1 55%, #78a474 78%, #2a4c40) }
+.skin-art.og-pedro { background: radial-gradient(ellipse at 50% 80%, #ffdfa2, #a3622b 46%, #341b12 78%, #180f0b) }
 .skin-art.classic { background: radial-gradient(ellipse at bottom, #847f73, #42403b 92%) }
 .skin-art::after {
   content: '';
@@ -108,6 +126,8 @@
 .board-art:is(.tide, .sakura, .atlas, .aurora, .space)::after {
   mask-image: linear-gradient(100deg, transparent 10%, #0001 28%, #000c 94%);
 }
+.board-art.og-pedro-board { background-size: 200% }
+.board-art.og-pedro-board::after { content: none }
 
 .modal.preview { width: min(464px, 100vw - 28px) }
 .preview .modal-content { max-height: 94dvh; overflow: auto; overscroll-behavior: contain }

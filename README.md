@@ -74,7 +74,7 @@ Older scores with a recorded mistake-free, hint-free run keep their star. If an 
 
 Open **Store** to preview a piece skin on your current board or a board background with your current pieces. **Buy & equip** spends the displayed price once and applies the item. **Owned** and **Settings** let you switch between unlocked items for free, including the original Classic pieces and Green, Blue and Walnut boards.
 
-Your balance shows unspent pedro. Resetting an opening keeps your purchases and does not refund them. Each additional skin or board costs 25 pedro, for a total of 300 from a fresh start. Past purchases keep their original cost. Mastering every available side of every current line earns 22,993 pedro.
+Your balance shows unspent pedro. Resetting an opening keeps your purchases and does not refund them. The **OG Pedro** piece skin and board cost 100 pedro each and can be purchased separately. Other paid items cost 25 pedro each. Buying the entire collection costs 500 pedro from a fresh start. Past purchases keep their original cost. Mastering every available side of every current line earns 22,993 pedro.
 
 ## Run from a terminal
 

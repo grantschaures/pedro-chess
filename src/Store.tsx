@@ -37,6 +37,11 @@ function Scenery({ skin }: { skin: string }) {
       <path fill="#4042b9" opacity=".65" d="M0 77 29 55l-6 75H0Zm29-22 48 49-54 26Zm109 25 48-23 54 73Z"/>
       <path fill="#80f6ff" opacity=".5" d="m0 112 23 18h100l-46-26Zm138-32 28 50h74Zm48-23 54 7v66Z"/>
     </>}
+    {skin === 'og-pedro' && <g fill="none" stroke="#ffdb95">
+      <path d="M5 130V6H235V130M11 130V12H229V130" opacity=".75"/>
+      <path d="M8 130V9H232V130" strokeWidth="5" strokeDasharray="1.2 2 1.2 2 1.2 2 1.2 9"/>
+      <path d="M16 101Q16 48 78 48Q78 33 120 18Q162 33 162 48Q224 48 224 101" strokeWidth="2" opacity=".42"/>
+    </g>}
     {skin === 'royal' && <g fill="none" stroke="#f7c675" opacity=".7">
       <path d="M4 130V4H236V130M9 130V18Q18 18 18 9H222Q222 18 231 18V130"/>
       <path d="M20 120V64Q20 42 56 26Q86 43 86 56M220 120V64Q220 42 184 26Q154 43 154 56"/>
@@ -74,7 +79,7 @@ function Artwork({ item }: { item: Product }) {
     <Scenery skin={item.id}/>
     <Piece code="bn" skin={item.id} className="figure left"/>
     <Piece code="br" skin={item.id} className="figure right"/>
-    <Piece code={item.id === 'royal' ? 'wk' : 'wq'} skin={item.id} className="figure center"/>
+    <Piece code={item.id === 'royal' || item.id === 'og-pedro' ? 'wk' : 'wq'} skin={item.id} className="figure center"/>
   </span>
 }
 

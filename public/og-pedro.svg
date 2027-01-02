@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <!-- Vertical reflections in the turned metal. The two sets share geometry. -->
+    <linearGradient id="silver">
+      <stop stop-color="#666c78"/><stop offset=".055" stop-color="#f8f3e5"/>
+      <stop offset=".16" stop-color="#b4c6d7"/><stop offset=".22" stop-color="#879bb1"/>
+      <stop offset=".27" stop-color="#d6e4ee"/><stop offset=".36" stop-color="#fffefa"/>
+      <stop offset=".54" stop-color="#fff7df"/><stop offset=".66" stop-color="#dac5a5"/>
+      <stop offset=".72" stop-color="#b0a99f"/><stop offset=".78" stop-color="#656b76"/>
+      <stop offset=".87" stop-color="#f2f1df"/><stop offset=".94" stop-color="#fff"/>
+      <stop offset="1" stop-color="#92897f"/>
+    </linearGradient>
+    <linearGradient id="ebony">
+      <stop stop-color="#080707"/><stop offset=".08" stop-color="#25282f"/>
+      <stop offset=".18" stop-color="#101318"/><stop offset=".25" stop-color="#1c2938"/>
+      <stop offset=".305" stop-color="#5d758c"/><stop offset=".38" stop-color="#233040"/>
+      <stop offset=".49" stop-color="#0d0f15"/><stop offset=".68" stop-color="#080707"/>
+      <stop offset=".81" stop-color="#171417"/><stop offset=".88" stop-color="#504339"/>
+      <stop offset=".94" stop-color="#221f1c"/><stop offset="1" stop-color="#070607"/>
+    </linearGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#774824"/><stop offset=".09" stop-color="#ffe99d"/>
+      <stop offset=".22" stop-color="#b7753e"/><stop offset=".32" stop-color="#fff6cb"/>
+      <stop offset=".6" stop-color="#e8ab5d"/><stop offset=".72" stop-color="#fff5bd"/>
+      <stop offset=".85" stop-color="#c38a4f"/><stop offset="1" stop-color="#f5d68a"/>
+    </linearGradient>
+    <linearGradient id="bevel" x2="0" y2="1">
+      <stop stop-color="#fff6da" stop-opacity=".8"/><stop offset=".25" stop-color="#fff" stop-opacity=".15"/>
+      <stop offset=".51" stop-color="#0b0c14" stop-opacity=".28"/><stop offset=".58" stop-color="#111321" stop-opacity=".55"/>
+      <stop offset=".85" stop-color="#343144" stop-opacity=".22"/><stop offset="1" stop-color="#fff1d2" stop-opacity=".6"/>
+    </linearGradient>
+    <radialGradient id="dome" cx=".33" cy=".22" r=".8">
+      <stop stop-color="#fff"/><stop offset=".09" stop-color="#fff9e3" stop-opacity=".9"/>
+      <stop offset=".19" stop-color="#fff3d3" stop-opacity=".28"/><stop offset=".47" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".74" stop-color="#111121" stop-opacity=".44"/><stop offset=".85" stop-color="#292135" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff1d1" stop-opacity=".27"/>
+    </radialGradient>
+
+    <!-- Common stepped foot with two rings of fine chasing. -->
+    <g id="foot">
+      <path d="M28 66Q50 71 72 66L78 72Q85 76 84 82L82 85V89C79 96 21 96 18 89V85L16 82Q15 76 22 72Z"/>
+      <g fill="none">
+        <path d="M18 84C27 91 73 91 82 84L82 88C74 95 26 95 18 88Z" fill="#080812" fill-opacity=".42" stroke="#110f14" stroke-width="1.4"/>
+        <path d="M18 82C27 90 73 90 82 82" stroke="#fffae0" stroke-width="1.4"/>
+        <path d="M21 74C29 82 71 82 79 74" stroke="#151114" stroke-width="2.3"/>
+        <path d="M21 73C29 81 71 81 79 73M26 68C35 74 65 74 74 68" stroke="url(#gold)" stroke-width="1.8"/>
+        <path d="M24 71C31 78 69 78 76 71" stroke="url(#gold)" stroke-width="4.6" stroke-linecap="butt" stroke-dasharray="1.3 2.35"/>
+        <path d="M21 81Q26 85 39 85M67 84Q74 83 78 81" stroke="#fffbea" stroke-width="1.8" opacity=".7"/>
+      </g>
+    </g>
+    <g id="neck">
+      <path d="M37 39Q50 34 63 39Q61 53 67 59L72 63V67C68 74 32 74 28 67V63L33 59Q39 53 37 39Z"/>
+      <g fill="none">
+        <path d="M37 44Q50 50 63 44L64 50Q50 56 36 50Z" fill="#090615" fill-opacity=".36" stroke="none"/>
+        <path d="M31 61C38 67 62 67 69 61" stroke="#211817" stroke-width="2.3"/>
+        <path d="M32 60C38 66 62 66 68 60M35 55C42 60 58 60 65 55" stroke="url(#gold)" stroke-width="1.6"/>
+        <path d="M34 57.5C41 63 59 63 66 57.5" stroke="url(#gold)" stroke-width="4.2" stroke-linecap="butt" stroke-dasharray="1.2 2"/>
+        <path d="M30 66Q50 72 70 66" stroke="url(#gold)" stroke-width="1.8"/>
+      </g>
+    </g>
+    <g id="ring">
+      <path d="M31 38C31 32 69 32 69 38V42C67 49 33 49 31 42Z"/>
+      <path d="M32 38C34 44 66 44 68 38V42C66 48 34 48 32 42Z" fill="url(#bevel)" stroke="none"/>
+      <path d="M32 38C34 44 66 44 68 38" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    </g>
+    <g id="orb">
+      <circle r="10"/>
+      <circle r="9.6" fill="url(#dome)" stroke="none"/>
+      <path d="M-7 -4Q-5 -8 -1 -8L-4 -5Z" fill="#fff" stroke="none"/>
+    </g>
+    <g id="pawn" transform="translate(10 18) scale(.8)">
+      <use href="#foot"/>
+      <use href="#neck"/>
+      <use href="#ring" y="1"/>
+      <use href="#orb" x="0" transform="translate(50 22) scale(1.93)" stroke-width="1.4"/>
+      <path d="M31 20C34 28 66 28 69 20V27C66 35 34 35 31 27Z" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M32 24C37 32 63 32 68 24" stroke="url(#gold)" fill="none" stroke-width="5" stroke-linecap="butt" stroke-dasharray="1.15 2.9"/>
+    </g>
+    <g id="king">
+      <use href="#foot"/>
+      <use href="#neck"/>
+      <use href="#ring" y="3"/>
+      <path d="M24 28Q50 21 76 28V34L66 45C62 50 38 50 34 45L24 34Z"/>
+      <path d="M26 34Q50 44 74 34L69 41Q50 50 31 41Z" stroke="none" fill="url(#bevel)"/>
+      <ellipse cx="50" cy="29" rx="26" ry="7"/>
+      <ellipse cx="50" cy="29" rx="22" ry="5" fill="#231b19" fill-opacity=".48" stroke="url(#gold)" stroke-width="1.6"/>
+      <path d="M26 33Q50 43 74 33M32 41Q50 49 68 41" stroke="url(#gold)" stroke-width="1.8" fill="none"/>
+      <path d="M29 37Q50 46 71 37" stroke="url(#gold)" stroke-width="5" stroke-linecap="butt" stroke-dasharray="1.4 2.1" fill="none"/>
+      <path d="M44 30V21H33V11H44V3H56V11H67V21H56V30Q50 33 44 30Z" stroke-width="3"/>
+      <path d="M45 4L48 7V15H36L34 12H45ZM56 12H66L63 15H53Z" fill="#ffffec" fill-opacity=".75" stroke="none"/>
+      <path d="M48 17L44 20H35L37 17ZM55 29L52 27V17H63L66 20H55Z" fill="#181320" fill-opacity=".57" stroke="none"/>
+      <path d="M50 7V27M37 16H63" stroke="url(#gold)" stroke-width="1.15" fill="none"/>
+    </g>
+    <g id="queen">
+      <use href="#foot"/>
+      <use href="#neck"/>
+      <use href="#ring" y="4"/>
+      <path d="M22 23L33 42Q50 47 67 42L78 23Q50 15 22 23Z"/>
+      <path d="M22 23L31 14L34 20L40 9L44 17L50 5L56 17L60 9L66 20L69 14L78 23L74 30C64 36 36 36 26 30Z"/>
+      <g stroke="none">
+        <path d="M23 24L31 15L35 32ZM40 10L44 33L50 6L57 33L60 10L66 31L69 15L77 24L74 29Q50 37 26 29Z" fill="url(#bevel)"/>
+        <path d="M40 11L35 31L44 33ZM51 8L56 33L64 31L57 19ZM69 15L69 30L75 26Z" fill="#fffaee" opacity=".44"/>
+        <path d="M32 17L35 30L39 15L34 22ZM50 8V32L44 32ZM60 12L64 30L66 22Z" fill="#100f1e" opacity=".4"/>
+      </g>
+      <path d="M24 25Q50 36 76 25M31 37Q50 45 69 37" stroke="url(#gold)" stroke-width="2" fill="none"/>
+      <g stroke="url(#gold)" stroke-width="1.8">
+        <circle cx="22" cy="22" r="3.7"/><circle cx="34" cy="19" r="3.7"/>
+        <circle cx="50" cy="7" r="4.4"/><circle cx="66" cy="19" r="3.7"/><circle cx="78" cy="22" r="3.7"/>
+      </g>
+      <path d="M50 19L54 25L50 29L46 25Z" fill="url(#gold)" stroke="#603715" stroke-width=".9"/>
+    </g>
+    <g id="bishop">
+      <use href="#foot" transform="translate(4 7.4) scale(.92)"/>
+      <use href="#neck" transform="translate(4 7.4) scale(.92)"/>
+      <use href="#ring" y="4"/>
+      <path d="M50 12Q55 14 61 22L49 33L52 36L64 26C81 53 23 53 33 31Q37 20 50 12Z"/>
+      <path d="M50 13Q55 16 60 22L48 32L52 38L65 28Q70 39 57 42Q32 47 34 31Q39 20 50 13Z" fill="url(#dome)" stroke="none"/>
+      <path d="M49 16Q42 29 43 37L38 35Q38 28 49 16Z" fill="#fff" stroke="none" opacity=".65"/>
+      <path d="M32 37Q50 45 68 37M35 42Q50 49 65 42" stroke="url(#gold)" stroke-width="1.8" fill="none"/>
+      <use href="#orb" transform="translate(50 11) scale(.57)" stroke-width="3.7"/>
+    </g>
+    <g id="rook">
+      <use href="#foot"/>
+      <path d="M31 31H69Q65 50 72 62L74 68C68 74 32 74 26 68L28 62Q35 50 31 31Z"/>
+      <path d="M32 42Q50 49 68 42V49Q50 56 32 49Z" stroke="none" fill="#130f1c" opacity=".4"/>
+      <path d="M32 49Q50 56 68 49M31 55Q50 62 69 55M29 61Q50 68 71 61M27 67Q50 74 73 67" stroke="url(#gold)" stroke-width="1.6" fill="none"/>
+      <path d="M31 52Q50 59 69 52M28 64Q50 71 72 64" stroke="url(#gold)" stroke-width="4.2" stroke-linecap="butt" stroke-dasharray="1.3 2.5" fill="none"/>
+      <path d="M21 16Q50 5 79 16V33L69 42Q50 49 31 42L21 33Z"/>
+      <ellipse cx="50" cy="18" rx="28" ry="6.5" fill="#070714" fill-opacity=".68" stroke="url(#gold)" stroke-width="1.4"/>
+      <path d="M21 31V14L34 16V24L43 25V17H57V25L66 24V16L79 14V31C71 39 29 39 21 31Z"/>
+      <path d="M22 16L33 18M44 19H56M67 18L78 16" stroke="#fff5d4" stroke-width="2" opacity=".78"/>
+      <path d="M22 30C32 38 68 38 78 30M28 37Q50 47 72 37" stroke="url(#gold)" stroke-width="2" fill="none"/>
+      <path d="M25 34Q50 44 75 34" stroke="url(#gold)" stroke-width="4.1" stroke-linecap="butt" stroke-dasharray="1.3 2.6" fill="none"/>
+    </g>
+    <g id="knight">
+      <use href="#foot"/>
+      <path d="M28 67Q27 58 38 50L46 42Q39 41 32 48L24 56L14 54L11 46L27 26L28 20L34 17L32 7L44 14L52 8L53 15
+        Q76 17 84 44L80 43L86 55L81 53L83 66Q55 76 28 67Z"/>
+      <path d="M49 17Q73 18 82 42L77 40L83 52L78 50L81 65L70 68Q72 36 49 17Z"
+        fill="#110f1a" fill-opacity=".65" stroke="none"/>
+      <path d="M54 19L68 27M60 25L75 34M65 32L79 43M69 42L80 52M71 50L80 60M72 59L77 65" fill="none" stroke="url(#gold)" stroke-width="2.1"/>
+      <path d="M15 46L30 26L33 25L21 46L24 53L17 51ZM35 11L41 16L37 20ZM43 22L51 13L48 23Z"
+        fill="#fffcde" fill-opacity=".72" stroke="none"/>
+      <path d="M28 66C31 53 48 52 51 36C56 50 42 57 46 69Z" fill="url(#bevel)" stroke="none"/>
+      <path d="M31 30L37 27L34 32Z" stroke="#201512" stroke-width="1.4" fill="#ffdb83"/>
+      <path d="M34 33L39 31M17 46L20 44M15 50L25 49M32 39Q43 44 50 34" fill="none" stroke="#170f11" stroke-width="2.3"/>
+      <path d="M44 19Q66 33 65 67M23 36L33 46M31 41L49 29M27 46Q38 63 66 46" stroke="#3a2117" stroke-width="3.7" fill="none"/>
+      <path d="M44 19Q66 33 65 67M23 36L33 46M31 41L49 29M27 46Q38 63 66 46" stroke="url(#gold)" stroke-width="2.1" fill="none"/>
+      <circle cx="48" cy="29" r="4" fill="url(#gold)" stroke="#341d0c" stroke-width="1.3"/>
+      <path d="M28 66Q52 73 77 66" stroke="url(#gold)" stroke-width="2" fill="none"/>
+    </g>
+
+    <use id="wp" href="#pawn" fill="url(#silver)" stroke="#231d20" stroke-width="2.9"/>
+    <use id="wr" href="#rook" fill="url(#silver)" stroke="#231d20" stroke-width="2.9"/>
+    <use id="wb" href="#bishop" fill="url(#silver)" stroke="#231d20" stroke-width="2.9"/>
+    <use id="wn" href="#knight" fill="url(#silver)" stroke="#231d20" stroke-width="2.9"/>
+    <use id="wk" href="#king" fill="url(#silver)" stroke="#231d20" stroke-width="2.9"/>
+    <use id="wq" href="#queen" fill="url(#silver)" stroke="#231d20" stroke-width="2.9"/>
+    <use id="bp" href="#pawn" fill="url(#ebony)" stroke="#f4d293" stroke-width="2.05"/>
+    <use id="br" href="#rook" fill="url(#ebony)" stroke="#f4d293" stroke-width="2.05"/>
+    <use id="bb" href="#bishop" fill="url(#ebony)" stroke="#f4d293" stroke-width="2.05"/>
+    <use id="bn" href="#knight" fill="url(#ebony)" stroke="#f4d293" stroke-width="2.05"/>
+    <use id="bk" href="#king" fill="url(#ebony)" stroke="#f4d293" stroke-width="2.05"/>
+    <use id="bq" href="#queen" fill="url(#ebony)" stroke="#f4d293" stroke-width="2.05"/>
+  </defs>
+</svg>

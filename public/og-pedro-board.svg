@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960">
+  <defs>
+    <linearGradient id="brass" x2=".84" y2="1">
+      <stop stop-color="#e5b979"/><stop offset=".25" stop-color="#f4d79e"/>
+      <stop offset=".56" stop-color="#d6ac78"/><stop offset=".84" stop-color="#ecc58b"/>
+      <stop offset="1" stop-color="#c19560"/>
+    </linearGradient>
+    <linearGradient id="lacquer" x2=".75" y2="1">
+      <stop stop-color="#151315"/><stop offset=".4" stop-color="#302723"/>
+      <stop offset=".65" stop-color="#211b1a"/><stop offset="1" stop-color="#140f10"/>
+    </linearGradient>
+    <linearGradient id="wire" x1=".1" y1="0" x2="1" y2=".85">
+      <stop stop-color="#b97a3d"/><stop offset=".24" stop-color="#ffe19a"/>
+      <stop offset=".45" stop-color="#b77a40"/><stop offset=".66" stop-color="#ffda8a"/>
+      <stop offset="1" stop-color="#9f632b"/>
+    </linearGradient>
+    <linearGradient id="glaze" x2="1" y2=".24">
+      <stop stop-color="#532910" stop-opacity=".19"/><stop offset=".38" stop-color="#ffdd91" stop-opacity=".06"/>
+      <stop offset=".55" stop-color="#fff6dd" stop-opacity="0"/><stop offset="1" stop-color="#3a1904" stop-opacity=".17"/>
+    </linearGradient>
+    <!-- Hammer marks in the brass and short burin cuts in the lacquer. -->
+    <pattern id="pits" width="24" height="21" patternUnits="userSpaceOnUse">
+      <path d="M1 0Q2 7 7 5T8 0M15 2Q10 6 16 8T20 3ZM4 9Q-1 12 3 15T8 10ZM12 13Q6 18 12 19T16 15ZM21 11Q17 16 21 17T23 12Z"
+        fill="#a76f39" stroke="#fff0bc" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="slashes" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-27)">
+      <path d="M1 0V6" stroke="#fac577" stroke-width="1.65"/>
+    </pattern>
+    <!-- Raised trunk, scalloped ear, tasseled saddle cloth and ankle bands. -->
+    <path id="elephant" d="M31 48Q33 38 41 35L48 31Q53 30 58 35
+      C75 31 95 34 100 46Q106 54 104 67L110 76Q106 76 101 72L99 59
+      L97 72L103 88L103 98H88Q84 96 88 91L83 77L75 96H62Q59 92 64 89L69 73
+      Q62 75 55 73L61 92L59 97H46L42 82L38 101H23Q20 96 26 92L35 67
+      Q29 66 27 61C19 63 10 58 10 47C10 38 22 29 15 24
+      Q9 21 13 17Q24 16 24 28C24 36 12 48 23 51Q27 52 31 48Z"/>
+    <g id="carving" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#elephant" stroke-width="2"/>
+      <path d="M32 52Q37 49 39 51Q35 55 32 52M27 61Q34 60 36 56Q34 64 18 68L25 61
+        M42 41Q52 32 57 43Q57 54 46 60Q42 56 42 47L37 45Z
+        M47 43L53 41L46 54M33 43L41 46M37 38L45 42M39 62L42 82M43 71L55 73
+        M81 64L83 77M69 73L71 66M87 93H103M63 91H76M46 92H60M25 95H39
+        M13 35L19 38M11 40L17 42M11 46L16 46M12 51L17 49" stroke-width="1.5"/>
+      <path d="M58 35L61 59L79 65L95 52L91 38M62 37L65 55L78 60L91 50L87 36
+        M71 44L77 39L84 45L78 53ZM74 46L77 43L80 46L78 49Z" stroke-width="1.75"/>
+      <path d="M61 63L76 68L95 57M33 72L46 65M30 78L39 73M92 78L98 76" stroke-width="2.4" stroke-dasharray=".7 4"/>
+      <path d="M35 34Q44 28 54 29M38 30L42 26L51 27L55 31" stroke-width="1.8"/>
+    </g>
+    <g id="filigree" fill="none" stroke-width="1.7" stroke-linecap="round">
+      <rect x="6" y="6" width="108" height="108" rx="11"/>
+      <path d="M6 33Q6 6 33 6M87 6Q114 6 114 33M114 87Q114 114 87 114M33 114Q6 114 6 87
+        M23 16Q32 28 53 16T87 20Q95 23 97 15T87 14Q84 19 90 17
+        M27 28Q43 21 34 15T30 18M61 28Q77 30 80 18Q72 13 66 23L73 20
+        M96 32Q108 26 102 22Q96 21 99 27M8 94Q9 82 21 77Q25 68 16 72T15 78
+        M16 95Q24 85 14 86M17 104Q41 111 51 104T74 104T100 104M56 113L60 105L65 113"/>
+    </g>
+    <g id="light">
+      <rect width="120" height="120" fill="#1d1411"/>
+      <rect x="2.5" y="2.5" width="115" height="115" fill="url(#brass)" stroke="#ffdda1"/>
+      <rect x="5" y="5" width="110" height="110" fill="url(#pits)" opacity=".34"/>
+      <g opacity=".58">
+        <use href="#filigree" stroke="#fff1bc" y="1.4"/>
+        <use href="#filigree" stroke="#87512b"/>
+        <use href="#elephant" fill="url(#brass)"/>
+        <use href="#carving" stroke="#fff3c2" y="1.5"/>
+        <use href="#carving" stroke="#855126"/>
+      </g>
+    </g>
+    <g id="dark">
+      <rect width="120" height="120" fill="#120f0d"/>
+      <rect x="3" y="3" width="114" height="114" fill="url(#lacquer)" stroke="url(#wire)" stroke-width="1.3"/>
+      <g opacity=".65">
+        <path d="M4 4H116V20L103 14L98 27L78 21L72 27L49 19L31 28L29 15L12 11L4 23Z
+          M116 22L105 29L96 29L110 46L105 60L116 55ZM4 55L23 70L18 80L5 85Z
+          M4 111L22 99L44 108L63 100L86 109L116 93V116H4Z
+          M46 68L92 53L86 91L81 87L70 74L47 86Z" fill="url(#slashes)" stroke="url(#wire)" stroke-width="1.3"/>
+        <path d="M4 90L19 86L15 94L4 99M115 66L109 67L115 80L105 88M47 19L63 13L59 4M72 27L88 31L90 24M20 47L34 31L28 25"
+          fill="none" stroke="url(#wire)" stroke-width="1.4"/>
+        <use href="#elephant" fill="#171315"/>
+        <use href="#carving" stroke="url(#wire)"/>
+      </g>
+    </g>
+    <g id="pair">
+      <use href="#light"/><use href="#dark" x="120"/>
+      <use href="#dark" y="120"/><use href="#light" x="120" y="120"/>
+    </g>
+    <g id="ranks">
+      <use href="#pair"/><use href="#pair" x="240"/><use href="#pair" x="480"/><use href="#pair" x="720"/>
+    </g>
+    <g id="side">
+      <use href="#ranks" y="480"/><use href="#ranks" y="720"/>
+    </g>
+  </defs>
+  <use href="#side"/>
+  <use href="#side" transform="rotate(180 480 480)"/>
+  <rect width="960" height="960" fill="url(#glaze)"/>
+</svg>
