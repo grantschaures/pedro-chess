@@ -247,7 +247,7 @@ export function Options({ value, change, owned }: {
     <label className="option">Make moves for both colors
       <input type="checkbox" checked={value.bothColors} onChange={e => change({ ...value, bothColors: e.target.checked })}/>
     </label>
-    <label className="option">Computer reply
+    <label className="option">Computer reply speed
       <select value={value.speed} onChange={e => change({ ...value, speed: Number(e.target.value) })}>
         <option value="250">Quick</option><option value="550">Normal</option><option value="1100">Slow</option>
       </select>
