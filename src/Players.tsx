@@ -3,7 +3,7 @@ import type { Color, Move } from 'chess.js'
 import { colorName } from './Board'
 import { Piece } from './Piece'
 import { Achievement } from './Achievement'
-import { masteredThisRun, turn, type Round } from './trainer'
+import { masteredThisRun, nextMoves, turn, type Round } from './trainer'
 
 function Avatar({ human, primary }: { human: boolean; primary: boolean }) {
   return human ? <svg className="avatar" viewBox="0 0 40 40" aria-hidden="true">
@@ -31,14 +31,17 @@ function Status({ round, review, game, bothColors }: { round: Round; review: boo
   if (review) return <span className="status neutral"><History/>Reviewing</span>
   if (game?.result) return <span className="status neutral">{game.result}</span>
   if (game?.retry) return <button className="status failure retry" onClick={game.retry}>Engine unavailable · Retry</button>
-  if (!game && phase === 'finished') return <span className="status"><Achievement mastered={masteredThisRun(round)}/></span>
-  if (phase === 'player' && round.error) return <span className="status failure"><X/>Different line · Try again</span>
+  if (!game && phase === 'finished') return <span className="status">{round.line.live
+    ? <><Check/>Line complete</> : <Achievement mastered={masteredThisRun(round)}/>}</span>
+  if (phase === 'player' && round.error) return <span className="status failure"><X/>{round.line.live ? 'Not a variation' : 'Different line'} · Try again</span>
   if (phase === 'player' && round.hint === 'move') {
-    const move = round.line.moves[round.ply]
+    const choices = nextMoves(round)
+    if (choices.length > 1) return <span className="status yellow"><Lightbulb/>{choices.length} moves shown</span>
+    const move = choices[0]
     return <span className="status yellow"><Lightbulb/>{move.from} → {move.to}</span>
   }
   if (bothColors && phase === 'player') {
-    return <span className="status"><i/>{colorName(round.line.moves[round.ply].color)} to move</span>
+    return <span className="status"><i/>{colorName(nextMoves(round)[0].color)} to move</span>
   }
   if (phase === 'computer' && round.ply) return <span className="status"><Check/>Correct!</span>
   return (game ? game.playerTurn : phase === 'player') ? <span className="status"><i/>Your turn</span> :

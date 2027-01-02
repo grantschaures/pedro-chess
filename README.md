@@ -1,6 +1,6 @@
 # Pedro Chess
 
-A local Node.js app for practicing 1,066 lines across 33 chess openings. It uses React, TypeScript, Vite and chess.js. The board, pieces, artwork and fonts load locally. There is no account, database or remote chess service.
+A local Node.js app for practicing 1,761 lines across 33 chess openings. It uses React, TypeScript, Vite and chess.js. The board, pieces, artwork and fonts load locally. There is no account, database or remote chess service.
 
 ## Play on Windows
 
@@ -26,6 +26,18 @@ Press **H** once for the piece and again for the arrow. Press **F** to flip the 
 
 The **Search depth** slider under **Evaluation bar** sets a target of 4 to 20 half-moves, starting at 16. Higher depths take longer. The bar can show intermediate scores as Stockfish searches. If the engine reaches its 15-second safety limit, the latest available score stays visible.
 
+## Opening practice modes
+
+Use **Practice mode** above **Play as** to choose a drill.
+
+- **Classic** follows the exact base line or variation you picked. Only Classic records achievements and awards pedro.
+- **General** accepts any variation in the selected opening family, including alternate move orders. Click the panel title to pick another family.
+- **Freestyle** starts with all 33 families available. The panel identifies the opening as the moves narrow the possibilities.
+
+In General and Freestyle, each computer turn gives every distinct next move in the remaining lines an equal chance. You can play any of those continuations on your turns. Press **Hint** to highlight all possible starting squares and press it again to see every destination. The drill ends when no longer line matches. **Allow take-backs** lets you undo your last move and its reply to explore a different branch.
+
+Picking a specific line on the **Openings** page always starts Classic. The picker in Practice asks before leaving General for a specific variation or leaving Freestyle for any line.
+
 ## Continue game against computer
 
 In **Settings**, turn on **Continue game against computer** to keep playing after the drill. The setting starts off. The side to move depends on the last move of the drill. If it’s the computer’s turn, it replies automatically. Any first-mastery celebration finishes before play resumes. The opening result and pedro reward are already settled.
@@ -37,6 +49,8 @@ Use move history as usual. Reviewing pauses the computer until you return to the
 ## Exploring variations
 
 Playable lines show an ECO code and a move count. Groups show a branching icon and a line count. On the library page, use the path above the cards or the browser Back button to go up a level.
+
+Every variation named during General or Freestyle practice is searchable in the Opening Library. For example, search for **Franco-Sicilian** and select **Franco-Sicilian Variation (B32)** to practice **1.e4 c5 2.Nf3 Nc6 3.d4 e6** in Classic. General and Freestyle continue from there with **4.d5** or **4.Nc3**.
 
 **Next opening** and shuffle stay within the branch where you started a variation. Click the branch name above the opening to return to it. The 33 base lines have their own practice sequence. The original longer drills are under **Variations** and keep their scores, rewards and folder memberships. On **Progress**, expand a family to see the individual results for White and Black. Each new line earns its own first-mastery reward for each color.
 
@@ -79,9 +93,9 @@ Use `npm run dev` for live updates during development. Rebuild with `npm run bui
 
 ## Data and testing
 
-[OPENINGS.md](OPENINGS.md) documents the sources and selection. The 33 base lines and the original longer drills live in [src/openings.ts](src/openings.ts) and the additional lines live in [src/variations.ts](src/variations.ts). Base lines range from one White move to five moves per side. Variations have four to thirteen moves per side. The computer follows the recorded sequence.
+[OPENINGS.md](OPENINGS.md) documents the sources and selection. The 33 base lines and the original longer drills live in [src/openings.ts](src/openings.ts). The remaining variations come from [src/variations.ts](src/variations.ts) and the named positions in [src/liveBook.ts](src/liveBook.ts).
 
-The tests play each line from both sides, check standard algebraic notation and board positions, and cover mistakes, hints and scoring. Update the expected repertoire counts in [tests/trainer.test.mjs](tests/trainer.test.mjs) when adding entries.
+The tests play each line from both sides, check standard algebraic notation and board positions, and cover mistakes, hints and scoring. Update the expected repertoire counts in [tests/repertoire.test.mjs](tests/repertoire.test.mjs) when adding entries.
 
 Folders, settings, purchases and completed runs use local storage, separately for each browser and origin. Refreshing the Practice page starts the first drill again. Clearing site data removes folders, settings, saved results and purchases. The trainer can still run without persistent browser storage.
 

@@ -1,4 +1,5 @@
 import { openings, originalLines, type Opening } from './openings.ts'
+import { milestones } from './liveBook.ts'
 import { variations } from './variations.ts'
 import { planFor } from './plans.ts'
 
@@ -58,19 +59,24 @@ export function linePreview(opening: Opening, branch: Branch) {
     while (ply < moves.length && moves[ply] === sibling.moves[ply]) ply++
     shared = Math.max(shared, ply)
   }
-  const start = Math.min(shared - shared % 2, moves.length - 2)
-  return (start / 2 + 1) + '. ' + moves[start] + ' ' + moves[start + 1]
+  const turn = Math.floor(Math.min(shared, moves.length - 1) / 2)
+  return (turn + 1) + '. ' + moves.slice(2 * turn, 2 * turn + 2).join(' ')
 }
 
 function buildFamily(root: Opening) {
   const { familyId, group } = root
   const original = originalLines.find(line => line.id === familyId)!
   const { name } = original
-  const lines = variations[familyId].map(([id, eco, variation, san]): Opening => ({
-    id, eco, name, variation, familyId, group, moves: san.split(' '),
-    description: planFor(familyId, variation),
-  }))
-  lines.unshift(original)
+  function drill(id: string, eco: string, variation: string, san: string): Opening {
+    return { id, eco, name, variation, familyId, group, moves: san.split(' '),
+      description: planFor(familyId, variation) }
+  }
+  const lines = [original, ...variations[familyId].map(row => drill(...row))]
+  // Several live move orders can share one name. Only the chosen order gets
+  // a permanent Classic ID, so folders and progress refer to the same drill.
+  for (const [san, eco, variation, id, reply] of milestones[familyId]) {
+    if (id) lines.push(drill(id, eco, variation, reply ? san + ' ' + reply : san))
+  }
   makeBranch(name, '#openings/' + familyId, lines)
   return [root, ...lines]
 }

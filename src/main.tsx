@@ -6,7 +6,8 @@ import type { Color, Move, Square } from 'chess.js'
 import { openings, type Opening } from './openings'
 import { lineName, parentOf, practiceLines, type Branch } from './repertoire'
 import { deleteFolder, orderedOpenings, randomOpening, saveFolder, type FolderStore, type OpeningFolder } from './folders'
-import { advance, balance, currentBoard, materialBalance, moveCount, moveSlides, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress, type Round } from './trainer'
+import { advance, balance, currentBoard, drillLength, materialBalance, moveCount, moveSlides, nextMoves, prepareLine, record, resetOpeningProgress, scoreFor, start, startingSide, turn, type Progress, type Round } from './trainer'
+import { baseOf, liveLine, matchAt, type OpeningMode } from './livePractice'
 import { Board, defaults } from './Board'
 import { Piece, SkinContext } from './Piece'
 import { appendMove, gameState, takeBack } from './continuation'
@@ -16,7 +17,7 @@ import { Player } from './Players'
 import { OpeningTitle, Practice } from './Practice'
 import { useSounds } from './useSounds'
 import type { Best } from './visionDrills'
-import { CollectionPage, Header, Help, Modal, Options, ResetProgress, Stats, type Page, type Panel, type PracticeMode } from './Dialogs'
+import { CollectionPage, Header, Help, Modal, Options, PracticeModes, ResetProgress, Stats, type Page, type Panel, type PracticeMode } from './Dialogs'
 import './style.css'
 import './store.css'
 import './folders.css'
@@ -103,7 +104,7 @@ function App() {
   const page = currentPage(hash)
   const libraryFilters = useRef<LibraryFilters>({ group: 'all', query: '' })
   const [lastLibrary, rememberLibrary] = useState<LibraryView>()
-  const [panel, show] = useState<Panel | { opening: Opening; color?: Color } | null>(null)
+  const [panel, show] = useState<Panel | { kind: 'leave'; proceed: () => void } | { kind: 'classic'; opening: Opening } | null>(null)
   const [promotions, setPromotions] = useState<Move[]>([])
   const [engineFailed, setEngineFailed] = useState(false)
   const [round, setRound] = useState(() => {
@@ -119,22 +120,27 @@ function App() {
   const recorded = useRef(-1)
   const { side, line, ply, hint, error } = round
   const lastChosenSide = useRef(side)
-  const whiteOnly = !moveCount(line.opening, 'b')
+  const openingMode = line.live?.mode ?? 'classic'
+  const whiteOnly = !line.live && !moveCount(line.opening, 'b')
   const alphabetical = settings.sortOpeningsAlphabetically
   const practiceFolder = folderStore.folders.find(f => f.id === practiceFolderId && f.openingIds.includes(line.opening.id))
   const sequence = useMemo(() => practiceFolder ? orderedOpenings(practiceFolder, alphabetical)
     : practiceLines(practiceBranch, alphabetical), [practiceFolder, alphabetical, practiceBranch])
-  const index = sequence.indexOf(line.opening)
-  const name = line.opening.name
+  const base = baseOf(line.opening)
+  const selected = openingMode === 'general' ? base : openingMode === 'classic' ? line.opening : undefined
+  const index = selected ? sequence.indexOf(selected) : -1
+  const name = openingMode === 'general' ? 'General practice'
+    : openingMode === 'freestyle' ? 'Freestyle practice' : line.opening.name
   const multiline = name.length > 32
   const { bothColors } = settings
   const phase = turn(round, bothColors)
   const restored = useMemo(() => settings.allowTakeBacks ? takeBack(round) : round, [settings.allowTakeBacks, round])
   // Undo commits the new game immediately. Only the animation needs the discarded moves.
   const frame = rewind?.after === round ? rewind : undefined
-  const reversingReply = !!frame && frame.from === ply + 2
+  const reversingReply = !!frame && frame.from > ply + 1
   const displayed = frame?.before ?? round
   const viewed = frame ? frame.from - 1 : review ?? ply
+  const match = matchAt(line, review ?? ply)
   const slides = moveSlides(displayed.line, frame?.from ?? cursor?.from ?? viewed - 1, viewed)
   const board = useMemo(() => currentBoard(displayed, viewed), [displayed, viewed])
   const whiteLead = useMemo(() => materialBalance(board), [board])
@@ -144,14 +150,14 @@ function App() {
   const bottom = flipped ? other : side
   const [mode, setMode] = useState<PracticeMode>('openings')
   const practicing = page === 'practice' && mode === 'openings'
-  const extended = ply > line.opening.moves.length
+  const extended = ply > drillLength(line)
   // Wait for scoring and any first-mastery overlay before starting the engine.
-  const game = useMemo(() => earned !== null && !celebrating && (settings.continueGame || extended)
-    ? gameState(line) : null, [earned, celebrating, settings.continueGame, extended, line])
+  const game = useMemo(() => phase === 'finished' && (line.live || earned !== null) && !celebrating && (settings.continueGame || extended)
+    ? gameState(line) : null, [phase, earned, celebrating, settings.continueGame, extended, line])
   const playing = !!game && settings.continueGame && !game.result
   const live = practicing && !panel && review === null && !celebrating && !reversingReply
   const enabled = live && (phase === 'player' || (playing && game.color === side))
-  const suggestion = phase === 'player' && hint && review === null ? line.moves[ply] : undefined
+  const suggestions = phase === 'player' && hint && review === null ? nextMoves(round) : undefined
 
   const playSound = useSounds(round, settings.sounds)
 
@@ -225,11 +231,12 @@ function App() {
   }
 
   function choose(opening: Opening, color: Color = startingSide(settings.startingColor, lastChosenSide.current),
-    folder?: OpeningFolder, branch = parentOf(opening)) {
+    options: { folder?: OpeningFolder; branch?: Branch; mode?: OpeningMode } = {}) {
+    const { folder, branch = parentOf(opening), mode: targetMode = 'classic' } = options
     setMode('openings')
-    const newLine = opening === line.opening ? line : prepareLine(opening)
-    setPracticeFolderId(folder?.id)
-    setPracticeBranch(folder ? parentOf(opening) : branch)
+    const newLine = targetMode === 'classic' ? prepareLine(opening) : liveLine(targetMode, opening)
+    setPracticeFolderId(newLine.live ? undefined : folder?.id)
+    setPracticeBranch(newLine.live ? undefined : folder ? parentOf(opening) : branch)
     setRound(start(newLine, color))
     setEngineFailed(false)
     setEarned(null)
@@ -241,14 +248,28 @@ function App() {
     else if (window.matchMedia('(max-width: 820px)').matches) window.scrollTo(0, 0)
   }
 
-  function requestSwitch(opening: Opening, color?: Color) {
-    if (extended && !game?.result) show({ opening, color })
-    else choose(opening, color, practiceFolder, practiceBranch)
+  const context = { folder: practiceFolder, branch: practiceBranch, mode: openingMode } as const
+  function requestSwitch(opening: Opening, color?: Color, targetMode: OpeningMode = openingMode) {
+    const proceed = () => choose(opening, color, { ...context, mode: targetMode })
+    if (extended && !game?.result) show({ kind: 'leave', proceed })
+    else proceed()
+  }
+
+  function changeOpeningMode(target: OpeningMode) {
+    const opening = openingMode === 'freestyle' && match?.family
+      ? match.named ?? match.family : line.opening
+    requestSwitch(opening, side, target)
+  }
+
+  function pickFromPanel(opening: Opening) {
+    if (openingMode === 'classic') choose(opening)
+    else if (openingMode === 'general' && opening.summary) choose(opening, undefined, { mode: 'general' })
+    else show({ kind: 'classic', opening })
   }
 
   function resetProgress() {
     save(resetOpeningProgress(readStored(progressKey, progress), line.opening))
-    choose(line.opening, side, practiceFolder, practiceBranch)
+    choose(line.opening, side, context)
   }
 
   function equip(item: Product) {
@@ -291,13 +312,16 @@ function App() {
   }
 
   useEffect(() => {
-    if (!practicing || phase !== 'computer' || panel || review !== null) return
-    const timer = window.setTimeout(() => setRound(r => advance(r, { type: 'reply' }, bothColors)), settings.speed)
+    if (!live || phase !== 'computer') return
+    const timer = window.setTimeout(() => {
+      const sample = Math.random()
+      setRound(r => r === round ? advance(r, { type: 'reply', sample }, bothColors) : r)
+    }, settings.speed)
     return () => window.clearTimeout(timer)
-  }, [practicing, phase, round, settings.speed, panel, review, bothColors])
+  }, [live, phase, round, settings.speed, bothColors])
 
   useEffect(() => {
-    if (phase === 'finished' && recorded.current !== run) {
+    if (!round.line.live && phase === 'finished' && recorded.current !== run) {
       recorded.current = run
       const latest = readStored(progressKey, progress)
       const updated = record(latest, round)
@@ -339,7 +363,7 @@ function App() {
     } : null,
     expanded: focus, expand: () => expand(!focus) }
   const stats = <Stats choose={choose} progress={progress} coins={coins}/>
-  const library = { current: line.opening, progress, alphabetical }
+  const library = { current: selected, progress, alphabetical }
 
   return <div className={'shell' + (focus ? ' focus' : '')} id={page}>
     {!focus && <Header page={page} show={show} coins={coins} mode={mode} selectMode={selectMode}
@@ -347,7 +371,7 @@ function App() {
     {page === 'openings' && <Suspense fallback={null}>
       <LibraryPage {...library} hash={hash} folders={folderStore.folders}
         memory={{ filters: libraryFilters, resume: lastLibrary?.hash === hash ? lastLibrary : undefined }}
-        save={updateFolder} remove={removeFolder} practice={(opening, folder) => choose(opening, undefined, folder)}/>
+        save={updateFolder} remove={removeFolder} practice={(opening, folder) => choose(opening, undefined, { folder })}/>
     </Suspense>}
     {page === 'progress' && <CollectionPage page="progress">{stats}</CollectionPage>}
     {page === 'store' && <CollectionPage page="store">
@@ -368,8 +392,8 @@ function App() {
       <main className="practice-page" ref={settlePractice}>
         <div className={settings.evaluationBar ? 'stage with-evaluation' : 'stage'}>
           <OpeningTitle opening={line.opening} index={index} total={sequence.length} folder={practiceFolder}
-            branch={practiceBranch}
-            score={scoreFor(progress, line.opening, side)}
+            branch={practiceBranch} match={match}
+            score={line.live ? undefined : scoreFor(progress, line.opening, side)}
             browse={() => show('openings')} requestReset={() => show('reset')}/>
           <section className="game" aria-label="Play the opening">
             <h2 className={multiline ? 'board-heading multiline' : 'board-heading'} aria-live="polite">
@@ -384,7 +408,7 @@ function App() {
               </Suspense>}
               <Board key={run + '-' + bottom + '-' + (review ?? (rewind ? 'undo-' + rewind.from : 'live'))} board={board} bottom={bottom}
                 enabled={enabled} last={last} slides={slides} settings={settings}
-                highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}
+                suggestions={suggestions} showArrows={hint === 'move'}
                 error={review === null && phase === 'player' ? error : undefined}
                 correct={review === null && !frame && round.manualMoves[ply - 1] ? last?.to : undefined}
                 play={play} dismiss={() => setRound(r => advance(r, { type: 'dismiss' }, bothColors))}/>
@@ -395,28 +419,38 @@ function App() {
             <Player {...players} color={bottom} top={false}/>
           </section>
           <Practice key={run} round={round} bothColors={bothColors} review={review} go={go} hint={reveal} earned={earned ?? 0} playing={playing}
-            undo={restored !== round ? undo : undefined}
+            changeMode={changeOpeningMode} explainModes={() => show('modes')}
+            undo={restored !== round && !reversingReply ? undo : undefined}
             step={(direction, pointerId) => {
               if (pointerId === undefined) step(direction)
               else navigation.current?.press(direction, pointerId)
             }}
-            start={color => color ? requestSwitch(line.opening, color) : choose(line.opening, side, practiceFolder, practiceBranch)}
-            shuffle={() => requestSwitch(randomOpening(sequence, line.opening))}
-            next={() => requestSwitch(sequence[(index + 1) % sequence.length])}
+            start={color => color ? requestSwitch(line.opening, color) : choose(line.opening, side, context)}
+            shuffle={() => requestSwitch(randomOpening(sequence, selected))}
+            next={() => requestSwitch(selected ? sequence[(index + 1) % sequence.length] : line.opening)}
             help={() => show('help')}/>
         </div>
       </main>
     </SkinContext.Provider>}
     {panel && <Suspense fallback={null}>
-      <Modal panel={typeof panel === 'string' ? panel : 'leave'} close={() => show(null)}>
-        {typeof panel === 'object' && <>
+      <Modal panel={typeof panel === 'string' ? panel : panel.kind} close={() => show(null)}>
+        {typeof panel === 'object' && panel.kind === 'leave' && <>
           <p>You’ll lose the moves played after the opening. Your opening results and pedro will stay saved.</p>
           <div className="reset-actions">
             <button className="secondary" onClick={() => show(null)}>Keep playing</button>
-            <button className="confirm-reset" onClick={() => choose(panel.opening, panel.color, practiceFolder, practiceBranch)}>Leave game</button>
+            <button className="confirm-reset" onClick={panel.proceed}>Leave game</button>
           </div>
         </>}
-        {panel === 'openings' && <LibraryPopup {...library} choose={choose}/>}
+        {typeof panel === 'object' && panel.kind === 'classic' && <>
+          <p>Switch to Classic mode to practice <strong>{lineName(panel.opening)}</strong>?</p>
+          {extended && !game?.result && <p>This will end your current game.</p>}
+          <div className="reset-actions">
+            <button className="secondary" onClick={() => show(null)}>Cancel</button>
+            <button className="primary" onClick={() => choose(panel.opening)}>Switch to Classic</button>
+          </div>
+        </>}
+        {panel === 'modes' && <PracticeModes/>}
+        {panel === 'openings' && <LibraryPopup {...library} choose={pickFromPanel}/>}
         {panel === 'progress' && stats}
         {panel === 'reset' && <ResetProgress name={lineName(line.opening)} cancel={() => show(null)} confirm={resetProgress}/>}
         {panel === 'help' && <Help mode={mode}/>}

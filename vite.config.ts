@@ -6,7 +6,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          repertoire: ['./src/variations.ts', './src/plans.ts'],
+          repertoire: ['./src/variations.ts', './src/plans.ts', './src/liveBook.ts'],
           chess: ['chess.js'],
         },
       },

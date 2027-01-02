@@ -65,7 +65,7 @@ function Results({ opening, progress }: { opening: Opening; progress: Progress }
   </span>
 }
 
-type Browse = { current: Opening; progress: Progress; choose: (opening: Opening) => void }
+type Browse = { current: Opening | undefined; progress: Progress; choose: (opening: Opening) => void }
 type ListProps = {
   items: Opening[]
   alphabetical: boolean
@@ -95,7 +95,7 @@ function OpeningList(props: ListProps) {
   const { items, alphabetical, actions, hash, folder } = props
   const { query, search, group, filter } = useListFilters(props.memory, props.initialGroup)
   const [popupBranch, setPopupBranch] = useState(() =>
-    hash === undefined && 'current' in props ? parentOf(props.current) : undefined)
+    hash === undefined && 'current' in props && props.current ? parentOf(props.current) : undefined)
   const branch = hash === undefined ? popupBranch : branchAt(hash)
   const term = query.trim()
   function navigate(target?: Branch) {
@@ -111,10 +111,12 @@ function OpeningList(props: ListProps) {
 
   function lineButton(o: Opening, family?: Branch) {
     const title = branch ? entryLabel(o, branch) : o.name
+    const length = o.moves.length
+    const count = length % 2 ? length + ' half-moves' : length === 2 ? '1 move' : length / 2 + ' moves'
     const info = <>
       <span className="eco">{o.eco}</span>
       <span className="choice-info"><b>{title}</b><span>{o.summary ?? <>
-        {branch ? linePreview(o, branch) : o.variation} · {o.moves.length / 2} moves
+        {branch ? linePreview(o, branch) : o.variation} · {count}
       </>}</span></span>
     </>
     const row = 'selected' in props
@@ -289,7 +291,7 @@ function FolderHeading({ folder, save }: { folder: OpeningFolder; save: SaveFold
 type PageProps = FolderProps & {
   hash: string
   memory: PageMemory
-  current: Opening; progress: Progress; practice: (opening: Opening, folder?: OpeningFolder) => void
+  current: Opening | undefined; progress: Progress; practice: (opening: Opening, folder?: OpeningFolder) => void
 }
 
 export function LibraryPage({ hash, folders, save, remove, alphabetical, current, progress, practice, memory }: PageProps) {

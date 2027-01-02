@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { Chess } from 'chess.js'
 import { openings, originalLines } from '../src/openings.ts'
 import { variations } from '../src/variations.ts'
+import { milestones } from '../src/liveBook.ts'
 import { branchAt, byId, entryLabel, familyBranch, lineName, linePreview, parentOf, practiceLines, repertoire, searchLines } from '../src/repertoire.ts'
 import { orderedOpenings } from '../src/folders.ts'
 import { advance, balance, moveCount, prepareLine, record, resetOpeningProgress, scoreFor, start, turn } from '../src/trainer.ts'
@@ -62,7 +63,7 @@ test('library roots show short summaries and play the exact base sequences', () 
 test('all 33 families keep their original drills and expose every additional line exactly once', () => {
   assert.equal(openings.length, 33)
   assert.deepEqual(Object.keys(variations).sort(), openings.map(o => o.familyId).sort())
-  assert.equal(repertoire.length, 1066)
+  assert.equal(repertoire.length, 1761)
   assert.equal(byId.size, repertoire.length)
   const visited = new Set()
   function visit(branch, root) {
@@ -92,9 +93,31 @@ test('all 33 families keep their original drills and expose every additional lin
     assert.equal(parentOf(root), undefined)
     visit(familyBranch(root.familyId), root)
   }
-  assert.equal(visited.size, 1033)
+  assert.equal(visited.size, 1728)
   for (const original of originalLines) assert.ok(visited.has(original.id))
   assert.equal(practiceLines(undefined, false), openings)
+})
+
+test('each live variation name has exactly one Classic drill in its family', () => {
+  const added = new Set()
+  for (const [family, rows] of Object.entries(milestones)) {
+    const lines = familyBranch(family).lines
+    const byName = new Map(lines.map(line => [line.variation, line]))
+    assert.equal(byName.size, lines.length)
+    for (const [san, eco, name, id, reply] of rows) {
+      const drill = byName.get(name)
+      assert.ok(drill, family + ' · ' + name)
+      if (!id) continue
+      assert.ok(!added.has(id))
+      added.add(id)
+      assert.equal(byId.get(id), drill)
+      assert.equal(drill.eco, eco)
+      assert.equal(drill.moves.join(' '), reply ? san + ' ' + reply : san)
+      assert.ok(searchLines(lines, name).includes(drill))
+      assert.match(linePreview(drill, parentOf(drill)), /^\d+\. \S+( \S+)?$/)
+    }
+  }
+  assert.equal(added.size, 695)
 })
 
 function finish(line, side) {
@@ -110,13 +133,15 @@ function finish(line, side) {
 
 test('every drill has legal SAN, a distinct final position and a reward for each move actually played', () => {
   const positions = new Map()
+  const longDrills = new Set([...originalLines.map(o => o.id), ...Object.values(variations).flat().map(row => row[0])])
   for (const opening of repertoire) {
     const title = lineName(opening)
     assert.match(opening.eco, /^[A-E]\d\d$/, title)
     assert.ok(opening.variation && opening.description, title)
     const line = prepareLine(opening)
     assert.deepEqual(line.moves.map(m => m.san), opening.moves, title)
-    if (!opening.summary) assert.ok(line.moves.length >= 8 && line.moves.length % 2 === 0, title)
+    if (longDrills.has(opening.id)) assert.ok(line.moves.length >= 8 && line.moves.length % 2 === 0, title)
+    if (!opening.summary) assert.ok(line.moves.length >= 2, title)
     const board = new Chess(line.moves.at(-1).after)
     assert.ok(!board.isGameOver(), title)
     const position = board.fen().split(' ').slice(0, 4).join(' ')
@@ -139,6 +164,16 @@ test('every drill has legal SAN, a distinct final position and a reward for each
       assert.equal(balance(record(progress, completed)), count)
     }
   }
+})
+
+test('short variations show complete move numbers and survive folder storage', () => {
+  const [franco] = searchLines(repertoire, 'franco sicilian B32')
+  assert.equal(franco.variation, 'Franco-Sicilian Variation')
+  assert.equal(linePreview(franco, parentOf(franco)), '3. d4 e6')
+  const alapin = familyBranch('sicilian').lines.find(o => o.variation === 'Alapin Variation')
+  assert.equal(linePreview(alapin, parentOf(alapin)), '2. c3')
+  const folder = { id: 'short', name: 'Short', openingIds: [franco.id, alapin.id] }
+  assert.deepEqual(orderedOpenings(JSON.parse(JSON.stringify(folder)), false), [franco, alapin])
 })
 
 test('search finds specific nested variations from the root, with or without accents', () => {

@@ -32,8 +32,8 @@ type Props = {
   enabled: boolean
   last?: Move
   slides: Slide[]
-  highlighted?: Square
-  arrow?: Move
+  suggestions?: Move[]
+  showArrows?: boolean
   error?: Round['error']
   correct?: Square
   settings: Preferences
@@ -57,14 +57,15 @@ function MoveArrow({ move, squares, annotation }: { move: Slide; squares: Square
   </svg>
 }
 
-export function Board({ board, bottom, enabled, last, slides, highlighted, arrow, error, correct, settings, play, dismiss }: Props) {
+export function Board({ board, bottom, enabled, last, slides, suggestions, showArrows, error, correct, settings, play, dismiss }: Props) {
   const grid = useRef<HTMLDivElement>(null)
   const pointer = useRef<Pointer | null>(null)
   const [marks, setMarks] = useState(emptyAnnotations)
   const [selection, select] = useState<Square | null>(null)
+  const hinting = !!suggestions
   useEffect(() => {
-    if (highlighted) select(null)
-  }, [highlighted])
+    if (hinting) select(null)
+  }, [hinting])
   const [drag, setDrag] = useState<Drag | null>(null)
   const [dropped, setDropped] = useState<Slide | null>(null)
   const squares = bottom === 'w' ? SQUARES : reverseSquares
@@ -168,7 +169,7 @@ export function Board({ board, bottom, enabled, last, slides, highlighted, arrow
         sq === selected ? 'selected' : '', drag?.hover === sq ? 'hovered' : '',
         enabled && (own(sq) || selected) ? 'playable' : '',
         checked && piece?.type === 'k' && own(sq) ? 'checked' : '',
-        highlighted === sq ? 'hinted' : '',
+        suggestions?.some(move => move.from === sq) ? 'hinted' : '',
         marks.highlights.includes(sq) ? 'annotated' : '',
         error === sq ? 'mistake' : ''].filter(Boolean).join(' ')
       return <button key={sq} className={classes} aria-label={label} aria-pressed={sq === selected}
@@ -186,7 +187,7 @@ export function Board({ board, bottom, enabled, last, slides, highlighted, arrow
         {correct === sq && !error && <span className="mark good"><Check /></span>}
       </button>
     })}
-    {arrow && <MoveArrow move={arrow} squares={squares} />}
+    {showArrows && suggestions?.map(move => <MoveArrow key={move.lan} move={move} squares={squares}/>)}
     {marks.arrows.map(move => <MoveArrow key={move.from + move.to} move={move} squares={squares} annotation/>)}
     {drag && droppedPiece && <div className="dragged" style={{ left: drag.x, top: drag.y }}>
       <Piece code={droppedPiece.color + droppedPiece.type} />

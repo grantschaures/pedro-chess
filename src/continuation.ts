@@ -1,5 +1,5 @@
 import { Chess, DEFAULT_POSITION, type Move } from 'chess.js'
-import { turn, type Line, type Round } from './trainer.ts'
+import { drillLength, turn, type Line, type Round } from './trainer.ts'
 
 export const minElo = 250
 export const maxElo = 3200
@@ -43,8 +43,17 @@ export function appendMove(round: Round, move: Move): Round {
 export function takeBack(round: Round): Round {
   const { line, side, ply } = round
   const before = line.moves[ply - 1]?.color === side ? ply - 1 : ply - 2
-  if (before < line.opening.moves.length) return round
-  return { ...round, ply: before, line: { ...line, moves: line.moves.slice(0, before) } }
+  if (before >= drillLength(line)) {
+    return { ...round, ply: before, line: { ...line, moves: line.moves.slice(0, before) } }
+  }
+  // In live practice a take-back can also reopen a branch, including after
+  // the first engine reply. Restore the exact options from before the player's move.
+  if (!line.live) return round
+  const target = round.manualMoves.lastIndexOf(true)
+  if (target < 0) return round
+  const live = { ...line.live, positions: line.live.positions.slice(0, target + 1) }
+  return { ...round, ply: target, hint: null, error: undefined, manualMoves: round.manualMoves.slice(0, target),
+    line: { ...line, live, moves: line.moves.slice(0, target) } }
 }
 
 export function enginePosition(moves: Move[]) {

@@ -447,6 +447,25 @@ nav a[aria-current]::after {
   --button: clamp(46px, 5.8vh, 56px);
 }
 .play-as, .progress-label { display: flex; align-items: center; justify-content: space-between; font-weight: 800 }
+.opening-mode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+}
+.opening-mode select {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: #403e3a;
+  color: #faf9f6;
+  font-size: 15px;
+}
+.opening-mode select:hover { background: #504e49 }
+.opening-mode .icon-btn { width: 30px; height: 34px }
+.opening-mode svg { width: 21px; height: 21px; stroke-width: 2.4 }
+.progress-label:last-child { margin-bottom: 0 }
 .side-choice { display: flex; background: #1b1a18; border-radius: 9px; padding: 4px; gap: 3px; width: 71% }
 .side { flex: 1; border-radius: 6px; height: 40px; gap: 6px; color: #b8b7b3; font-weight: 850 }
 .side svg { width: 26px; height: 26px }
@@ -632,7 +651,13 @@ h3 { font-size: 16px; font-weight: 850; gap: 9px }
 .score-row button { height: 35px; color: #888; border-radius: 4px; gap: 4px }
 .score-head { color: var(--muted); font-size: 13px; text-align: center; background: #252422; border-radius: 5px; padding-block: 10px }
 .score-head span:first-child { text-align: left }
-.settings, .confirmation { width: min(440px, calc(100vw - 28px)) }
+.settings, .confirmation, .modal.modes { width: min(440px, calc(100vw - 28px)) }
+.mode-descriptions { overflow: auto; margin: 0 }
+.mode-descriptions dt { color: var(--accent); font-weight: 900; font-size: 17px }
+.mode-descriptions dd { margin: 4px 0 0; color: #e1dfda; line-height: 1.5 }
+.mode-descriptions dd + dt { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--line) }
+.confirmation.classic h2 svg { color: var(--accent) }
+.reset-actions .primary { flex: none; font-size: 16px }
 .confirmation .modal-top { margin-bottom: 12px }
 .confirmation p { color: #d6d4ce; line-height: 1.5; overflow-wrap: anywhere }
 .confirmation p + p { margin-top: 10px }
@@ -888,18 +913,19 @@ kbd:first-child { margin-left: 0 }
   .player { padding-bottom: 8px }
   .player.bottom { padding-top: 8px }
   .controls { display: grid; grid-template-columns: 1fr; border-radius: 10px; gap: 16px; --button: 44px }
-  .play-as { grid-row: 1 }
+  .opening-mode { grid-row: 1 }
+  .play-as { grid-row: 2 }
   .actions { display: contents }
-  .actions > button { grid-row: 2; width: calc(50% - 5px); grid-column: 1 }
+  .actions > button { grid-row: 3; width: calc(50% - 5px); grid-column: 1 }
   .actions > button:nth-child(2) { justify-self: end }
   .actions .return { width: 100% }
-  .progress-area { grid-row: 3 }
-  .history { grid-row: 4; min-height: 170px }
+  .progress-area { grid-row: 4 }
+  .history { grid-row: 5; min-height: 170px }
   .moves { max-height: 288px; flex: auto }
   .about { max-height: none; overflow: visible; flex: auto }
   .move-row { height: 36px }
-  .advance { grid-row: 5 }
-  .help-link { display: flex; grid-row: 6; color: var(--muted); font-size: 14px; height: 30px }
+  .advance { grid-row: 6 }
+  .help-link { display: flex; grid-row: 7; color: var(--muted); font-size: 14px; height: 30px }
   .help-link svg { width: 16px; height: 16px }
   .captures svg { width: 19px; height: 19px }
   .collection-page.openings { grid-template-columns: minmax(0, 1fr) }

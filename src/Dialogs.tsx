@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, Fragment, type ReactNode } from 'react'
-import { ArrowLeft, BookOpen, ChartNoAxesColumn, ChevronDown, CircleHelp, Crown, Folder, Lightbulb, MousePointer2,
+import { ArrowLeft, BookOpen, ChartNoAxesColumn, ChevronDown, CircleHelp, Crown, Folder, Info, Lightbulb, MousePointer2,
   Eye, RotateCcw, Settings, Store as StoreIcon, Target, X } from 'lucide-react'
 import type { Color } from 'chess.js'
 import { openings, type Opening } from './openings'
@@ -16,11 +16,13 @@ import { depthMarks } from './evaluation'
 
 type Collection = 'openings' | 'progress'
 export type Page = 'practice' | 'store' | Collection
-export type Panel = Collection | 'help' | 'settings' | 'reset' | 'promotion'
+export type Panel = Collection | 'help' | 'settings' | 'reset' | 'promotion' | 'modes'
 export type Show = (panel: Panel) => void
 const titles = { openings: 'Opening library', progress: 'Your progress', store: 'Store', preview: 'Preview', promotion: 'Promote pawn', leave: 'Leave this game?',
+  modes: 'Practice modes', classic: 'Switch to Classic?',
   settings: 'Settings', help: 'How to practice', reset: 'Reset progress?', folder: 'Add Folder', deleteFolder: 'Delete folder?' }
 const icons = { openings: BookOpen, progress: ChartNoAxesColumn, store: StoreIcon, preview: Eye, promotion: Crown, leave: CircleHelp,
+  modes: Info, classic: BookOpen,
   settings: Settings, help: CircleHelp, reset: RotateCcw, folder: Folder, deleteFolder: Folder }
 export const pedroDescription = 'Earn one pedro per move the first time you master an opening.'
 
@@ -81,7 +83,7 @@ export function CollectionPage({ page, children, heading, title = titles[page] }
 }
 
 export function Modal({ panel, close, children, title, label }: {
-  panel: Panel | 'preview' | 'folder' | 'deleteFolder' | 'leave'; close: () => void; children: ReactNode; title?: ReactNode; label?: string
+  panel: Panel | 'preview' | 'folder' | 'deleteFolder' | 'leave' | 'classic'; close: () => void; children: ReactNode; title?: ReactNode; label?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const Icon = icons[panel]
@@ -95,8 +97,8 @@ export function Modal({ panel, close, children, title, label }: {
     return () => dialog.close()
   }, [panel])
 
-  const confirmation = panel === 'reset' || panel === 'deleteFolder' || panel === 'leave'
-  return <dialog className={'modal ' + (confirmation ? 'confirmation' : panel)} ref={ref} aria-labelledby="modal-title" onCancel={close}
+  const confirmation = panel === 'reset' || panel === 'deleteFolder' || panel === 'leave' || panel === 'classic'
+  return <dialog className={'modal ' + (confirmation ? 'confirmation ' + panel : panel)} ref={ref} aria-labelledby="modal-title" onCancel={close}
     onClick={event => { if (event.target === ref.current) close() }}>
     <div className="modal-content">
       <div className="modal-top">
@@ -106,6 +108,14 @@ export function Modal({ panel, close, children, title, label }: {
       {children}
     </div>
   </dialog>
+}
+
+export function PracticeModes() {
+  return <dl className="mode-descriptions">
+    <dt>Classic</dt><dd>Practice a specific variation or base line opening.</dd>
+    <dt>General</dt><dd>Practice a randomly selected variation of a chosen base line.</dd>
+    <dt>Freestyle</dt><dd>Practice a randomly selected base line and variation.</dd>
+  </dl>
 }
 
 export function ResetProgress({ name, cancel, confirm }: { name: string; cancel: () => void; confirm: () => void }) {
@@ -291,12 +301,12 @@ export function Help({ mode }: { mode: PracticeMode }) {
     <h3><MousePointer2/> Play the line</h3>
     <p>Drag a piece or click its starting and ending squares. To castle, move the king two squares. A red X marks a legal move outside the opening line.</p>
     <h3><Lightbulb/> Learn the moves</h3>
-    <p>Hint highlights the piece to move. Show Move adds an arrow to its destination. You can also press H once for the piece and again for the arrow.</p>
+    <p>Press Hint or H once to highlight the pieces you can move and again to see their destinations. General and Freestyle show all matching moves.</p>
     <p>Opening info explains the position. Click a recorded move or use the left and right arrows to review played moves. Return to the latest position to continue.</p>
     <h3><Achievement mastered={false}/></h3>
-    <p>Finish the line after playing a different legal move or using a hint to earn a checkmark.</p>
+    <p>Finish a Classic line with a mistake or hint to earn a checkmark.</p>
     <h3><Achievement mastered/></h3>
-    <p>Play the entire line without mistakes or hints to earn a star. {pedroDescription} White and Black earn separately.</p>
+    <p>Play a Classic line without mistakes or hints to earn a star. {pedroDescription} White and Black earn separately.</p>
     <div className="shortcuts"><kbd>H</kbd> Hint <kbd>F</kbd> Flip <kbd>← →</kbd> Review moves <kbd>Enter</kbd> Select</div>
     <footer>Dedicated to Pedro</footer>
   </div>

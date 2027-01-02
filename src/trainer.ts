@@ -1,7 +1,8 @@
 import { Chess, DEFAULT_POSITION, type Color, type Move, type Square } from 'chess.js'
 import type { Opening } from './openings.ts'
+import { follow, liveLine, type LivePath } from './livePractice.ts'
 
-export type Line = { opening: Opening; moves: Move[] }
+export type Line = { opening: Opening; moves: Move[]; live?: LivePath }
 export type StartingColor = 'last' | Color | 'random'
 
 export function startingSide(preference: StartingColor, last: Color, random = Math.random): Color {
@@ -29,9 +30,11 @@ export type Round = {
 
 export function start(line: Line, side: Color): Round {
   // Replaying the same opening discards any moves played beyond the drill.
-  if (line.moves.length > line.opening.moves.length) line = prepareLine(line.opening)
+  if (line.live) {
+    if (line.moves.length) line = liveLine(line.live.mode, line.opening)
+  } else if (line.moves.length > line.opening.moves.length) line = prepareLine(line.opening)
   // A single White move is a drill for White only, never a free win as Black.
-  if (!moveCount(line.opening, side)) side = 'w'
+  if (!line.live && !moveCount(line.opening, side)) side = 'w'
   return { line, side, ply: 0, manualMoves: [], hints: 0, mistakes: 0, hint: null }
 }
 
@@ -66,16 +69,25 @@ export function moveSlides(line: Line, previous: number, viewed: number): Slide[
   return viewed < previous ? slides.map(({ from, to }) => ({ from: to, to: from })) : slides
 }
 
+export function drillLength(line: Line) {
+  return line.live ? line.live.positions.length - 1 : line.opening.moves.length
+}
+
+export function nextMoves({ line, ply }: Round): Move[] {
+  if (line.live) return line.live.positions[ply]?.choices ?? []
+  return ply < line.opening.moves.length ? line.moves.slice(ply, ply + 1) : []
+}
+
 export function turn(round: Round, bothColors = false) {
-  const next = round.line.moves[round.ply]
-  if (!next || round.ply >= round.line.opening.moves.length) return 'finished'
+  const next = nextMoves(round)[0]
+  if (!next) return 'finished'
   return bothColors || next.color === round.side ? 'player' : 'computer'
 }
 
 export function soundForPly(line: Line, ply: number) {
   const move = line.moves[ply - 1]
   if (!move) return null
-  if (ply === line.opening.moves.length) return 'complete'
+  if (ply === drillLength(line) && !line.live?.positions[ply].choices.length) return 'complete'
   return move.captured ? 'capture' : 'move'
 }
 
@@ -84,23 +96,27 @@ export function moveCount(opening: Opening, side: Color, ply = opening.moves.len
   return side === 'w' ? Math.ceil(turns) : Math.floor(turns)
 }
 
-export function movesPlayed({ side, ply, line }: Round) {
+export function movesPlayed({ side, ply, line, manualMoves }: Round, bothColors = false) {
+  if (bothColors) return Math.min(ply, drillLength(line))
+  if (line.live) return manualMoves.filter(Boolean).length
   return moveCount(line.opening, side, ply)
 }
 
 export type Action =
   | { type: 'play'; from: Square; to: Square }
-  | { type: 'reply' }
+  | { type: 'reply'; sample?: number }
   | { type: 'hint' }
   | { type: 'dismiss' }
 
 export function advance(round: Round, action: Action, bothColors = false): Round {
   const phase = turn(round, bothColors)
   if (phase === 'finished') return round
-  const next = round.line.moves[round.ply]
+  const choices = nextMoves(round)
+  let next: Move | undefined
 
   if (action.type === 'reply') {
     if (phase !== 'computer') return round
+    next = choices[Math.floor((action.sample ?? Math.random()) * choices.length)]
   } else {
     if (phase !== 'player') return round
     if (action.type === 'dismiss') return { ...round, error: undefined }
@@ -109,7 +125,8 @@ export function advance(round: Round, action: Action, bothColors = false): Round
       if (round.hint === 'piece') return { ...round, hint: 'move', error: undefined }
       return { ...round, hint: 'piece', hints: round.hints + 1, error: undefined }
     }
-    if (action.from !== next.from || action.to !== next.to) {
+    next = choices.find(move => action.from === move.from && action.to === move.to)
+    if (!next) {
       const legal = currentBoard(round).moves({ square: action.from, verbose: true })
         .some(m => m.to === action.to)
       if (!legal) return round
@@ -117,12 +134,15 @@ export function advance(round: Round, action: Action, bothColors = false): Round
     }
   }
 
-  return { ...round, ply: round.ply + 1, hint: null, error: undefined,
+  const line = round.line.live
+    ? { ...round.line, moves: [...round.line.moves, next], live: follow(round.line.live, next) }
+    : round.line
+  return { ...round, line, ply: round.ply + 1, hint: null, error: undefined,
     manualMoves: [...round.manualMoves, action.type === 'play'] }
 }
 
 export function masteredThisRun(round: Round): boolean {
-  return turn(round) === 'finished' && round.mistakes === 0 && round.hints === 0
+  return !round.line.live && turn(round) === 'finished' && round.mistakes === 0 && round.hints === 0
 }
 
 export type Score = { completions: number; mastered?: boolean; pedro?: number; perfect?: number }
@@ -154,7 +174,7 @@ export function balance(progress: Progress): number {
 }
 
 export function record(progress: Progress, round: Round): Progress {
-  if (turn(round) !== 'finished' || !movesPlayed(round)) return progress
+  if (round.line.live || turn(round) !== 'finished' || !movesPlayed(round)) return progress
   const key = scoreKey(round.line.opening, round.side)
   const old = progress[key] ?? { completions: 0 }
   const clean = masteredThisRun(round)

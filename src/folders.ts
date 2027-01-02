@@ -28,7 +28,7 @@ export function orderedOpenings(folder: OpeningFolder | undefined, alphabetical:
   return alphabetical ? [...items].sort(alphabeticalOrder) : items
 }
 
-export function randomOpening(items: Opening[], current: Opening) {
+export function randomOpening(items: Opening[], current?: Opening) {
   const others = items.filter(o => o !== current)
   return others.length ? others[Math.floor(Math.random() * others.length)] : items[0]
 }

@@ -16,6 +16,7 @@ const plans: Record<string, Record<string, string>> = {
     'Closed': 'White delays the usual exchange on d4. Compare White’s kingside expansion with the space Black can gain on the queenside.',
     'Richter-Rauzer': 'The bishop on g5 puts pressure on the f6-knight. White often follows with Qd2 and long castling to bring a rook to d1.',
     'Alapin': 'The pawn on c3 supports d4 but takes the natural square away from the b1-knight. Black can react immediately in the center.',
+    'Franco-Sicilian Variation': 'Black plays ...e6 to prepare ...d5. White can push d5 to attack the knight on c6 or develop with Nc3 to support e4.',
     'Kan': 'Black plays ...e6 and ...a6 before committing the queenside knight. White can use the extra space to build a broad center.',
     'Scheveningen': 'Black’s pawns on e6 and d6 cover the central squares. White can try a pawn storm before Black frees the position with ...d5.',
     'Lasker-Pelikan': 'The push ...e5 drives the knight off d4 but leaves d5 vulnerable. White can trade a defender to secure that outpost.',
