@@ -97,6 +97,7 @@ export function Practice({ round, bothColors, review, go, undo, step, start, hin
   const [info, setInfo] = useState(false)
   const viewed = review ?? round.ply
   const count = bothColors ? round.line.opening.moves.length : moveCount(round.line.opening, round.side)
+  const unit = bothColors ? 'half-move' : 'move'
   const whiteOnly = !moveCount(round.line.opening, 'b')
   const played = bothColors ? Math.min(round.ply, count) : movesPlayed(round)
   const phase = turn(round, bothColors)
@@ -122,9 +123,9 @@ export function Practice({ round, bothColors, review, go, undo, step, start, hin
         <span>{finished ? <Achievement mastered={masteredThisRun(round)}/> : 'Line progress'}</span>
         {earned > 0
           ? <span className="reward" role="status"><Pedro/>+{earned} pedro</span>
-          : <span className="count"><b>{played}</b> / {count} {count === 1 ? 'move' : 'moves'}</span>}
+          : <span className="count"><b>{played}</b> / {count} {unit}{count !== 1 && 's'}</span>}
       </div>
-      <div className="segments" role="progressbar" aria-label="Your moves" aria-valuemin={0} aria-valuenow={played} aria-valuemax={count}>
+      <div className="segments" role="progressbar" aria-label={`Your ${unit}s`} aria-valuemin={0} aria-valuenow={played} aria-valuemax={count}>
         {Array.from({ length: count }, (_,i) => <i key={i} className={i < played ? 'filled' : ''}/>)}
       </div>
     </div>
