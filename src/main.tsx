@@ -1,5 +1,6 @@
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { bindMoveNavigation } from './moveKeys'
+import type { LibraryFilters, LibraryView } from './Library'
 import { createRoot } from 'react-dom/client'
 import type { Color, Move, Square } from 'chess.js'
 import { openings, type Opening } from './openings'
@@ -100,6 +101,8 @@ function App() {
   const dismissCelebration = useCallback(() => setCelebrating(false), [])
   const [hash, setHash] = useState(() => window.location.hash)
   const page = currentPage(hash)
+  const libraryFilters = useRef<LibraryFilters>({ group: 'all', query: '' })
+  const [lastLibrary, rememberLibrary] = useState<LibraryView>()
   const [panel, show] = useState<Panel | { opening: Opening; color?: Color } | null>(null)
   const [promotions, setPromotions] = useState<Move[]>([])
   const [engineFailed, setEngineFailed] = useState(false)
@@ -124,7 +127,8 @@ function App() {
   const index = sequence.indexOf(line.opening)
   const name = line.opening.name
   const multiline = name.length > 32
-  const phase = turn(round)
+  const { bothColors } = settings
+  const phase = turn(round, bothColors)
   const restored = useMemo(() => settings.allowTakeBacks ? takeBack(round) : round, [settings.allowTakeBacks, round])
   // Undo commits the new game immediately. Only the animation needs the discarded moves.
   const frame = rewind?.after === round ? rewind : undefined
@@ -147,12 +151,16 @@ function App() {
   const playing = !!game && settings.continueGame && !game.result
   const live = practicing && !panel && review === null && !celebrating && !reversingReply
   const enabled = live && (phase === 'player' || (playing && game.color === side))
-  const suggestion = hint && review === null ? line.moves[ply] : undefined
+  const suggestion = phase === 'player' && hint && review === null ? line.moves[ply] : undefined
 
   const playSound = useSounds(round, settings.sounds)
 
   useEffect(() => {
     function navigate() {
+      if (page === 'openings') {
+        rememberLibrary(currentPage(window.location.hash) === 'openings' ? undefined
+          : { hash, ...libraryFilters.current, scroll: window.scrollY })
+      }
       setCelebrating(false)
       setHash(window.location.hash)
       show(null)
@@ -161,7 +169,7 @@ function App() {
     }
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
-  }, [])
+  }, [page, hash])
 
   useEffect(() => {
     if (!practicing || whiteOnly) return
@@ -267,12 +275,12 @@ function App() {
   }
 
   function reveal() {
-    if (enabled && phase === 'player') setRound(r => advance(r, { type: 'hint' }))
+    if (enabled && phase === 'player') setRound(r => advance(r, { type: 'hint' }, bothColors))
   }
 
   function play(from: Square, to: Square) {
     if (!enabled) return
-    if (!game) return setRound(r => advance(r, { type: 'play', from, to }))
+    if (!game) return setRound(r => advance(r, { type: 'play', from, to }, bothColors))
     const choices = game.legal.filter(m => m.from === from && m.to === to)
     if (!choices.length) return
     if (choices.length === 1) setRound(r => appendMove(r, choices[0]))
@@ -284,9 +292,9 @@ function App() {
 
   useEffect(() => {
     if (!practicing || phase !== 'computer' || panel || review !== null) return
-    const timer = window.setTimeout(() => setRound(r => advance(r, { type: 'reply' })), settings.speed)
+    const timer = window.setTimeout(() => setRound(r => advance(r, { type: 'reply' }, bothColors)), settings.speed)
     return () => window.clearTimeout(timer)
-  }, [practicing, phase, round, settings.speed, panel, review])
+  }, [practicing, phase, round, settings.speed, panel, review, bothColors])
 
   useEffect(() => {
     if (phase === 'finished' && recorded.current !== run) {
@@ -323,6 +331,7 @@ function App() {
   })
 
   const players = { round, review: review !== null, history, whiteLead, flip: () => flip(!flipped),
+    bothColors: bothColors && !extended && !(phase === 'finished' && settings.continueGame),
     game: game ? {
       elo: settings.engineElo, playerTurn: game.color === side,
       result: game.result ?? (settings.continueGame ? null : 'Game paused'),
@@ -333,9 +342,11 @@ function App() {
   const library = { current: line.opening, progress, alphabetical }
 
   return <div className={'shell' + (focus ? ' focus' : '')} id={page}>
-    {!focus && <Header page={page} show={show} coins={coins} mode={mode} selectMode={selectMode}/>}
+    {!focus && <Header page={page} show={show} coins={coins} mode={mode} selectMode={selectMode}
+      libraryPath={page === 'openings' ? hash : lastLibrary?.hash ?? '#openings'}/>}
     {page === 'openings' && <Suspense fallback={null}>
       <LibraryPage {...library} hash={hash} folders={folderStore.folders}
+        memory={{ filters: libraryFilters, resume: lastLibrary?.hash === hash ? lastLibrary : undefined }}
         save={updateFolder} remove={removeFolder} practice={(opening, folder) => choose(opening, undefined, folder)}/>
     </Suspense>}
     {page === 'progress' && <CollectionPage page="progress">{stats}</CollectionPage>}
@@ -374,16 +385,16 @@ function App() {
               <Board key={run + '-' + bottom + '-' + (review ?? (rewind ? 'undo-' + rewind.from : 'live'))} board={board} bottom={bottom}
                 enabled={enabled} last={last} slides={slides} settings={settings}
                 highlighted={suggestion?.from} arrow={hint === 'move' ? suggestion : undefined}
-                error={review === null ? error : undefined}
-                correct={review === null && !frame && !extended && last?.color === side ? last.to : undefined}
-                play={play} dismiss={() => setRound(r => advance(r, { type: 'dismiss' }))}/>
+                error={review === null && phase === 'player' ? error : undefined}
+                correct={review === null && !frame && round.manualMoves[ply - 1] ? last?.to : undefined}
+                play={play} dismiss={() => setRound(r => advance(r, { type: 'dismiss' }, bothColors))}/>
               {celebrating && earned !== null && <Suspense fallback={null}>
                 <MasteryCelebration opening={line.opening} side={side} earned={earned} dismiss={dismissCelebration}/>
               </Suspense>}
             </div>
             <Player {...players} color={bottom} top={false}/>
           </section>
-          <Practice key={run} round={round} review={review} go={go} hint={reveal} earned={earned ?? 0} playing={playing}
+          <Practice key={run} round={round} bothColors={bothColors} review={review} go={go} hint={reveal} earned={earned ?? 0} playing={playing}
             undo={restored !== round ? undo : undefined}
             step={(direction, pointerId) => {
               if (pointerId === undefined) step(direction)

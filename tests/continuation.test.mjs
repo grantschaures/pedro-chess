@@ -16,6 +16,27 @@ function play(round, san) {
   return appendMove(round, move)
 }
 
+test('two-color drills hand off at the exact opening boundary regardless of who moves next', () => {
+  for (const opening of [baseLines[0], baseLines[2]]) {
+    const line = prepareLine(opening)
+    for (const side of ['w', 'b']) {
+      let round = start(line, side)
+      for (const { from, to } of line.moves) round = advance(round, { type: 'play', from, to }, true)
+      const game = gameState(round.line)
+      assert.equal(game.color, opening.moves.length % 2 ? 'b' : 'w')
+      assert.equal(turn(round, true), 'finished')
+      const next = game.legal[0]
+      assert.equal(advance(round, { type: 'play', from: next.from, to: next.to }, true), round)
+      const continued = appendMove(round, next)
+      assert.equal(continued.ply, line.moves.length + 1)
+      assert.equal(turn(continued, true), 'finished')
+      assert.deepEqual(record({}, continued), record({}, round))
+      assert.equal(movesPlayed(continued), line.moves.filter(m => m.color === side).length)
+      assert.equal(takeBack(continued).ply, game.color === side ? round.ply : continued.ply)
+    }
+  }
+})
+
 test('take-backs never remove opening moves or the computer’s first continuation as White', () => {
   for (const side of ['w', 'b']) {
     const drill = finish(openings[0], side)

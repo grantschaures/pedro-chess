@@ -152,6 +152,64 @@ function finish(round) {
   return round
 }
 
+test('both colors requires every move by hand and only rewards the selected side', () => {
+  const opening = openings[0]
+  const line = prepareLine(opening)
+  for (const side of ['w', 'b']) {
+    let round = start(line, side)
+    for (const move of line.moves) {
+      assert.equal(turn(round, true), 'player')
+      assert.equal(advance(round, { type: 'reply' }, true), round)
+      assert.deepEqual(record({}, round), {})
+      round = advance(round, { type: 'play', from: move.from, to: move.to }, true)
+    }
+    assert.equal(turn(round, true), 'finished')
+    assert.deepEqual(round.manualMoves, line.moves.map(() => true))
+    assert.deepEqual(record({}, round), {
+      [scoreKey(opening, side)]: { completions: 1, mastered: true, pedro: 5 },
+    })
+    assert.equal(balance(record(record({}, round), finish(start(line, side)))), 5)
+  }
+})
+
+test('a mistake or hint on the other color counts against the selected side', () => {
+  const opening = openings[0]
+  const line = prepareLine(opening)
+  for (const action of [{ type: 'hint' }, { type: 'play', from: 'd2', to: 'd4' }]) {
+    let round = advance(start(line, 'b'), action, true)
+    assert.equal(round.ply, 0)
+    if (action.type === 'hint') {
+      assert.equal(round.hint, 'piece')
+      round = advance(round, action, true)
+      assert.equal(round.hint, 'move')
+    } else {
+      assert.equal(round.error, 'd4')
+      round = advance(round, { type: 'dismiss' }, true)
+      assert.equal(round.error, undefined)
+    }
+    for (const { from, to } of line.moves) round = advance(round, { type: 'play', from, to }, true)
+    assert.deepEqual(record({}, round), {
+      [scoreKey(opening, 'b')]: { completions: 1, mastered: false, pedro: 0 },
+    })
+  }
+})
+
+test('changing control mid-line resumes on the same square and preserves the move history', () => {
+  let round = start(prepareLine(openings[0]), 'w')
+  round = advance(round, { type: 'play', from: 'e2', to: 'e4' })
+  assert.equal(turn(round), 'computer')
+  assert.equal(turn(round, true), 'player')
+  const c5 = { type: 'play', from: 'c7', to: 'c5' }
+  assert.equal(advance(round, c5), round)
+  round = advance(round, c5, true)
+  round = advance(round, { type: 'play', from: 'g1', to: 'f3' }, true)
+  assert.equal(turn(round, false), 'computer')
+  round = advance(round, { type: 'reply' })
+  assert.deepEqual(round.manualMoves, [true, true, true, false])
+  assert.equal(turn(round, true), 'player')
+  assert.equal(round.side, 'w')
+})
+
 test('hint levels restart for every move and the first hint alone disqualifies a run', () => {
   const line = prepareLine(openings[0])
   const initial = start(line, 'b')

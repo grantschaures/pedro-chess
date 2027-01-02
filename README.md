@@ -14,6 +14,8 @@ Double-click **Start Trainer.cmd**. The launcher opens [the trainer](http://127.
 6. Finish the line to log a run. **Progress** stores your best achievement for each color in this browser.
 7. To start an opening over with a clean record, click **…** in the top right of its panel and choose **Reset progress for this opening**. Confirm to clear the runs and achievements for both colors. You keep your pedro, and each color can earn its reward only once.
 
+Enable **Settings → Make moves for both colors** to enter the whole opening, starting with White. The green avatar marks your **Play as** color and the blue avatar marks the other side. Hints and mistakes on either side affect mastery. Only the selected color earns progress and pedro, at its usual rate. If **Continue game against computer** is enabled, Stockfish takes over the opposite side once the drill ends.
+
 Right-click any square to toggle a purple highlight. Hold the right mouse button and drag between any two squares, including empty ones, to draw a blue arrow. Blue arrows and orange hints bend at a right angle for knight moves. Left-click anywhere on the board to clear your marks.
 
 Press **H** once for the piece and again for the arrow. Press **F** to flip the board. Tap a left or right arrow key or the matching button in the opening panel to review one move. Hold either to step through played moves every 150 ms. Use Tab or Shift+Tab and Enter to select a piece and its destination. Escape cancels a selection or exits review or focus mode.

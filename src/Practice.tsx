@@ -61,7 +61,7 @@ function MoveList({ round, review, go, playing }: Pick<Props, 'round' | 'review'
           if (n >= ply) return <span key={n} className="unplayed">–</span>
           return <button key={n} className={'notation' + (current === n + 1 ? ' latest' : '')}
             title={'View position after ' + m.san} onClick={() => go(n + 1 === ply ? null : n + 1)}>
-            {m.san}{n < line.opening.moves.length && m.color === round.side && <Check/>}
+            {m.san}{round.manualMoves[n] && <Check/>}
           </button>
         })}
       </div>
@@ -79,6 +79,7 @@ function About({ opening }: { opening: Opening }) {
 
 type Props = {
   round: Round
+  bothColors: boolean
   playing: boolean
   earned: number
   review: number | null
@@ -92,13 +93,15 @@ type Props = {
   help: () => void
 }
 
-export function Practice({ round, review, go, undo, step, start, hint, earned, playing, next, shuffle, help }: Props) {
+export function Practice({ round, bothColors, review, go, undo, step, start, hint, earned, playing, next, shuffle, help }: Props) {
   const [info, setInfo] = useState(false)
   const viewed = review ?? round.ply
-  const count = moveCount(round.line.opening, round.side)
+  const count = bothColors ? round.line.opening.moves.length : moveCount(round.line.opening, round.side)
   const whiteOnly = !moveCount(round.line.opening, 'b')
-  const played = movesPlayed(round)
-  const finished = turn(round) === 'finished'
+  const played = bothColors ? Math.min(round.ply, count) : movesPlayed(round)
+  const phase = turn(round, bothColors)
+  const finished = phase === 'finished'
+  const nextMove = round.line.moves[round.ply]
   function hold(event: PointerEvent<HTMLButtonElement>, direction: -1 | 1) {
     if (!event.isPrimary || event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -151,9 +154,9 @@ export function Practice({ round, review, go, undo, step, start, hint, earned, p
             <Piece code={round.side === 'w' ? 'bk' : 'wk'}/>Switch side
           </button> : <button className="secondary hint-button" onClick={hint}
             title={round.hint ? 'Show the move (H)' : 'Highlight the piece (H)'}
-            disabled={turn(round) !== 'player' || round.hint === 'move'}>
-            {round.hint
-              ? <><Piece code={round.side + round.line.moves[round.ply].piece}/>{round.hint === 'piece' ? 'Show Move' : 'Move shown'}</>
+            disabled={phase !== 'player' || round.hint === 'move'}>
+            {phase === 'player' && round.hint
+              ? <><Piece code={nextMove.color + nextMove.piece}/>{round.hint === 'piece' ? 'Show Move' : 'Move shown'}</>
               : <><Lightbulb className="bulb"/>Hint</>}
           </button>}
           <button className="secondary" onClick={() => start()}><RotateCcw/>{finished ? 'Play again' : 'Restart'}</button>

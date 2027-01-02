@@ -1,9 +1,9 @@
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useState, type ReactNode, type RefObject } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Folder, GitFork, Pencil, Plus, Search, Shuffle, Trash2 } from 'lucide-react'
 import { CollectionPage, Modal, resultLabel, scoreMark } from './Dialogs'
 import { MoreOptions } from './MoreOptions'
 import type { Opening } from './openings'
-import { alphabeticalOrder, branchAt, entryLabel, familyBranch, linePreview, searchLines, type Branch } from './repertoire'
+import { alphabeticalOrder, branchAt, entryLabel, familyBranch, linePreview, parentOf, searchLines, type Branch } from './repertoire'
 import { folderName, folderPath, foldersPath, orderedOpenings, randomOpening, type OpeningFolder } from './folders'
 import { moveCount, scoreFor, type Progress, type Score } from './trainer'
 
@@ -11,6 +11,21 @@ const filters = [
   ['all', 'All'], ['e4', '1. e4'], ['d4', '1. d4'], ['other', 'Other'],
 ] as const
 type Group = typeof filters[number][0]
+
+export type LibraryFilters = { group: Group; query: string }
+export type LibraryView = LibraryFilters & { hash: string; scroll: number }
+type PageMemory = { resume?: LibraryView; filters: RefObject<LibraryFilters> }
+
+// Only the full page saves its location. The practice picker and folder editor are independent.
+function useListFilters(memory?: PageMemory, initialGroup: Group = 'all') {
+  const [query, search] = useState(memory?.resume?.query ?? '')
+  const [group, filter] = useState(memory?.resume?.group ?? initialGroup)
+  const filters = memory?.filters
+  useLayoutEffect(() => {
+    if (filters) filters.current = { group, query }
+  }, [filters, group, query])
+  return { query, search, group, filter }
+}
 
 function SearchBar({ query, search, folders = false }: {
   query: string; search: (text: string) => void; folders?: boolean
@@ -55,6 +70,7 @@ type ListProps = {
   items: Opening[]
   alphabetical: boolean
   initialGroup?: Group
+  memory?: PageMemory
   folder?: OpeningFolder
   hash?: string
   actions?: (visible: Opening[]) => ReactNode
@@ -77,9 +93,9 @@ function Breadcrumbs({ branch, navigate }: { branch: Branch; navigate: (target?:
 // The picker owns its selection outside this filterable list so changing tabs keeps every pick.
 function OpeningList(props: ListProps) {
   const { items, alphabetical, actions, hash, folder } = props
-  const [query, search] = useState('')
-  const [group, filter] = useState<Group>(props.initialGroup ?? 'all')
-  const [popupBranch, setPopupBranch] = useState<Branch>()
+  const { query, search, group, filter } = useListFilters(props.memory, props.initialGroup)
+  const [popupBranch, setPopupBranch] = useState(() =>
+    hash === undefined && 'current' in props ? parentOf(props.current) : undefined)
   const branch = hash === undefined ? popupBranch : branchAt(hash)
   const term = query.trim()
   function navigate(target?: Branch) {
@@ -201,8 +217,8 @@ type FolderProps = {
 }
 type FolderDialog = { kind: 'add' } | { kind: 'edit' | 'delete'; id: string }
 
-function FolderList({ folders, alphabetical, save, remove, filter }: FolderProps & { filter: (group: Group) => void }) {
-  const [query, search] = useState('')
+function FolderList({ folders, alphabetical, save, remove, filter, memory }: FolderProps & { filter: (group: Group) => void; memory: PageMemory }) {
+  const { query, search } = useListFilters(memory)
   const [dialog, setDialog] = useState<FolderDialog | null>(null)
   const target = dialog && dialog.kind !== 'add' ? folders.find(f => f.id === dialog.id) : undefined
   const close = () => setDialog(null)
@@ -272,19 +288,24 @@ function FolderHeading({ folder, save }: { folder: OpeningFolder; save: SaveFold
 
 type PageProps = FolderProps & {
   hash: string
+  memory: PageMemory
   current: Opening; progress: Progress; practice: (opening: Opening, folder?: OpeningFolder) => void
 }
 
-export function LibraryPage({ hash, folders, save, remove, alphabetical, current, progress, practice }: PageProps) {
+export function LibraryPage({ hash, folders, save, remove, alphabetical, current, progress, practice, memory }: PageProps) {
   const [initialGroup, setGroup] = useState<Group>('all')
-  if (hash === foldersPath) return <FolderList folders={folders} alphabetical={alphabetical}
+  const resume = memory.resume
+  useLayoutEffect(() => {
+    if (resume) window.scrollTo(0, resume.scroll)
+  }, [resume])
+  if (hash === foldersPath) return <FolderList memory={memory} folders={folders} alphabetical={alphabetical}
     save={save} remove={remove} filter={group => { setGroup(group); window.location.hash = 'openings' }}/>
 
   const folder = folders.find(f => folderPath(f) === hash)
   const choose = (opening: Opening) => practice(opening, folder)
   return <CollectionPage page="openings" title={folder?.name}
     heading={folder && <FolderHeading key={folder.id} folder={folder} save={save}/>}>
-    <OpeningList hash={hash} folder={folder} alphabetical={alphabetical} key={folder?.id ?? 'all'} items={orderedOpenings(folder, alphabetical)}
+    <OpeningList hash={hash} memory={memory} folder={folder} alphabetical={alphabetical} key={folder?.id ?? 'all'} items={orderedOpenings(folder, alphabetical)}
       current={current} progress={progress} choose={choose} initialGroup={folder ? 'all' : initialGroup}
       actions={visible => folder ? <>
         <button className="icon-btn first-opening" title="First opening" aria-label="First opening"

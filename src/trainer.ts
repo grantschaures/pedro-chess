@@ -19,6 +19,8 @@ export type Round = {
   line: Line
   side: Color
   ply: number
+  // Keep the checkmarks accurate if the player changes modes mid-drill.
+  manualMoves: boolean[]
   mistakes: number
   hints: number
   hint: 'piece' | 'move' | null
@@ -30,7 +32,7 @@ export function start(line: Line, side: Color): Round {
   if (line.moves.length > line.opening.moves.length) line = prepareLine(line.opening)
   // A single White move is a drill for White only, never a free win as Black.
   if (!moveCount(line.opening, side)) side = 'w'
-  return { line, side, ply: 0, hints: 0, mistakes: 0, hint: null }
+  return { line, side, ply: 0, manualMoves: [], hints: 0, mistakes: 0, hint: null }
 }
 
 export function currentBoard(round: Round, ply = round.ply) {
@@ -64,10 +66,10 @@ export function moveSlides(line: Line, previous: number, viewed: number): Slide[
   return viewed < previous ? slides.map(({ from, to }) => ({ from: to, to: from })) : slides
 }
 
-export function turn(round: Round) {
+export function turn(round: Round, bothColors = false) {
   const next = round.line.moves[round.ply]
-  if (!next) return 'finished'
-  return next.color === round.side ? 'player' : 'computer'
+  if (!next || round.ply >= round.line.opening.moves.length) return 'finished'
+  return bothColors || next.color === round.side ? 'player' : 'computer'
 }
 
 export function soundForPly(line: Line, ply: number) {
@@ -92,8 +94,8 @@ export type Action =
   | { type: 'hint' }
   | { type: 'dismiss' }
 
-export function advance(round: Round, action: Action): Round {
-  const phase = turn(round)
+export function advance(round: Round, action: Action, bothColors = false): Round {
+  const phase = turn(round, bothColors)
   if (phase === 'finished') return round
   const next = round.line.moves[round.ply]
 
@@ -115,7 +117,8 @@ export function advance(round: Round, action: Action): Round {
     }
   }
 
-  return { ...round, ply: round.ply + 1, hint: null, error: undefined }
+  return { ...round, ply: round.ply + 1, hint: null, error: undefined,
+    manualMoves: [...round.manualMoves, action.type === 'play'] }
 }
 
 export function masteredThisRun(round: Round): boolean {

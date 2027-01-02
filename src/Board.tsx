@@ -18,6 +18,7 @@ export const defaults = {
   showAdjustedVisionBest: false,
   sortOpeningsAlphabetically: false,
   startingColor: 'last' as StartingColor,
+  bothColors: false,
   speed: 550,
   continueGame: false,
   engineElo: 1600,

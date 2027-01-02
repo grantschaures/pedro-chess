@@ -5,10 +5,10 @@ import { Piece } from './Piece'
 import { Achievement } from './Achievement'
 import { masteredThisRun, turn, type Round } from './trainer'
 
-function Avatar({ human }: { human: boolean }) {
+function Avatar({ human, primary }: { human: boolean; primary: boolean }) {
   return human ? <svg className="avatar" viewBox="0 0 40 40" aria-hidden="true">
-    <rect width="40" height="40" rx="6" fill="#87ad58"/>
-    <path fill="#73964a" d="M0 35 25 11 40 23v11q0 6-6 6H5Z"/>
+    <rect width="40" height="40" rx="6" fill={primary ? '#87ad58' : '#508ac5'}/>
+    <path fill={primary ? '#73964a' : '#3972ab'} d="M0 35 25 11 40 23v11q0 6-6 6H5Z"/>
     <circle cx="20" cy="14" r="8" fill="#f3f5e8"/>
     <path d="M5 40v-4c0-7 7-12 15-12s15 5 15 12v4" fill="#f3f5e8"/>
   </svg> : <svg className="avatar" viewBox="0 0 40 40" aria-hidden="true">
@@ -26,33 +26,38 @@ function Avatar({ human }: { human: boolean }) {
 
 type Game = { elo: number; playerTurn: boolean; result: string | null; retry?: () => void } | null
 
-function Status({ round, review, game }: { round: Round; review: boolean; game: Game }) {
-  const phase = turn(round)
+function Status({ round, review, game, bothColors }: { round: Round; review: boolean; game: Game; bothColors: boolean }) {
+  const phase = turn(round, bothColors)
   if (review) return <span className="status neutral"><History/>Reviewing</span>
   if (game?.result) return <span className="status neutral">{game.result}</span>
   if (game?.retry) return <button className="status failure retry" onClick={game.retry}>Engine unavailable · Retry</button>
   if (!game && phase === 'finished') return <span className="status"><Achievement mastered={masteredThisRun(round)}/></span>
-  if (round.error) return <span className="status failure"><X/>Different line · Try again</span>
-  if (round.hint === 'move') {
+  if (phase === 'player' && round.error) return <span className="status failure"><X/>Different line · Try again</span>
+  if (phase === 'player' && round.hint === 'move') {
     const move = round.line.moves[round.ply]
     return <span className="status yellow"><Lightbulb/>{move.from} → {move.to}</span>
+  }
+  if (bothColors && phase === 'player') {
+    return <span className="status"><i/>{colorName(round.line.moves[round.ply].color)} to move</span>
   }
   if (phase === 'computer' && round.ply) return <span className="status"><Check/>Correct!</span>
   return (game ? game.playerTurn : phase === 'player') ? <span className="status"><i/>Your turn</span> :
     <span className="status neutral"><i/>Computer’s turn</span>
 }
 
-export function Player({ round, color, history, whiteLead, review, game, top, flip, expand, expanded }: {
+export function Player({ round, color, history, whiteLead, review, game, bothColors, top, flip, expand, expanded }: {
   round: Round; color: Color; history: Move[]; whiteLead: number; review: boolean; top: boolean
   game: Game
+  bothColors: boolean
   flip: () => void; expand: () => void; expanded: boolean
 }) {
-  const human = color === round.side
+  const primary = color === round.side
+  const human = primary || bothColors
   const captures = history.filter(m => m.color === color && m.captured)
   const lead = color === 'w' ? whiteLead : -whiteLead
   const label = expanded ? 'Exit focus mode' : 'Focus mode'
   return <div className={'player ' + (top ? 'top' : 'bottom')}>
-    <Avatar human={human} />
+    <Avatar human={human} primary={primary}/>
     <b>{human ? 'You' : 'Computer'}</b>
     {!human && game && <small>{game.elo} Elo</small>}
     <span className={'color-dot ' + color} role="img" aria-label={colorName(color)} title={colorName(color)}/>
@@ -65,6 +70,6 @@ export function Player({ round, color, history, whiteLead, review, game, top, fl
     {top ? <div className="board-tools">
       <button className="icon-btn" aria-label="Flip board" title="Flip board (F)" onClick={flip}><ArrowDownUp/></button>
       <button className="icon-btn" aria-label={label} title={label} onClick={expand}>{expanded ? <Shrink/> : <Expand/>}</button>
-    </div> : <div role="status"><Status round={round} review={review} game={game}/></div>}
+    </div> : <div role="status"><Status round={round} review={review} game={game} bothColors={bothColors}/></div>}
   </div>
 }

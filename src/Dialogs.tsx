@@ -26,7 +26,8 @@ export const pedroDescription = 'Earn one pedro per move the first time you mast
 
 export type PracticeMode = 'openings' | 'vision'
 
-export function Header({ page, show, coins, mode, selectMode }: {
+export function Header({ page, show, coins, mode, selectMode, libraryPath }: {
+  libraryPath: string
   page: Page; show: Show; coins: number; mode: PracticeMode; selectMode: (mode: PracticeMode) => void
 }) {
   return <header className="site-head">
@@ -42,7 +43,7 @@ export function Header({ page, show, coins, mode, selectMode }: {
             { label: 'Vision', icon: Eye, selected: mode === 'vision', run: () => selectMode('vision') },
           ]}/>
         </div>
-        <a href="#openings" aria-current={page === 'openings' ? 'page' : undefined}><BookOpen/>Openings</a>
+        <a href={libraryPath} aria-current={page === 'openings' ? 'page' : undefined}><BookOpen/>Openings</a>
         <a href="#progress" aria-current={page === 'progress' ? 'page' : undefined}><ChartNoAxesColumn/>Progress</a>
         <a href="#store" aria-current={page === 'store' ? 'page' : undefined}><StoreIcon/>Store</a>
       </nav>
@@ -88,6 +89,9 @@ export function Modal({ panel, close, children, title, label }: {
     const dialog = ref.current!
     dialog.showModal()
     if (panel === 'openings' || panel === 'folder') dialog.querySelector('input')?.focus()
+    if (panel === 'openings') {
+      dialog.querySelector('.choice[aria-current=true]')?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
     return () => dialog.close()
   }, [panel])
 
@@ -239,6 +243,9 @@ export function Options({ value, change, owned }: {
         <option value="b">Black</option>
         <option value="random">Random</option>
       </select>
+    </label>
+    <label className="option">Make moves for both colors
+      <input type="checkbox" checked={value.bothColors} onChange={e => change({ ...value, bothColors: e.target.checked })}/>
     </label>
     <label className="option">Computer reply
       <select value={value.speed} onChange={e => change({ ...value, speed: Number(e.target.value) })}>
