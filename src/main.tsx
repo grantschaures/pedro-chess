@@ -10,6 +10,7 @@ import { advance, balance, currentBoard, drillLength, materialBalance, moveCount
 import { baseOf, liveLine, matchAt, type OpeningMode } from './livePractice'
 import { Board, defaults } from './Board'
 import { Piece, SkinContext } from './Piece'
+import { PieceSprites } from './PieceSprites'
 import { appendMove, gameState, takeBack } from './continuation'
 import { requestReply } from './engine'
 import { availablePedro, buy, catalog, owns, type Product, type Purchases } from './catalog'
@@ -470,6 +471,7 @@ function App() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <PieceSprites/>
     <App/>
     <Suspense fallback={null}><PageScrollbar/></Suspense>
   </StrictMode>

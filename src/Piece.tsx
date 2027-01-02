@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import { ArcadePiece, PrismPiece } from './ArtPieces'
 import { RoyalPiece } from './RoyalPiece'
 import { WoodPiece } from './WoodPiece'
+import { hasSprite } from './PieceSprites'
 
 export const SkinContext = createContext('classic')
 
@@ -87,14 +88,12 @@ export function Piece({ code, className, skin }: { code: string; className?: str
     case 'wildwood': return <WoodPiece code={code} className={className}/>
     case 'prism': return <PrismPiece code={code} className={className}/>
     case 'royal': return <RoyalPiece code={code} className={className}/>
-    case 'inferno':
-    case 'thunderbolt':
-    case 'bedrock':
-    case 'og-pedro':
-      return <svg className={className} viewBox="0 0 100 100" aria-hidden="true"
-        stroke="#191524" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
-        <use href={'/' + theme + '.svg#' + code}/>
-      </svg>
+  }
+  if (hasSprite(theme)) {
+    return <svg className={className} viewBox="0 0 100 100" aria-hidden="true"
+      stroke="#191524" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
+      <use href={'#piece-' + theme + '-' + code}/>
+    </svg>
   }
   const shape = shapes[code[1]]
   if (!shape) return null

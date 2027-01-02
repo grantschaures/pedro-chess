@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer } from 'vite'
 import { availablePedro, buy, catalog, owns } from '../src/catalog.ts'
 import { repertoire } from '../src/repertoire.ts'
 import { balance, moveCount, prepareLine, record, resetOpeningProgress, scoreKey, start } from '../src/trainer.ts'
@@ -23,6 +26,34 @@ test('local artwork has complete sets for both colors and valid SVG references',
     }
     for (const [, reference] of svg.matchAll(/(?:href="|url\()#([\w-]+)/g)) {
       assert.ok(svg.includes('id="' + reference + '"'), id + ' is missing ' + reference)
+    }
+  }
+})
+
+test('mobile piece fills resolve within the page even when all four sets are visible', async t => {
+  const vite = await createServer({
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  })
+  t.after(() => vite.close())
+  const { PieceSprites } = await vite.ssrLoadModule('/src/PieceSprites.tsx')
+  const { Piece } = await vite.ssrLoadModule('/src/Piece.tsx')
+  const markup = renderToStaticMarkup(createElement(PieceSprites))
+  const ids = [...markup.matchAll(/\bid="([^"]+)"/g)].map(match => match[1])
+  const unique = new Set(ids)
+  assert.equal(unique.size, ids.length)
+  for (const [, ref] of markup.matchAll(/(?:href="|url\()#([\w-]+)/g)) {
+    assert.ok(unique.has(ref), ref)
+  }
+  for (const skin of ['inferno', 'thunderbolt', 'bedrock', 'og-pedro']) {
+    for (const side of 'wb') for (const type of 'pnbrqk') {
+      const code = side + type
+      const id = 'piece-' + skin + '-' + code
+      const piece = renderToStaticMarkup(createElement(Piece, { skin, code }))
+      assert.ok(piece.includes('href="#' + id + '"'), id)
+      assert.ok(unique.has(id), id)
+      const definition = markup.match(new RegExp('<use id="' + id + '"[^>]*>'))?.[0]
+      assert.ok(definition?.includes('fill="url(#piece-' + skin + '-'), id)
     }
   }
 })
