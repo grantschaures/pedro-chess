@@ -111,12 +111,11 @@ function OpeningList(props: ListProps) {
 
   function lineButton(o: Opening, family?: Branch) {
     const title = branch ? entryLabel(o, branch) : o.name
-    const length = o.moves.length
-    const count = length % 2 ? length + ' half-moves' : length === 2 ? '1 move' : length / 2 + ' moves'
+    const moves = Math.ceil(o.moves.length / 2)
     const info = <>
       <span className="eco">{o.eco}</span>
       <span className="choice-info"><b>{title}</b><span>{o.summary ?? <>
-        {branch ? linePreview(o, branch) : o.variation} · {count}
+        {branch ? linePreview(o, branch) : o.variation} · {moves} {moves === 1 ? 'move' : 'moves'}
       </>}</span></span>
     </>
     const row = 'selected' in props

@@ -12,12 +12,13 @@ export type Opening = {
   description: string
 }
 
-type Family = Omit<Opening, 'familyId' | 'summary'> & {
+type BaseFamily = Pick<Opening, 'id' | 'name' | 'group'> & {
   base: [eco: string, san: string, summary: string]
 }
 
-// Each family pairs its introductory sequence with the original, longer drill.
-const families: Family[] = [
+// The original families also have a legacy drill whose ID must stay stable.
+type OriginalFamily = BaseFamily & Pick<Opening, 'eco' | 'variation' | 'moves' | 'description'>
+const families: OriginalFamily[] = [
   {
     id: 'sicilian',
     base: ['B20', 'e4 c5', 'Black challenges the center with a flank pawn.'],
@@ -350,10 +351,67 @@ const families: Family[] = [
   },
 ]
 
-export const openings: Opening[] = families.map(({ id, name, group, base: [eco, san, summary] }) => ({
-  id: 'base-' + id, familyId: id, name, group, eco, summary, variation: 'Base Line',
-  moves: san.split(' '), description: planFor(id, ''),
-}))
+// All drills for these families are in variations.ts.
+const additions: BaseFamily[] = [
+  { id: 'petrov', name: "Petrov's Defense", group: 'e4',
+    base: ['C42', 'e4 e5 Nf3 Nf6', 'Black counterattacks e4 instead of defending the e5 pawn.'] },
+  { id: 'four-knights', name: 'Four Knights Game', group: 'e4',
+    base: ['C47', 'e4 e5 Nf3 Nc6 Nc3 Nf6', 'Both sides develop their knights to control the center.'] },
+  { id: 'philidor', name: 'Philidor Defense', group: 'e4',
+    base: ['C41', 'e4 e5 Nf3 d6', 'Black reinforces e5 with a pawn and prepares development.'] },
+  { id: 'modern', name: 'Modern Defense', group: 'e4',
+    base: ['B06', 'e4 g6', 'Black prepares to challenge the center from the long diagonal.'] },
+  { id: 'bishops', name: "Bishop's Opening", group: 'e4',
+    base: ['C23', 'e4 e5 Bc4', 'White targets f7 while keeping the f-pawn free.'] },
+  { id: 'nimzowitsch', name: 'Nimzowitsch Defense', group: 'e4',
+    base: ['B00', 'e4 Nc6', 'Black controls d4 and keeps both central pawns flexible.'] },
+  { id: 'center-game', name: 'Center Game', group: 'e4',
+    base: ['C20', 'e4 e5 d4', 'White challenges e5 immediately to open central lines.'] },
+  { id: 'ponziani', name: 'Ponziani Opening', group: 'e4',
+    base: ['C44', 'e4 e5 Nf3 Nc6 c3', 'White prepares d4 with support from the c-pawn.'] },
+  { id: 'owen', name: "Owen's Defense", group: 'e4',
+    base: ['B00', 'e4 b6', 'Black prepares to pressure e4 with a bishop on b7.'] },
+  { id: 'latvian', name: 'Latvian Gambit', group: 'e4',
+    base: ['C40', 'e4 e5 Nf3 f5', 'Black challenges e4 at the cost of kingside safety.'] },
+  { id: 'elephant', name: 'Elephant Gambit', group: 'e4',
+    base: ['C40', 'e4 e5 Nf3 d5', 'Black strikes with d5 while e5 is under attack.'] },
+  { id: 'danish', name: 'Danish Gambit', group: 'e4',
+    base: ['C21', 'e4 e5 d4 exd4 c3', 'White offers a pawn to accelerate development and open diagonals.'] },
+  { id: 'budapest', name: 'Budapest Gambit', group: 'd4',
+    base: ['A51', 'd4 Nf6 c4 e5', 'Black offers the e-pawn to draw White’s d-pawn forward.'] },
+  { id: 'old-indian', name: 'Old Indian Defense', group: 'd4',
+    base: ['A53', 'd4 Nf6 c4 d6', 'Black prepares e5 while keeping the kingside structure flexible.'] },
+  { id: 'blackmar-diemer', name: 'Blackmar-Diemer Gambit', group: 'd4',
+    base: ['D00', 'd4 d5 e4 dxe4 Nc3 Nf6 f3', 'White offers a pawn for rapid development and an open f-file.'] },
+  { id: 'colle', name: 'Colle System', group: 'd4',
+    base: ['D04', 'd4 d5 Nf3 Nf6 e3', 'White builds a solid center and prepares the e4 break.'] },
+  { id: 'torre', name: 'Torre Attack', group: 'd4',
+    base: ['A46', 'd4 Nf6 Nf3 e6 Bg5', 'White pins the knight to increase control over e4.'] },
+  { id: 'englund', name: 'Englund Gambit', group: 'd4',
+    base: ['A40', 'd4 e5', 'Black offers a pawn to disrupt White’s usual d4 setup.'] },
+  { id: 'richter-veresov', name: 'Richter-Veresov Attack', group: 'd4',
+    base: ['D01', 'd4 Nf6 Nc3 d5 Bg5', 'White develops the queenside quickly and prepares e4.'] },
+  { id: 'english-defense', name: 'English Defense', group: 'd4',
+    base: ['A40', 'd4 e6 c4 b6', 'Black aims the queen’s bishop at White’s expanding center.'] },
+  { id: 'blumenfeld', name: 'Blumenfeld Countergambit', group: 'd4',
+    base: ['E10', 'd4 Nf6 c4 e6 Nf3 c5 d5 b5', 'Black offers a queenside pawn to build a strong center.'] },
+  { id: 'mikenas', name: 'Mikenas Defense', group: 'd4',
+    base: ['A40', 'd4 Nc6', 'Black attacks d4 immediately and invites the pawn to advance.'] },
+  { id: 'van-geet', name: 'Van Geet Opening', group: 'other',
+    base: ['A00', 'Nc3', 'White controls d5 and e4 before committing a pawn.'] },
+  { id: 'van-t-kruijs', name: "Van't Kruijs Opening", group: 'other',
+    base: ['A00', 'e3', 'White opens the bishop’s diagonal and supports a later d4.'] },
+  { id: 'mieses', name: 'Mieses Opening', group: 'other',
+    base: ['A00', 'd3', 'White supports e4 and keeps both bishop setups available.'] },
+]
+
+const groups = ['e4', 'd4', 'other']
+export const openings: Opening[] = [...families, ...additions]
+  .sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group))
+  .map(({ id, name, group, base: [eco, san, summary] }) => ({
+    id: 'base-' + id, familyId: id, name, group, eco, summary, variation: 'Base Line',
+    moves: san.split(' '), description: planFor(id, ''),
+  }))
 
 // Persistent IDs follow the drills they originally identified, including folder membership.
 export const originalLines: Opening[] = families.map(({ base, ...line }) => ({

@@ -221,7 +221,7 @@ export default function Vision({ theme, focus, expand, bests, save, playSound, s
         <div className="vision-body">
           {setup ? <>
             <div className="vision-fields">
-              <label>Modes
+              <label>Mode
                 <select value={mode} onChange={e => setDrill({ ...drill, mode: e.target.value as Drill['mode'] })}>
                   {Object.entries(modes).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                 </select><ChevronDown/>

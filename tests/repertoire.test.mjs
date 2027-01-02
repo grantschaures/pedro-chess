@@ -22,6 +22,18 @@ test('library roots show short summaries and play the exact base sequences', () 
     'scotch': 'e4 e5 Nf3 Nc6 d4',
     'vienna': 'e4 e5 Nc3',
     'st-george-goat-horns': 'e4 a6 d4 c6',
+    'petrov': 'e4 e5 Nf3 Nf6',
+    'four-knights': 'e4 e5 Nf3 Nc6 Nc3 Nf6',
+    'philidor': 'e4 e5 Nf3 d6',
+    'modern': 'e4 g6',
+    'bishops': 'e4 e5 Bc4',
+    'nimzowitsch': 'e4 Nc6',
+    'center-game': 'e4 e5 d4',
+    'ponziani': 'e4 e5 Nf3 Nc6 c3',
+    'owen': 'e4 b6',
+    'latvian': 'e4 e5 Nf3 f5',
+    'elephant': 'e4 e5 Nf3 d5',
+    'danish': 'e4 e5 d4 exd4 c3',
     'queens-gambit': 'd4 d5 c4',
     'slav': 'd4 d5 c4 c6',
     'kings-indian-defense': 'd4 Nf6 c4 g6',
@@ -35,6 +47,16 @@ test('library roots show short summaries and play the exact base sequences', () 
     'benko': 'd4 Nf6 c4 c5 d5 b5',
     'london': 'd4 d5 Nf3 Nf6 Bf4',
     'modern-benoni': 'd4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6',
+    'budapest': 'd4 Nf6 c4 e5',
+    'old-indian': 'd4 Nf6 c4 d6',
+    'blackmar-diemer': 'd4 d5 e4 dxe4 Nc3 Nf6 f3',
+    'colle': 'd4 d5 Nf3 Nf6 e3',
+    'torre': 'd4 Nf6 Nf3 e6 Bg5',
+    'englund': 'd4 e5',
+    'richter-veresov': 'd4 Nf6 Nc3 d5 Bg5',
+    'english-defense': 'd4 e6 c4 b6',
+    'blumenfeld': 'd4 Nf6 c4 e6 Nf3 c5 d5 b5',
+    'mikenas': 'd4 Nc6',
     'reti': 'Nf3',
     'english': 'c4',
     'bird': 'f4',
@@ -43,6 +65,9 @@ test('library roots show short summaries and play the exact base sequences', () 
     'nimzowitsch-larsen': 'b3',
     'polish': 'b4',
     'grob': 'g4',
+    'van-geet': 'Nc3',
+    'van-t-kruijs': 'e3',
+    'mieses': 'd3',
   }
   assert.deepEqual(openings.map(o => o.familyId), Object.keys(expected))
   assert.deepEqual(orderedOpenings(undefined, false), openings)
@@ -53,17 +78,17 @@ test('library roots show short summaries and play the exact base sequences', () 
     assert.equal(opening.moves.join(' '), expected[opening.familyId], opening.name)
     assert.equal(lineName(opening), opening.name)
   }
-  assert.equal(searchLines(repertoire, 'base line').length, 33)
+  assert.equal(searchLines(repertoire, 'base line').length, 58)
   assert.equal(searchLines(repertoire, 'Najdorf').includes(openings[0]), false)
   assert.equal(searchLines(openings, 'Grunfeld')[0].name, 'Grünfeld Defense')
   assert.equal(searchLines(openings, 'Reti')[0].name, 'Réti Opening')
   assert.equal(searchLines(openings, 'Ruy Lopez')[0].name, 'Ruy López Opening')
 })
 
-test('all 33 families keep their original drills and expose every additional line exactly once', () => {
-  assert.equal(openings.length, 33)
+test('all 58 families expose each line exactly once and retain the original drills', () => {
+  assert.equal(openings.length, 58)
   assert.deepEqual(Object.keys(variations).sort(), openings.map(o => o.familyId).sort())
-  assert.equal(repertoire.length, 1761)
+  assert.equal(repertoire.length, 2248)
   assert.equal(byId.size, repertoire.length)
   const visited = new Set()
   function visit(branch, root) {
@@ -93,7 +118,7 @@ test('all 33 families keep their original drills and expose every additional lin
     assert.equal(parentOf(root), undefined)
     visit(familyBranch(root.familyId), root)
   }
-  assert.equal(visited.size, 1728)
+  assert.equal(visited.size, 2190)
   for (const original of originalLines) assert.ok(visited.has(original.id))
   assert.equal(practiceLines(undefined, false), openings)
 })
@@ -133,7 +158,7 @@ function finish(line, side) {
 
 test('every drill has legal SAN, a distinct final position and a reward for each move actually played', () => {
   const positions = new Map()
-  const longDrills = new Set([...originalLines.map(o => o.id), ...Object.values(variations).flat().map(row => row[0])])
+  const longDrills = new Set(originalLines.flatMap(o => [o.id, ...variations[o.familyId].map(row => row[0])]))
   for (const opening of repertoire) {
     const title = lineName(opening)
     assert.match(opening.eco, /^[A-E]\d\d$/, title)

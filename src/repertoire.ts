@@ -65,13 +65,14 @@ export function linePreview(opening: Opening, branch: Branch) {
 
 function buildFamily(root: Opening) {
   const { familyId, group } = root
-  const original = originalLines.find(line => line.id === familyId)!
-  const { name } = original
+  const original = originalLines.find(line => line.id === familyId)
+  const name = original?.name ?? root.name
   function drill(id: string, eco: string, variation: string, san: string): Opening {
     return { id, eco, name, variation, familyId, group, moves: san.split(' '),
       description: planFor(familyId, variation) }
   }
-  const lines = [original, ...variations[familyId].map(row => drill(...row))]
+  const lines = variations[familyId].map(row => drill(...row))
+  if (original) lines.unshift(original)
   // Several live move orders can share one name. Only the chosen order gets
   // a permanent Classic ID, so folders and progress refer to the same drill.
   for (const [san, eco, variation, id, reply] of milestones[familyId]) {

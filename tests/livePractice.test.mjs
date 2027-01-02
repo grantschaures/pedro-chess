@@ -62,7 +62,7 @@ test('Freestyle offers each distinct next move with equal probability, starting 
   checkReplies(play(fresh(), 'e4 Nf6 Nc3 d5 exd5 Nxd5 Nf3'))
 })
 
-test('every original drill has multiple live continuations and every Classic drill follows a legal book path', () => {
+test('every base and main drill has multiple live paths and every Classic drill follows a legal book path', () => {
   const board = new Chess()
   const roots = fresh().line.live.positions[0].branches
   const milestoneDrills = new Set(Object.values(milestones).flat().map(row => row[3]).filter(Boolean))
@@ -108,6 +108,51 @@ test('every original drill has multiple live continuations and every Classic dri
     }
     verify(root)
   }
+})
+
+test('all 25 added families and 462 variations are recognized in both live modes', () => {
+  const originals = new Set(originalLines.map(line => line.familyId))
+  const added = openings.filter(root => !originals.has(root.familyId))
+  assert.equal(added.length, 25)
+  const freestyle = fresh()
+  let variations = 0
+  for (const root of added) {
+    const general = fresh('general', 'w', root)
+    const lines = familyBranch(root.familyId).lines
+    variations += lines.length
+    for (const line of [root, ...lines]) {
+      const moves = line.moves.join(' ')
+      const local = play(general, moves)
+      const global = play(freestyle, moves)
+      for (const round of [local, global]) {
+        assert.equal(match(round).family, root, moves)
+        assert.equal(match(round).named, line, moves)
+        assert.equal(match(round).subtitle, line.variation, moves)
+        assert.equal(match(round).info.eco, line.eco, moves)
+      }
+      // Some tactical lines share forced moves before their first choice.
+      let branch = local.line.live.positions.at(-1).branches[0]
+      while (branch.next.size === 1) branch = branch.next.values().next().value
+      assert.ok(branch.next.size >= 2, moves)
+      const choices = new Set(options(global))
+      for (const san of options(local)) assert.ok(choices.has(san), moves + ' ' + san)
+    }
+  }
+  assert.equal(variations, 462)
+})
+
+test('Freestyle can switch from Center Game to Danish Gambit while General stays in its family', () => {
+  const prefix = 'e4 e5 d4 exd4'
+  const center = play(fresh(), prefix)
+  assert.equal(match(center).title, 'Center Game')
+  const danish = play(center, 'c3')
+  assert.equal(match(danish).title, 'Danish Gambit')
+  assert.equal(match(danish).subtitle, 'Base Line')
+  assert.equal(match(play(danish, 'dxc3')).subtitle, 'Accepted')
+  assert.equal(match(takeBack(danish)).named, match(center).named)
+  const local = play(fresh('general', 'w', match(center).named), prefix)
+  assert.ok(!options(local).includes('c3'))
+  assert.ok(options(local).includes('Qxd4'))
 })
 
 test('Franco-Sicilian stops at 3...e6 in Classic and keeps both live replies', () => {

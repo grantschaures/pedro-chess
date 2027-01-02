@@ -1,13 +1,13 @@
 # Pedro Chess
 
-A local Node.js app for practicing 1,761 lines across 33 chess openings. It uses React, TypeScript, Vite and chess.js. The board, pieces, artwork and fonts load locally. There is no account, database or remote chess service.
+A local Node.js app for practicing 2,248 lines across 58 opening families. It uses React, TypeScript, Vite and chess.js. The board, pieces, artwork and fonts load locally. There is no account, database or remote chess service.
 
 ## Play on Windows
 
 Double-click **Start Trainer.cmd**. The launcher opens [the trainer](http://127.0.0.1:3030) in your browser and reuses an existing trainer on that port. Keep the server window open while you play. Use Ctrl+C in that window to stop it.
 
 1. On **Openings**, click an opening name to play its **Base Line** or **Variations** to explore its branches. For example, open **Sicilian Defense → Najdorf Variation → English Attack**. Search by name or ECO from the library, or search within a branch. The opening name on the Practice panel opens the same library in a popup.
-2. Choose **White** to start or **Black** to let the computer move first. Seven base lines end after White’s first move. These are White-only and leave your starting color preference intact. A side change starts the line over. Flip board changes only your view.
+2. Choose **White** to start or **Black** to let the computer move first. Ten base lines end after White’s first move. These are White-only and leave your starting color preference intact. A side change starts the line over. Flip board changes only your view.
 3. Click two squares or drag a piece. To castle, move the king two squares. Illegal moves are ignored. A red X marks a legal move outside the line. Try again from the same position.
 4. **Hint** highlights just the piece to move. **Show Move** adds an arrow to the correct destination. The hint button resets on each new move.
 5. Use **Opening info** for the plan behind the variation. Click a recorded move to inspect an earlier position. Choose **Return to latest move** to resume.
@@ -32,7 +32,7 @@ Use **Practice mode** above **Play as** to choose a drill.
 
 - **Classic** follows the exact base line or variation you picked. Only Classic records achievements and awards pedro.
 - **General** accepts any variation in the selected opening family, including alternate move orders. Click the panel title to pick another family.
-- **Freestyle** starts with all 33 families available. The panel identifies the opening as the moves narrow the possibilities.
+- **Freestyle** starts with all 58 families available. The panel identifies the opening as the moves narrow the possibilities.
 
 In General and Freestyle, each computer turn gives every distinct next move in the remaining lines an equal chance. You can play any of those continuations on your turns. Press **Hint** to highlight all possible starting squares and press it again to see every destination. The drill ends when no longer line matches. **Allow take-backs** lets you undo your last move and its reply to explore a different branch.
 
@@ -48,11 +48,11 @@ Use move history as usual. Reviewing pauses the computer until you return to the
 
 ## Exploring variations
 
-Playable lines show an ECO code and a move count. Groups show a branching icon and a line count. On the library page, use the path above the cards or the browser Back button to go up a level.
+Variations show an ECO code and the final move number. A line ending with either 2.Nf3 or 2...Nc6 shows 2 moves. Groups show a branching icon and a line count. On the library page, use the path above the cards or the browser Back button to go up a level.
 
 Every variation named during General or Freestyle practice is searchable in the Opening Library. For example, search for **Franco-Sicilian** and select **Franco-Sicilian Variation (B32)** to practice **1.e4 c5 2.Nf3 Nc6 3.d4 e6** in Classic. General and Freestyle continue from there with **4.d5** or **4.Nc3**.
 
-**Next opening** and shuffle stay within the branch where you started a variation. Click the branch name above the opening to return to it. The 33 base lines have their own practice sequence. The original longer drills are under **Variations** and keep their scores, rewards and folder memberships. On **Progress**, expand a family to see the individual results for White and Black. Each new line earns its own first-mastery reward for each color.
+**Next opening** and shuffle stay within the branch where you started a variation. Click the branch name above the opening to return to it. The 58 base lines have their own practice sequence. The original longer drills are under **Variations** and keep their scores, rewards and folder memberships. On **Progress**, expand a family to see the individual results for White and Black. Each new line earns its own first-mastery reward for each playable color.
 
 ## Practice folders
 
@@ -74,7 +74,7 @@ Older scores with a recorded mistake-free, hint-free run keep their star. If an 
 
 Open **Store** to preview a piece skin on your current board or a board background with your current pieces. **Buy & equip** spends the displayed price once and applies the item. **Owned** and **Settings** let you switch between unlocked items for free, including the original Classic pieces and Green, Blue and Walnut boards.
 
-Your balance shows unspent pedro. Resetting an opening keeps your purchases and does not refund them. Each additional skin or board costs 25 pedro, for a total of 300 from a fresh start. Past purchases keep their original cost. Mastering every available side of every current line earns 12,569 pedro.
+Your balance shows unspent pedro. Resetting an opening keeps your purchases and does not refund them. Each additional skin or board costs 25 pedro, for a total of 300 from a fresh start. Past purchases keep their original cost. Mastering every available side of every current line earns 22,993 pedro.
 
 ## Run from a terminal
 
@@ -93,7 +93,7 @@ Use `npm run dev` for live updates during development. Rebuild with `npm run bui
 
 ## Data and testing
 
-[OPENINGS.md](OPENINGS.md) documents the sources and selection. The 33 base lines and the original longer drills live in [src/openings.ts](src/openings.ts). The remaining variations come from [src/variations.ts](src/variations.ts) and the named positions in [src/liveBook.ts](src/liveBook.ts).
+[OPENINGS.md](OPENINGS.md) documents the sources and selection. The 58 base lines and the original longer drills live in [src/openings.ts](src/openings.ts). The remaining variations come from [src/variations.ts](src/variations.ts) and the named positions in [src/liveBook.ts](src/liveBook.ts).
 
 The tests play each line from both sides, check standard algebraic notation and board positions, and cover mistakes, hints and scoring. Update the expected repertoire counts in [tests/repertoire.test.mjs](tests/repertoire.test.mjs) when adding entries.
 

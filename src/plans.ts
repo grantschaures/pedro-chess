@@ -168,6 +168,110 @@ const plans: Record<string, Record<string, string>> = {
   'nimzowitsch-larsen': { '': 'White prepares Bb2 to influence e5 and g7 from a distance. Look for a pawn break that clears the long diagonal.' },
   polish: { '': 'The b-pawn gains space and prepares Bb2. Black can target the advanced pawn or use the time to build a center.' },
   grob: { '': 'White’s g-pawn gains space while leaving the king exposed. Pressure from Bg2 and a possible c4 break can make the queenside tactical.' },
+  petrov: {
+    '': 'Both knights attack the opposing e-pawn. After Nxe5, Black can drive the knight back with ...d6 before taking on e4.',
+    'Classical Attack': 'White challenges the knight on e4 with d4 and development. Black often anchors the knight with ...d5.',
+    'Modern Attack': 'White plays d4 while the e-pawns are still on the board. Watch how the choice of capture affects the two knights.',
+    'Stafford Gambit': 'Black offers a pawn for rapid development. If White takes on c6, look for threats against f2 from the bishop on c5 and the knight on g4.',
+    'Cochrane Gambit': 'White sacrifices a knight on f7 for two pawns and an exposed king. The central pawns must advance before Black can consolidate.',
+  },
+  'four-knights': {
+    '': 'The four knights control the central squares. White can break the symmetry with d4 or develop a bishop to b5, putting pressure on c6.',
+    'Spanish Variation': 'The bishop on b5 attacks the knight guarding e5. Black can mirror the bishop move or challenge the knight on f3 with ...Nd4.',
+    'Scotch Variation': 'White opens the center with d4. After the exchange on d4, check whether the knight on c3 is vulnerable to a pin.',
+    'Halloween Gambit': 'White gives up a knight on e5 and uses the central pawns to chase both black knights. Black can return material to slow the attack.',
+    'Glek System': 'White puts the bishop on g2, where it can support e4 and influence d5 after the f3-knight moves.',
+  },
+  philidor: {
+    '': 'The d6-pawn protects e5 but limits the dark-squared bishop. White can challenge the center with d4 before Black finishes developing.',
+    'Hanham': 'Black prepares ...Ngf6 and ...Be7 with a knight on d7 defending e5. White has time to develop behind the central pawns.',
+    'Exchange': 'After the exchange on d4, White can use the half-open d-file to pressure d6. Black can develop with ...Nf6 and ...Be7.',
+    'Philidor Countergambit': 'Black plays ...f5 to undermine e4. Look for checks along the h5–e8 diagonal before taking a pawn.',
+    'Lion': 'Black develops the knights behind a compact pawn center. White can use the space advantage to gain ground on either wing.',
+  },
+  modern: {
+    '': 'Black develops the bishop to g7 and delays committing the king’s knight. Watch for ...c5 or ...e5 against White’s center.',
+    'Averbakh': 'White puts pawns on c4, d4 and e4. Black can press d4 with ...Nc6 or challenge the pawn chain with ...c5.',
+    'Three Pawns': 'White supports a future e5 advance with f4. Black can put pressure on d4 before the white king castles.',
+    'Two Knights': 'White supports the center with both knights. Black can use the long diagonal to make a central pawn exchange more effective.',
+    'Beefeater': 'Black gives up the bishop on c3 to double White’s c-pawns, then challenges the center with ...f5.',
+  },
+  bishops: {
+    '': 'The bishop on c4 looks at f7. White can support e4 with d3 or try to open lines with a pawn sacrifice.',
+    'Urusov': 'White offers a central pawn for activity. Watch how quickly the bishop on c4 and the queen can combine against f7.',
+    'Vienna Hybrid': 'White develops the knight to c3 and the bishop to c4. The f-pawn is still free to advance.',
+    'Berlin Defense': 'The knight on f6 attacks e4. White can defend it or use the time to challenge e5.',
+  },
+  nimzowitsch: {
+    '': 'The knight on c6 attacks d4 and supports ...e5. If White builds a pawn center, Black can challenge it with either central pawn.',
+    'Scandinavian Variation': 'Black challenges e4 with ...d5. Watch how advancing, exchanging or defending the pawn changes the role of the c6-knight.',
+    'Kennedy Variation': 'Black plays ...e5 against the white pawn pair. A d5 advance gains space but gives the knight new routes into play.',
+    'Colorado': 'Black uses ...f5 to attack e4. White can take the pawn and use the exposed kingside for checks.',
+  },
+  'center-game': {
+    '': 'After ...exd4, White can recapture with the queen. Black then gains a developing move by attacking the queen with ...Nc6.',
+    'Berger': 'The queen retreats to e3 and supports e4. White often develops the queenside first to prepare long castling.',
+  },
+  ponziani: {
+    '': 'White wants pawns on d4 and e4. The pawn on c3 takes a square away from the knight, so Black has time to attack e4 or play ...d5.',
+    'Jaenisch': 'Black immediately attacks e4 with ...Nf6. If White plays d4, calculate the effect of d5 on the c6-knight after ...Nxe4.',
+    'Caro Gambit': 'The bishop on d7 breaks the pin on c6 and offers the e-pawn. Watch for threats against the queen on a4.',
+  },
+  owen: {
+    '': 'Black’s usual ...Bb7 puts the e4-pawn under pressure. White can build a broad center and defend e4 with Bd3 or Nc3.',
+    'Guatemala': 'Black develops the bishop to a6 and offers to exchange it for White’s light-squared bishop.',
+  },
+  latvian: {
+    '': 'The f-pawn attacks e4 while White’s knight threatens e5. Count the checks available against the black king before deciding which pawn to take.',
+    'Accepted, Main Line': 'White supports the knight on e5 with d4. Black’s queen on f6 can help regain the pawn but may become a target.',
+  },
+  elephant: {
+    '': 'Black challenges e4 with ...d5 and leaves e5 undefended. After White captures, look for a pawn advance that attacks the f3-knight.',
+    'Paulsen': 'Black pushes ...e4 to dislodge the knight. White can use the open e-file to pin and attack the advanced pawn.',
+  },
+  danish: {
+    '': 'White offers the c-pawn to open lines. If Black takes on b2 as well, White can bring both bishops into play with threats against the kingside.',
+    'Accepted, Schlechter': 'Black returns material with ...d5 to challenge the bishop on c4. Check for tactics on f7 and d1 before recapturing.',
+  },
+  budapest: {
+    '': 'After dxe5, Black usually moves the knight again to help recover the pawn. White can defend e5 or return it to develop more quickly.',
+    'Accepted, Fajarowicz': 'Black puts the knight on e4 and looks for threats against c3 and f2. White can prevent ...Bb4+ with a3.',
+    'Accepted, Main Line': 'Black attacks e5 with ...Ng4 and can add pressure with ...Nc6. White must balance defending the extra pawn against king safety.',
+  },
+  'old-indian': {
+    '': 'Black often develops the bishop to e7 behind the d6-pawn. White can build a broad center before Black challenges d4 with ...e5.',
+    'Janowski': 'Black brings the bishop to f5 before playing ...e5. White can use the exposed bishop to gain time for a central expansion.',
+  },
+  'blackmar-diemer': {
+    '': 'White offers the e-pawn and uses f3 to attack Black’s extra pawn. After ...exf3 and Nxf3, the open f-file can help an attack on f7.',
+    'Lemberger': 'Black strikes with ...e5 before White can play f3. White must choose between exchanging queens and keeping attacking chances.',
+    'Accepted, Bogoljubow': 'Black prepares ...Bg7 to challenge d4. White often points the bishop at f7 and brings the queen toward the kingside.',
+    'Accepted, Teichmann': 'Black pins the f3-knight with ...Bg4. White can play h3 to force a decision before expanding on the kingside.',
+  },
+  colle: {
+    '': 'White often places the bishop on d3 and the knight on d2 to support e4. Notice when exchanging on c5 makes the central break easier.',
+    'Colle-Zukertort': 'White prepares Bb2 with b3. The bishops can aim at the kingside while a knight occupies e5.',
+    'Anti-Colle': 'Black develops the bishop outside the pawn chain to challenge Bd3. White can change plans and put pressure on d5 with c4.',
+  },
+  torre: {
+    '': 'White develops the bishop to g5 before playing e3. The knight on d2 and the bishop on d3 can then help prepare e4.',
+    'Fianchetto': 'Black plans ...Bg7, so the knight on f6 can move without exposing the queen. Watch for pressure on d4 along the long diagonal.',
+  },
+  englund: {
+    '': 'After White takes on e5, Black can attack the pawn with ...Nc6 and ...Qe7. White should check for queen forks before trying to hold it.',
+    'Main Line': 'The queen on e7 attacks e5 and can check from b4. Be careful about a second attack on b2 after blocking the check.',
+    'Declined': 'White leaves the pawn on e5. Black may gain space with ...e4, especially if White has already developed the knight to f3.',
+  },
+  'richter-veresov': { '': 'The knight on c3 blocks the c-pawn but supports e4. White can exchange on f6 to remove a defender of that square.' },
+  'english-defense': { '': 'Black encourages White to build a pawn center. The bishop on b7 and a timely ...f5 can then attack e4 together.' },
+  blumenfeld: { '': 'Black offers the b-pawn to draw White’s c-pawn away from the center. After dxe6 and ...fxe6, Black can build a pawn pair with ...d5.' },
+  mikenas: { '': 'The knight on c6 pressures d4 and supports ...e5. If White advances d5, look for a useful retreat or a temporary pawn sacrifice.' },
+  'van-geet': {
+    '': 'The knight on c3 supports e4 and d5 while blocking the c-pawn. White can choose a central pawn move in response to Black’s setup.',
+    'Reversed Scandinavian': 'White recaptures on d4 with the queen. After ...Nc6, Qa4 moves the queen to safety and keeps pressure on the queenside.',
+  },
+  'van-t-kruijs': { '': 'The pawn on e3 frees the bishop on f1 and supports d4. White can also play f4 and use the open f-file after an exchange.' },
+  mieses: { '': 'White can reinforce e4 from d3 or develop a bishop to g2. Black has time to claim central space before White commits to a setup.' },
 }
 
 export function planFor(family: string, variation: string) {
